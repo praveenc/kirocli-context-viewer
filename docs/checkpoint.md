@@ -1,22 +1,22 @@
 # Checkpoint
 
-Updated: 2026-12-23 22:25 UTC. Read this first when you resume. Then read `docs/tasks.md` and `docs/decisions.md`, and run `npm run verify`.
+Updated: 2026-12-23 23:20 UTC. Read this first when you resume. Then read `docs/tasks.md` and `docs/decisions.md`, and run `npm run verify`.
 
 ## State
 
 - M0 to M5 are done. Every task in `docs/tasks.md` is ticked except T5.6, which the owner does.
 - `npm run verify` exits 0. All 30 acceptance criteria pass, with 164 tests and 0 failures. `evidence/summary.md` has one row per criterion.
-- Branches are stacked in order: `main`, then `feat/m0-foundations`, `feat/m1-read-path`, `feat/m2-context-model`, `feat/m3-server`, `feat/m4-ui`, `feat/m5-release`. The current branch is `feat/m5-release`. Tag `v0.1.0` is local only.
+- Branches are stacked in order and pushed: `main`, then `feat/m0-foundations`, `feat/m1-read-path`, `feat/m2-context-model`, `feat/m3-server`, `feat/m4-ui`, `feat/m5-release`. The current branch is `feat/m5-release`. Tag `v0.1.0` is local only (D-54).
 - There is one Conventional Commit per task. All git commands run in the `my-git-workspace` container at `/workspace/repos/kirocli-context-viewer`.
 
 ## Next step
 
-Blocked on the owner: the GitHub repository `praveenc/kirocli-context-viewer` does not exist, and the local repository has no remote. Once the owner creates it or says to:
+The branches are pushed to https://github.com/praveenc/kirocli-context-viewer and the pull requests are open, stacked in order:
+#1 M0 (base `main`), #2 M1, #3 M2, #4 M3, #5 M4, #6 M5. Each PR is based on the branch before it.
 
-1. Add the remote and push the six branches and the tag, from the container.
-2. Open one pull request per milestone. Each one is based on the branch before it, and M0 is based on `main`.
-3. Use the descriptions in `tmp/pr/m0.md` to `m5.md`. They are written in ASD-STE100, and `tmp/` is git-ignored.
-4. Before you open a PR, check that the README is still current.
+Open item: GitHub Actions has not started a run for any PR. The repository has Actions on, the workflow file is on every branch, and closing and reopening PR #1 did not start a run. `main` holds only the docs commit and no workflow. The owner decides the fix (see the report in the thread). After CI runs, check every PR is green before merging.
+
+Merge order: #1 first, then each next one. Use the rebase strategy so the stacked history lands once. The tag `v0.1.0` waits for T5.6 (D-54).
 
 ## Where things are
 
