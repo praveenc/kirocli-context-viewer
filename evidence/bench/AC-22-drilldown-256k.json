@@ -1,0 +1,12 @@
+{
+  "criterion": "AC-22",
+  "blockChars": 262103,
+  "measure": "hash change to JSON view painted, ms, includes the content request",
+  "samples": 30,
+  "p50": 56,
+  "p95": 62.5,
+  "max": 69.6,
+  "thresholdMs": 100,
+  "pass": true,
+  "date": "2026-12-23T22:17:22.285Z"
+}
