@@ -1,0 +1,206 @@
+// The HTTP application (spec section 11.2). Binds 127.0.0.1 only; there is no option to change it.
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import type { AddressInfo } from "node:net";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { ManifestWatcher } from "../core/manifest/watch.js";
+import { listSessions } from "../core/store/discovery.js";
+import { nodeFs, type FsPort } from "../core/store/fsport.js";
+import { readContent, readSpill } from "./content.js";
+import { BIND_ADDRESS, checkRequest, revealAllowed, send, sendError } from "./guards.js";
+import { openStream, Registry } from "./registry.js";
+import { loadStatic, PLACEHOLDER_PAGE } from "./static.js";
+
+export interface AppOptions {
+  kiroHome: string;
+  /** User manifest path. Defaults to $XDG_CONFIG_HOME or ~/.config, then kirocli-context-viewer/block-types.json. */
+  manifestPath?: string;
+  /** Directory of the built UI. */
+  webRoot?: string;
+  fs?: FsPort;
+  pollMs?: number;
+  /** Called for each request with method, route pattern and status. Never receives content. */
+  onRequest?: (method: string, route: string, status: number) => void;
+}
+
+export function defaultManifestPath(): string {
+  const base = process.env.XDG_CONFIG_HOME || join(homedir(), ".config");
+  return join(base, "kirocli-context-viewer", "block-types.json");
+}
+
+const SESSION_ID = /^sess_[0-9a-fA-F-]{36}$/;
+const SUB_ID = /^[A-Za-z0-9_-]{1,128}$/;
+const SPILL_NAME = /^[\w.-]{1,255}$/;
+
+export interface App {
+  server: Server;
+  registry: Registry;
+  manifest: ManifestWatcher;
+  listen(port: number): Promise<{ address: string; port: number; url: string }>;
+  close(): Promise<void>;
+}
+
+function decode(s: string): string | null {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return null;
+  }
+}
+
+export function createApp(o: AppOptions): App {
+  const fs = o.fs ?? nodeFs;
+  const manifest = new ManifestWatcher(o.manifestPath ?? defaultManifestPath(), { fs });
+  const registryOpts: { pollMs?: number } = {};
+  if (o.pollMs !== undefined) registryOpts.pollMs = o.pollMs;
+  const registry = new Registry(o.kiroHome, manifest.current, fs, registryOpts);
+  manifest.on("change", (m) => registry.setManifest(m));
+  const files = loadStatic(o.webRoot);
+  let port = 0;
+
+  const handle = (req: IncomingMessage, res: ServerResponse): string => {
+    const g = checkRequest(req, port);
+    if (!g.ok) {
+      sendError(res, g.status, g.reason);
+      return "guard";
+    }
+    const raw = req.url ?? "/";
+    const q = raw.indexOf("?");
+    const path = q >= 0 ? raw.slice(0, q) : raw;
+    const params = new URLSearchParams(q >= 0 ? raw.slice(q + 1) : "");
+    if (path === "/healthz") {
+      send(res, 200, { ok: true });
+      return "/healthz";
+    }
+    if (path === "/api/manifest") {
+      const m = registry.currentManifest();
+      const body: Record<string, unknown> = { version: m.version, manifest: m.manifest };
+      if (m.userError) body.userError = m.userError;
+      send(res, 200, body);
+      return "/api/manifest";
+    }
+    if (path === "/api/sessions") {
+      const list = listSessions(o.kiroHome, { fs }).map((e) => registry.get(e.id)?.header(registry.headers) ?? registry.headers.header(e));
+      send(res, 200, { sessions: list });
+      return "/api/sessions";
+    }
+    const parts = path.split("/");
+    if (parts[1] === "api" && parts[2] === "sessions" && parts.length >= 5) {
+      const id = decode(parts[3] ?? "");
+      if (!id || !SESSION_ID.test(id)) {
+        sendError(res, 404, "no such session");
+        return "/api/sessions/:id";
+      }
+      const f = registry.follow(id);
+      if (!f) {
+        sendError(res, 404, "no such session");
+        return "/api/sessions/:id";
+      }
+      if (parts[4] === "stream" && parts.length === 5) {
+        openStream(res);
+        const last = Number(req.headers["last-event-id"]);
+        f.attach(res, Number.isInteger(last) && last >= 0 ? { lastEventId: last } : {});
+        return "/api/sessions/:id/stream";
+      }
+      if (parts[4] === "sub" && parts[6] === "stream" && parts.length === 7) {
+        const sub = decode(parts[5] ?? "");
+        if (!sub || !SUB_ID.test(sub) || !f.entry.subExecutions.concat([...f.st.children.keys(), ...f.st.subs.keys()]).includes(sub)) {
+          sendError(res, 404, "no such sub-agent run");
+          return "/api/sessions/:id/sub/:sub/stream";
+        }
+        openStream(res);
+        f.attach(res, { sub });
+        return "/api/sessions/:id/sub/:sub/stream";
+      }
+      if (parts[4] === "blocks" && parts.length === 6) {
+        const blockId = decode(parts[5] ?? "");
+        const reveal = params.get("reveal") === "1";
+        if (reveal && !revealAllowed(req, port)) {
+          sendError(res, 403, "reveal needs the X-KCV-Reveal: 1 header on a same-origin request");
+          return "/api/sessions/:id/blocks/:block";
+        }
+        void f.start().then(() => {
+          const v = f.currentView();
+          const b = blockId ? (v.blocks.find((x) => x.id === blockId) ?? Object.values(v.children).flat().find((x) => x.id === blockId)) : undefined;
+          if (!b) return sendError(res, 404, "no such block");
+          const r = readContent(f.entry, b, { reveal, fs, sessionId: id });
+          if (r.ok) send(res, 200, r.body);
+          else sendError(res, r.status, r.reason);
+        });
+        return "/api/sessions/:id/blocks/:block";
+      }
+      if (parts[4] === "spill" && parts.length === 6) {
+        const name = decode(parts[5] ?? "");
+        const reveal = params.get("reveal") === "1";
+        if (reveal && !revealAllowed(req, port)) {
+          sendError(res, 403, "reveal needs the X-KCV-Reveal: 1 header on a same-origin request");
+          return "/api/sessions/:id/spill/:name";
+        }
+        if (!name || !SPILL_NAME.test(name)) {
+          sendError(res, 404, "no such tool output");
+          return "/api/sessions/:id/spill/:name";
+        }
+        const r = readSpill(f.entry, name, { reveal, fs });
+        if (r.ok) send(res, 200, r.body);
+        else sendError(res, r.status, r.reason);
+        return "/api/sessions/:id/spill/:name";
+      }
+      sendError(res, 404, "not found");
+      return "/api/sessions/:id/*";
+    }
+    if (path.startsWith("/api/")) {
+      sendError(res, 404, "not found");
+      return "/api/*";
+    }
+    const file = files.get(path) ?? (path.startsWith("/s/") || path === "/" ? files.get("/") : undefined);
+    if (file) {
+      send(res, 200, file.body, file.type);
+      return "static";
+    }
+    if (path === "/" || path.startsWith("/s/")) {
+      send(res, 200, PLACEHOLDER_PAGE, "text/html; charset=utf-8");
+      return "placeholder";
+    }
+    sendError(res, 404, "not found");
+    return "static";
+  };
+
+  const server = createServer((req, res) => {
+    let route = "?";
+    try {
+      route = handle(req, res);
+    } catch {
+      if (!res.headersSent) sendError(res, 500, "internal error");
+      else res.end();
+      route = "error";
+    }
+    res.on("finish", () => o.onRequest?.(req.method ?? "?", route, res.statusCode));
+  });
+  server.headersTimeout = 10_000;
+  server.requestTimeout = 0; // streams are long-lived
+
+  return {
+    server,
+    registry,
+    manifest,
+    listen(p: number) {
+      return new Promise((resolve, reject) => {
+        server.once("error", reject);
+        server.listen({ host: BIND_ADDRESS, port: p, exclusive: true }, () => {
+          const a = server.address() as AddressInfo;
+          port = a.port;
+          manifest.start();
+          resolve({ address: a.address, port: a.port, url: `http://${BIND_ADDRESS}:${a.port}/` });
+        });
+      });
+    },
+    close() {
+      manifest.stop();
+      registry.stop();
+      return new Promise((resolve) => {
+        server.close(() => resolve());
+        server.closeAllConnections();
+      });
+    },
+  };
+}
