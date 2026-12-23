@@ -12,7 +12,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const LARGE = {
   k10: "sess_10000000-0000-4000-8000-000000010000",
   k50: "sess_10000000-0000-4000-8000-000000050000",
-  mb50: "sess_10000000-0000-4000-8000-0000000050mb",
+  mb50: "sess_10000000-0000-4000-8000-00000050a0b0",
 } as const;
 
 interface Gen {
