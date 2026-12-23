@@ -1,0 +1,688 @@
+{
+  "fixture": "f08-switch",
+  "sessionId": "sess_08000000-0000-4000-8000-000000000008",
+  "session": {
+    "model": "claude-opus-5.5",
+    "effort": "medium",
+    "agent": "demo-reviewer"
+  },
+  "checkpoints": [
+    {
+      "after": {
+        "line": 25
+      },
+      "window": {
+        "sizeTokens": 1000000,
+        "usedTokens": 15000,
+        "usagePercentage": 1.5,
+        "usageKnown": true,
+        "epoch": 0,
+        "residuals": [
+          {
+            "category": "kiroInstructions",
+            "reported": 1800,
+            "counted": 2200
+          },
+          {
+            "category": "toolSpecs",
+            "reported": 25000,
+            "counted": 25000
+          },
+          {
+            "category": "mcpTools",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "agentsIndex",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "skillsIndex",
+            "reported": 5000,
+            "counted": 5000
+          },
+          {
+            "category": "powersIndex",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "steering",
+            "reported": 1280,
+            "counted": 800
+          },
+          {
+            "category": "skills",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "memory",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "workspace",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "attachedFiles",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "history",
+            "reported": 788,
+            "counted": 788
+          },
+          {
+            "category": "toolIO",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "other",
+            "reported": 0,
+            "counted": 0
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "m:239",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 17,
+          "tokens": 7.529231,
+          "pctOfWindow": 0.000753,
+          "pctOfUsed": 0.050195,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "steering:file:///home/dev/.kiro/steering/shared.md",
+          "type": "steering.global",
+          "group": "always-on",
+          "category": "steering",
+          "chars": 300,
+          "tokens": 132.868785,
+          "pctOfWindow": 0.013287,
+          "pctOfUsed": 0.885792,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "steering:file:///work/demo/.kiro/steering/builder.md",
+          "type": "steering.workspace",
+          "group": "always-on",
+          "category": "steering",
+          "chars": 500,
+          "tokens": 221.447974,
+          "pctOfWindow": 0.022145,
+          "pctOfUsed": 1.47632,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:1896",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 300,
+          "tokens": 132.868785,
+          "pctOfWindow": 0.013287,
+          "pctOfUsed": 0.885792,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "kiroInstructions:system",
+          "type": "system.instructions",
+          "group": "always-on",
+          "category": "kiroInstructions",
+          "chars": 2200,
+          "tokens": 797.212708,
+          "pctOfWindow": 0.079721,
+          "pctOfUsed": 5.314751,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "toolSpecs:builtin",
+          "type": "tools.builtin_specs",
+          "group": "always-on",
+          "category": "toolSpecs",
+          "chars": 25000,
+          "tokens": 11072.398724,
+          "pctOfWindow": 1.10724,
+          "pctOfUsed": 73.815991,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "skillsIndex:index",
+          "type": "index.skills",
+          "group": "always-on",
+          "category": "skillsIndex",
+          "chars": 5000,
+          "tokens": 2214.479745,
+          "pctOfWindow": 0.221448,
+          "pctOfUsed": 14.763198,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "unattributed:steering",
+          "type": "unattributed",
+          "group": "always-on",
+          "category": "steering",
+          "chars": 480,
+          "tokens": 212.590056,
+          "pctOfWindow": 0.021259,
+          "pctOfUsed": 1.417267,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:8194",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 11,
+          "tokens": 4.871855,
+          "pctOfWindow": 0.000487,
+          "pctOfUsed": 0.032479,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:8713",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 200,
+          "tokens": 88.57919,
+          "pctOfWindow": 0.008858,
+          "pctOfUsed": 0.590528,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:11281",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 10,
+          "tokens": 4.428959,
+          "pctOfWindow": 0.000443,
+          "pctOfUsed": 0.029526,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 3,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:11799",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 250,
+          "tokens": 110.723987,
+          "pctOfWindow": 0.011072,
+          "pctOfUsed": 0.73816,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 3,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        }
+      ]
+    },
+    {
+      "after": "end",
+      "window": {
+        "sizeTokens": 1000000,
+        "usedTokens": 15000,
+        "usagePercentage": 1.5,
+        "usageKnown": true,
+        "epoch": 0,
+        "residuals": [
+          {
+            "category": "kiroInstructions",
+            "reported": 1800,
+            "counted": 2200
+          },
+          {
+            "category": "toolSpecs",
+            "reported": 25000,
+            "counted": 25000
+          },
+          {
+            "category": "mcpTools",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "agentsIndex",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "skillsIndex",
+            "reported": 5000,
+            "counted": 5000
+          },
+          {
+            "category": "powersIndex",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "steering",
+            "reported": 1280,
+            "counted": 800
+          },
+          {
+            "category": "skills",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "memory",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "workspace",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "attachedFiles",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "history",
+            "reported": 788,
+            "counted": 788
+          },
+          {
+            "category": "toolIO",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "other",
+            "reported": 0,
+            "counted": 0
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "m:239",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 17,
+          "tokens": 7.529231,
+          "pctOfWindow": 0.000753,
+          "pctOfUsed": 0.050195,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "steering:file:///home/dev/.kiro/steering/shared.md",
+          "type": "steering.global",
+          "group": "always-on",
+          "category": "steering",
+          "chars": 300,
+          "tokens": 132.868785,
+          "pctOfWindow": 0.013287,
+          "pctOfUsed": 0.885792,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "steering:file:///work/demo/.kiro/steering/builder.md",
+          "type": "steering.workspace",
+          "group": "always-on",
+          "category": "steering",
+          "chars": 500,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": false,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:1896",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 300,
+          "tokens": 132.868785,
+          "pctOfWindow": 0.013287,
+          "pctOfUsed": 0.885792,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "kiroInstructions:system",
+          "type": "system.instructions",
+          "group": "always-on",
+          "category": "kiroInstructions",
+          "chars": 1800,
+          "tokens": 797.212708,
+          "pctOfWindow": 0.079721,
+          "pctOfUsed": 5.314751,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "toolSpecs:builtin",
+          "type": "tools.builtin_specs",
+          "group": "always-on",
+          "category": "toolSpecs",
+          "chars": 25000,
+          "tokens": 11072.398724,
+          "pctOfWindow": 1.10724,
+          "pctOfUsed": 73.815991,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "skillsIndex:index",
+          "type": "index.skills",
+          "group": "always-on",
+          "category": "skillsIndex",
+          "chars": 5000,
+          "tokens": 2214.479745,
+          "pctOfWindow": 0.221448,
+          "pctOfUsed": 14.763198,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "unattributed:steering",
+          "type": "unattributed",
+          "group": "always-on",
+          "category": "steering",
+          "chars": 280,
+          "tokens": 124.010866,
+          "pctOfWindow": 0.012401,
+          "pctOfUsed": 0.826739,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:8194",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 11,
+          "tokens": 4.871855,
+          "pctOfWindow": 0.000487,
+          "pctOfUsed": 0.032479,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:8713",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 200,
+          "tokens": 88.57919,
+          "pctOfWindow": 0.008858,
+          "pctOfUsed": 0.590528,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:11281",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 10,
+          "tokens": 4.428959,
+          "pctOfWindow": 0.000443,
+          "pctOfUsed": 0.029526,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 3,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:11799",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 250,
+          "tokens": 110.723987,
+          "pctOfWindow": 0.011072,
+          "pctOfUsed": 0.73816,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 3,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "steering:file:///work/demo/.kiro/steering/reviewer.md",
+          "type": "steering.workspace",
+          "group": "always-on",
+          "category": "steering",
+          "chars": 700,
+          "tokens": 310.027164,
+          "pctOfWindow": 0.031003,
+          "pctOfUsed": 2.066848,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        }
+      ]
+    }
+  ],
+  "turns": [
+    {
+      "index": 1,
+      "credits": 0.3,
+      "requests": 1,
+      "model": "claude-opus-5.5",
+      "agent": "demo-builder",
+      "stopReason": "end_turn",
+      "approvalWaitMs": 0,
+      "contextPct": 1.3
+    },
+    {
+      "index": 2,
+      "credits": 0.1,
+      "requests": 1,
+      "model": "claude-sonnet-5.5",
+      "agent": "demo-builder",
+      "stopReason": "end_turn",
+      "approvalWaitMs": 0,
+      "contextPct": 1.4
+    },
+    {
+      "index": 3,
+      "credits": 0.1,
+      "requests": 1,
+      "model": "claude-sonnet-5.5",
+      "agent": "demo-reviewer",
+      "stopReason": "end_turn",
+      "approvalWaitMs": 0,
+      "contextPct": 1.5
+    }
+  ],
+  "credits": {
+    "main": 0.5,
+    "delegated": 0,
+    "auxiliary": 0,
+    "total": 0.5
+  },
+  "markers": [
+    {
+      "kind": "model",
+      "from": "claude-opus-5.5",
+      "to": "claude-sonnet-5.5",
+      "turnIndex": 2,
+      "line": 14
+    },
+    {
+      "kind": "agent",
+      "from": "demo-builder",
+      "to": "demo-reviewer",
+      "turnIndex": 3,
+      "line": 22
+    }
+  ],
+  "activity": [
+    {
+      "kind": "steering",
+      "name": "shared.md"
+    },
+    {
+      "kind": "steering",
+      "name": "builder.md"
+    }
+  ],
+  "diagnostics": {
+    "malformedLines": 0,
+    "unknownTypes": {},
+    "missingFields": {}
+  },
+  "subLedgers": {}
+}
