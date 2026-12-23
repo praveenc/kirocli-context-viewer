@@ -38,6 +38,11 @@ export class LineFramer {
     return this.partLen;
   }
 
+  /** Index of the next complete line. */
+  get line(): number {
+    return this.nextLine;
+  }
+
   reset(): void {
     this.consumed = this.startOffset;
     this.nextLine = this.startLine;

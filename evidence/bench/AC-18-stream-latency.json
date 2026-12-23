@@ -1,0 +1,13 @@
+{
+  "criterion": "AC-18",
+  "measure": "file append to stream delta received, ms",
+  "samples": 200,
+  "received": 200,
+  "p50": 11.5,
+  "p95": 12.7,
+  "max": 13.2,
+  "thresholdMs": 200,
+  "pass": true,
+  "node": "v24.18.0",
+  "date": "2026-12-23T21:53:43.247Z"
+}
