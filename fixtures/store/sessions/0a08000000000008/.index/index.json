@@ -1,0 +1,9 @@
+{
+  "sessions": [
+    {
+      "id": "sess_08000000-0000-4000-8000-000000000008",
+      "title": "Fixture: model and agent switch",
+      "agentMode": "demo-reviewer"
+    }
+  ]
+}

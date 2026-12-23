@@ -1,0 +1,9 @@
+{
+  "sessions": [
+    {
+      "id": "sess_05000000-0000-4000-8000-000000000005",
+      "title": "Fixture: checkpoint revert",
+      "agentMode": "demo-helper"
+    }
+  ]
+}

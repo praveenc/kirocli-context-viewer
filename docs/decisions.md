@@ -25,3 +25,9 @@ One line per decision. Newest last. "Owner" entries replace spec section 14.
 - D-16 A summarization tombstone makes the usage percentage unknown until the first `contextUsage` after it that is not the placeholder 20.
 - D-17 A checkpoint revert evicts every non-always-on block from the line named by `effectiveFromMessageId` (inclusive) to the tombstone. A compaction evicts Conversation and Tool I/O blocks before that line, as R-8 says.
 - D-18 Spec section 14 in the committed `docs/spec.md` points to this file. The rest of the owner's docs are committed as written.
+- D-19 `package.json` has no run-time `dependencies`. React, Vite and the virtualizer are development dependencies, because the UI ships as a prebuilt bundle in `dist/web`.
+- D-20 TypeScript stays on 6.0: typescript-eslint 8.77 supports TypeScript below 6.1.
+- D-21 Discovery skips a session folder that has no `messages.jsonl` (no trace to show) and skips `sessions/cli/` (D-03).
+- D-22 Fixture `f10-large` is generated into `tmp/` on demand (`npm run fixtures:large`). It is not committed, because one file is 50 MB.
+- D-23 Fixture `f09-secrets` uses AWS's published example key pair (`AKIAIOSFODNN7EXAMPLE`); every other secret is invented.
+- D-24 The sensitive-file gate flags `fixtures/defs/f09-secrets.ts` and `fixtures/secrets.json` by name. They hold invented values and AWS example values that plan section 4.3 requires for f09. They are committed. `grep -rE "AKIA[0-9A-Z]{16}" fixtures` matches only the example key.
