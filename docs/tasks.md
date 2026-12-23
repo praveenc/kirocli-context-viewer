@@ -27,12 +27,12 @@ Gate: `npm run verify -- --through M0` exits 0. AC-30 passes. Every other criter
 
 Gate: AC-01 to AC-06 and AC-28 pass.
 
-- [ ] **T1.1 Store discovery.** A file-system port, session enumeration under `<kiro-home>/sessions/*/sess_*/`, `session.json` header read, sub-execution and tool-output listings. Skip `sessions/cli`. Criteria: AC-01. Depends on: T0.3, T0.4. Model: Sonnet 5.5.
-- [ ] **T1.2 Liveness.** Read the lease file and the `.lock` file. A session is live when the pid is alive and `messages.jsonl` changed recently. Criteria: AC-02. Depends on: T1.1. Model: Sonnet 5.5.
-- [ ] **T1.3 Tailer.** Read from a byte offset. Frame complete lines. Keep a trailing partial line for the next read. Reset when the file is shorter than the offset. Watch with `fs.watch` and a 250 ms stat poll. Detect new files in `sub-executions/`. Criteria: AC-03, AC-04. Depends on: T0.3. Model: Sonnet 5.5.
-- [ ] **T1.4 Adapter.** Decode the envelope and every event type in `context/kirocli-sessions-traces.md` section 7. Turn an unknown type into an `unknown` event. Count malformed lines and missing fields. Do not decode image payloads. This is the only module that holds kiro-cli field names. Criteria: AC-05. Depends on: T0.3, T0.4. Model: Sonnet 5.5.
-- [ ] **T1.5 Derivations.** Turn grouping, call and result pairing, approval buffering, MCP server and tool names, skill loads, `tool_load`, tool status and failure reasons, spill file detection. Port the rules in `context/kirocli-sessions-traces.md` section 10. Criteria: AC-06. Depends on: T1.4. Model: Sonnet 5.5.
-- [ ] **T1.6 `kcv doctor`, part 1.** Scan the newest sessions of a store. Report event type counts, unknown types, missing fields and malformed lines. Print key names, types and counts only. Criteria: AC-28. Depends on: T1.1, T1.4. Model: Sonnet 5.5.
+- [x] **T1.1 Store discovery.** A file-system port, session enumeration under `<kiro-home>/sessions/*/sess_*/`, `session.json` header read, sub-execution and tool-output listings. Skip `sessions/cli`. Criteria: AC-01. Depends on: T0.3, T0.4. Model: Sonnet 5.5.
+- [x] **T1.2 Liveness.** Read the lease file and the `.lock` file. A session is live when the pid is alive and `messages.jsonl` changed recently. Criteria: AC-02. Depends on: T1.1. Model: Sonnet 5.5.
+- [x] **T1.3 Tailer.** Read from a byte offset. Frame complete lines. Keep a trailing partial line for the next read. Reset when the file is shorter than the offset. Watch with `fs.watch` and a 250 ms stat poll. Detect new files in `sub-executions/`. Criteria: AC-03, AC-04. Depends on: T0.3. Model: Sonnet 5.5.
+- [x] **T1.4 Adapter.** Decode the envelope and every event type in `context/kirocli-sessions-traces.md` section 7. Turn an unknown type into an `unknown` event. Count malformed lines and missing fields. Do not decode image payloads. This is the only module that holds kiro-cli field names. Criteria: AC-05. Depends on: T0.3, T0.4. Model: Sonnet 5.5.
+- [x] **T1.5 Derivations.** Turn grouping, call and result pairing, approval buffering, MCP server and tool names, skill loads, `tool_load`, tool status and failure reasons, spill file detection. Port the rules in `context/kirocli-sessions-traces.md` section 10. Criteria: AC-06. Depends on: T1.4. Model: Sonnet 5.5.
+- [x] **T1.6 `kcv doctor`, part 1.** Scan the newest sessions of a store. Report event type counts, unknown types, missing fields and malformed lines. Print key names, types and counts only. Criteria: AC-28. Depends on: T1.1, T1.4. Model: Sonnet 5.5.
 
 ## M2 Context model
 

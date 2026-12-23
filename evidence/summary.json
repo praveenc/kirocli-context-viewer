@@ -1,33 +1,33 @@
 {
   "title": "kirocli-context-viewer verification summary",
-  "date": "2026-12-23T21:20:26.777Z",
-  "commit": "4a204c577ce67bf626245d67d958e1eabebbf598",
+  "date": "2026-12-23T21:43:09.218Z",
+  "commit": "b9f289fe5ec0cabd3ed8784e078a32f6aebd3156",
   "node": "v24.18.0",
-  "scope": "M0",
+  "scope": "M1",
   "ok": true,
   "steps": [
     {
       "name": "tsc",
       "ok": true,
-      "ms": 1034,
+      "ms": 1503,
       "note": ""
     },
     {
       "name": "eslint",
       "ok": true,
-      "ms": 752,
+      "ms": 1259,
       "note": ""
     },
     {
       "name": "fixture lock",
       "ok": true,
-      "ms": 10,
+      "ms": 13,
       "note": ""
     },
     {
       "name": "vitest",
       "ok": true,
-      "ms": 440,
+      "ms": 1095,
       "note": ""
     }
   ],
@@ -37,66 +37,78 @@
       "text": "Discovery lists every fixture session and marks the live one",
       "check": "Unit",
       "milestone": "M1",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 4,
+      "total": 4,
+      "evidence": [
+        "vitest.json"
+      ]
     },
     {
       "id": "AC-02",
       "text": "A lease that names a dead pid does not mark a session live",
       "check": "Unit",
       "milestone": "M1",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 6,
+      "total": 6,
+      "evidence": [
+        "vitest.json"
+      ]
     },
     {
       "id": "AC-03",
       "text": "The tailer yields the same events for every chunking of the same bytes",
       "check": "Property",
       "milestone": "M1",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 3,
+      "total": 3,
+      "evidence": [
+        "vitest.json"
+      ]
     },
     {
       "id": "AC-04",
       "text": "A truncated file resets the tailer without a crash or a duplicate",
       "check": "Unit",
       "milestone": "M1",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 2,
+      "total": 2,
+      "evidence": [
+        "vitest.json"
+      ]
     },
     {
       "id": "AC-05",
       "text": "A malformed line, an unknown type and a missing field each yield a counted, visible result",
       "check": "Unit",
       "milestone": "M1",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 7,
+      "total": 7,
+      "evidence": [
+        "vitest.json"
+      ]
     },
     {
       "id": "AC-06",
       "text": "Turn grouping, call and result pairing, MCP names, skill loads and tool status match the golden files",
       "check": "Golden",
       "milestone": "M1",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 20,
+      "total": 20,
+      "evidence": [
+        "vitest.json"
+      ]
     },
     {
       "id": "AC-07",
@@ -104,10 +116,12 @@
       "check": "Golden",
       "milestone": "M2",
       "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "result": "passed",
+      "passed": 9,
+      "total": 9,
+      "evidence": [
+        "vitest.json"
+      ]
     },
     {
       "id": "AC-08",
@@ -115,10 +129,12 @@
       "check": "Golden",
       "milestone": "M2",
       "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "result": "passed",
+      "passed": 4,
+      "total": 4,
+      "evidence": [
+        "vitest.json"
+      ]
     },
     {
       "id": "AC-09",
@@ -137,10 +153,12 @@
       "check": "Golden",
       "milestone": "M2",
       "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "result": "passed",
+      "passed": 3,
+      "total": 3,
+      "evidence": [
+        "vitest.json"
+      ]
     },
     {
       "id": "AC-11",
@@ -148,10 +166,12 @@
       "check": "Golden",
       "milestone": "M2",
       "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "result": "passed",
+      "passed": 1,
+      "total": 1,
+      "evidence": [
+        "vitest.json"
+      ]
     },
     {
       "id": "AC-12",
@@ -159,10 +179,12 @@
       "check": "Golden",
       "milestone": "M2",
       "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "result": "passed",
+      "passed": 9,
+      "total": 9,
+      "evidence": [
+        "vitest.json"
+      ]
     },
     {
       "id": "AC-13",
@@ -192,10 +214,12 @@
       "check": "Unit",
       "milestone": "M3",
       "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "result": "passed",
+      "passed": 10,
+      "total": 10,
+      "evidence": [
+        "vitest.json"
+      ]
     },
     {
       "id": "AC-16",
@@ -334,11 +358,13 @@
       "text": "kcv doctor reports unknown types and missing fields for the drift fixture and prints no content",
       "check": "Integration",
       "milestone": "M1",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 4,
+      "total": 4,
+      "evidence": [
+        "vitest.json"
+      ]
     },
     {
       "id": "AC-29",
@@ -366,8 +392,8 @@
     }
   ],
   "counts": {
-    "testsTotal": 3,
+    "testsTotal": 87,
     "testsFailed": 0,
-    "testsWithoutCriterionId": 0
+    "testsWithoutCriterionId": 2
   }
 }
