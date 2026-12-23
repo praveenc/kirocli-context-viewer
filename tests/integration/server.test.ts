@@ -228,3 +228,17 @@ describe("stream", () => {
     expect(r.sessions.length).toBe(10);
   });
 });
+
+describe("startup preview", () => {
+  it("AC-27 a first-turn session gets the always-on split of an earlier session with the same agent and workspace", async () => {
+    const r = JSON.parse((await get(s.port, `/api/sessions/${id("f06-first-turn")}/preview`)).body) as { preview: { sourceSessionId: string; blocks: Block[] } | null };
+    expect(r.preview).not.toBeNull();
+    expect(r.preview!.blocks.length).toBeGreaterThan(0);
+    for (const b of r.preview!.blocks) {
+      expect(b.group).toBe("always-on");
+      expect(b.provenance).toEqual({ chars: "estimated", tokens: "estimated" });
+      expect(b.meta.preview).toBe(true);
+    }
+    expect(r.preview!.sourceSessionId).not.toBe(id("f06-first-turn"));
+  });
+});
