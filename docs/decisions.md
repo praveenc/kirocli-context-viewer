@@ -41,3 +41,6 @@ One line per decision. Newest last. "Owner" entries replace spec section 14.
 - D-32 Liveness: a session is live when a lease or `.lock` pid is alive and `messages.jsonl` changed in the last 10 minutes; recent when only the mtime is fresh; else idle.
 - D-33 The child tool status `missing` and the child `turnIndex` come from the parent at view time, because a child file can be read before the parent's start or complete line.
 - D-34 Token differences below 1e-6 are floating-point noise: they do not create `unattributed:since-anchor`.
+- D-35 fast-check 5 returns a promise from `fc.assert`. An unawaited assert passes every test. Every property test awaits it, and a lint rule rejects an unawaited `fc.assert`. A mutation run (tolerance set to -1) confirmed that the AC-09 properties fail when the invariant breaks.
+- D-36 A new user type is matched before every built-in type, so it can specialize a built-in match. A user entry with a built-in id overrides only the fields it names.
+- D-37 The user manifest is polled every 1 s. A change that fails validation keeps the built-in manifest and reports the reason; it does not keep the previous user manifest.

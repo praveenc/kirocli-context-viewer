@@ -38,16 +38,16 @@ Gate: AC-01 to AC-06 and AC-28 pass.
 
 Gate: AC-07 to AC-14 pass.
 
-- [ ] **T2.1 Manifest.** The built-in manifest with every type in spec section 6.2. Load, validate, merge a user manifest by `id`, match events to types, reload on change. Reject a bad manifest with the reason and keep the built-in one. Criteria: AC-13. Depends on: T0.3. Model: Sonnet 5.5.
-- [ ] **T2.2 Token estimator.** The `TokenEstimator` interface and the calibrated estimator (ratio from the last breakdown, 2.6 before the first). Selection per model id. Criteria: AC-14. Depends on: T0.3. Model: Sonnet 5.5.
-- [ ] **T2.3 Reducer core.** A pure reducer `(state, event) => state` that creates blocks from events with counted characters, byte ranges and metadata. Apply R-7. Depends on: T1.5, T2.1. Model: Opus 5.5.
-- [ ] **T2.4 Anchors.** R-1, R-2, R-3, R-5 and the reconciliation residual R-11. Criteria: AC-07. Depends on: T2.2, T2.3. Model: Opus 5.5.
-- [ ] **T2.5 Always-on split.** R-4 from `session_start`, steering additions from `steering_inclusion`, and R-6 for the first turn. Criteria: AC-08. Depends on: T2.4. Model: Opus 5.5.
-- [ ] **T2.6 Compaction and revert.** R-8: eviction, epochs, the placeholder value 20. Criteria: AC-10. Depends on: T2.4. Model: Opus 5.5.
-- [ ] **T2.7 Sub-agent ledgers.** R-9: one ledger per child file, the parent counts the exchange only. Criteria: AC-11. Depends on: T2.3. Model: Opus 5.5.
-- [ ] **T2.8 Credits, model and turns.** Spec section 8: `creditSplit`, turn credits, request counts, response model, switch markers, turn summaries, approval wait time. Criteria: AC-12. Depends on: T2.3. Model: Sonnet 5.5.
-- [ ] **T2.9 `kcv doctor`, part 2.** Add the reconciliation residual per category and the R-4 formula check over real sessions. Print numbers only. Depends on: T1.6, T2.5. Model: Sonnet 5.5.
-- [ ] **T2.10 Invariant property tests.** R-10 over generated event sequences, including compactions and missing breakdowns. Criteria: AC-09. Depends on: T2.6. Model: Sonnet 5.5.
+- [x] **T2.1 Manifest.** The built-in manifest with every type in spec section 6.2. Load, validate, merge a user manifest by `id`, match events to types, reload on change. Reject a bad manifest with the reason and keep the built-in one. Criteria: AC-13. Depends on: T0.3. Model: Sonnet 5.5.
+- [x] **T2.2 Token estimator.** The `TokenEstimator` interface and the calibrated estimator (ratio from the last breakdown, 2.6 before the first). Selection per model id. Criteria: AC-14. Depends on: T0.3. Model: Sonnet 5.5.
+- [x] **T2.3 Reducer core.** A pure reducer `(state, event) => state` that creates blocks from events with counted characters, byte ranges and metadata. Apply R-7. Depends on: T1.5, T2.1. Model: Opus 5.5.
+- [x] **T2.4 Anchors.** R-1, R-2, R-3, R-5 and the reconciliation residual R-11. Criteria: AC-07. Depends on: T2.2, T2.3. Model: Opus 5.5.
+- [x] **T2.5 Always-on split.** R-4 from `session_start`, steering additions from `steering_inclusion`, and R-6 for the first turn. Criteria: AC-08. Depends on: T2.4. Model: Opus 5.5.
+- [x] **T2.6 Compaction and revert.** R-8: eviction, epochs, the placeholder value 20. Criteria: AC-10. Depends on: T2.4. Model: Opus 5.5.
+- [x] **T2.7 Sub-agent ledgers.** R-9: one ledger per child file, the parent counts the exchange only. Criteria: AC-11. Depends on: T2.3. Model: Opus 5.5.
+- [x] **T2.8 Credits, model and turns.** Spec section 8: `creditSplit`, turn credits, request counts, response model, switch markers, turn summaries, approval wait time. Criteria: AC-12. Depends on: T2.3. Model: Sonnet 5.5.
+- [x] **T2.9 `kcv doctor`, part 2.** Add the reconciliation residual per category and the R-4 formula check over real sessions. Print numbers only. Depends on: T1.6, T2.5. Model: Sonnet 5.5.
+- [x] **T2.10 Invariant property tests.** R-10 over generated event sequences, including compactions and missing breakdowns. Criteria: AC-09. Depends on: T2.6. Model: Sonnet 5.5.
 
 ## M3 Server
 

@@ -1,9 +1,9 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-23T21:43:09.218Z
-- Commit: b9f289fe5ec0cabd3ed8784e078a32f6aebd3156
+- Date: 2026-12-23T21:45:51.416Z
+- Commit: f75397922eef62a2936e64a5efd5fd45ac608329
 - Node: v24.18.0
-- Scope: through M1
+- Scope: through M2
 - Overall: PASS
 
 ## Steps
@@ -25,14 +25,14 @@
 | AC-04 | A truncated file resets the tailer without a crash or a duplicate | Unit | M1 | passed | 2/2 | [vitest.json](vitest.json) |
 | AC-05 | A malformed line, an unknown type and a missing field each yield a counted, visible result | Unit | M1 | passed | 7/7 | [vitest.json](vitest.json) |
 | AC-06 | Turn grouping, call and result pairing, MCP names, skill loads and tool status match the golden files | Golden | M1 | passed | 20/20 | [vitest.json](vitest.json) |
-| AC-07 | R-1, R-2 and R-3 reproduce the golden tokens and percentages | Golden | M2 (out of scope) | passed | 9/9 | [vitest.json](vitest.json) |
-| AC-08 | R-4 reproduces the always-on split of the golden session | Golden | M2 (out of scope) | passed | 4/4 | [vitest.json](vitest.json) |
-| AC-09 | R-10 holds for generated event sequences | Property | M2 (out of scope) | not implemented | 0/0 |  |
-| AC-10 | Compaction evicts the right range and treats the placeholder 20 as unknown | Golden | M2 (out of scope) | passed | 3/3 | [vitest.json](vitest.json) |
-| AC-11 | A sub-agent run builds its own ledger and the parent counts only the exchange | Golden | M2 (out of scope) | passed | 1/1 | [vitest.json](vitest.json) |
-| AC-12 | Credits, model, effort, request counts and switch markers match the golden files | Golden | M2 (out of scope) | passed | 9/9 | [vitest.json](vitest.json) |
-| AC-13 | A user manifest adds a block type and a bad manifest is rejected with a reason | Unit | M2 (out of scope) | not implemented | 0/0 |  |
-| AC-14 | A stub estimator changes token values and no UI code | Unit | M2 (out of scope) | not implemented | 0/0 |  |
+| AC-07 | R-1, R-2 and R-3 reproduce the golden tokens and percentages | Golden | M2 | passed | 9/9 | [vitest.json](vitest.json) |
+| AC-08 | R-4 reproduces the always-on split of the golden session | Golden | M2 | passed | 4/4 | [vitest.json](vitest.json) |
+| AC-09 | R-10 holds for generated event sequences | Property | M2 | passed | 3/3 | [vitest.json](vitest.json) |
+| AC-10 | Compaction evicts the right range and treats the placeholder 20 as unknown | Golden | M2 | passed | 3/3 | [vitest.json](vitest.json) |
+| AC-11 | A sub-agent run builds its own ledger and the parent counts only the exchange | Golden | M2 | passed | 1/1 | [vitest.json](vitest.json) |
+| AC-12 | Credits, model, effort, request counts and switch markers match the golden files | Golden | M2 | passed | 9/9 | [vitest.json](vitest.json) |
+| AC-13 | A user manifest adds a block type and a bad manifest is rejected with a reason | Unit | M2 | passed | 16/16 | [vitest.json](vitest.json) |
+| AC-14 | A stub estimator changes token values and no UI code | Unit | M2 | passed | 3/3 | [vitest.json](vitest.json) |
 | AC-15 | Every secret in the secrets fixture is masked, and reveal returns the original | Unit | M3 (out of scope) | passed | 10/10 | [vitest.json](vitest.json) |
 | AC-16 | The server refuses a foreign Host, a cross-site request and a traversal path, and binds only 127.0.0.1 | Integration | M3 (out of scope) | not implemented | 0/0 |  |
 | AC-17 | A run over a fixture store changes no byte and no mtime in it, and the tool writes no file that holds fixture content | Integration | M3 (out of scope) | not implemented | 0/0 |  |
@@ -52,6 +52,6 @@
 
 ## Counts
 
-- Tests total: 87
+- Tests total: 109
 - Tests failed: 0
 - Tests without a criterion id: 2
