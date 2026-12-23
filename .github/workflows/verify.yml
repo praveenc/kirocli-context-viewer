@@ -19,7 +19,23 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run verify
+      # Each milestone branch requires the criteria of its milestone and the ones before it.
+      # main, the release branch and any other branch require all 30.
+      - name: Choose the criteria scope
+        id: scope
+        env:
+          HEAD_REF: ${{ github.head_ref || github.ref_name }}
+        run: |
+          case "$HEAD_REF" in
+            feat/m0-*) scope="--through M0" ;;
+            feat/m1-*) scope="--through M1" ;;
+            feat/m2-*) scope="--through M2" ;;
+            feat/m3-*) scope="--through M3" ;;
+            feat/m4-*) scope="--through M4" ;;
+            *) scope="" ;;
+          esac
+          echo "args=$scope" >> "$GITHUB_OUTPUT"
+      - run: npm run verify -- ${{ steps.scope.outputs.args }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
