@@ -61,3 +61,5 @@ One line per decision. Newest last. "Owner" entries replace spec section 14.
 - D-52 The README screenshot is taken from fixture f02, which holds only invented content.
 - D-53 CI scopes `npm run verify` by branch: `feat/mN-*` runs `--through MN`, every other branch requires all 30 criteria. Without this, the M0 to M4 pull requests could never be green. The fix is a commit on M0; the later branches were rebased onto it before the first push, so no published history changed.
 - D-54 The tag `v0.1.0` stays local until the owner's review (T5.6), as D-51 says.
+- D-55 PR #1 landed as a merge commit. M1 to M5 were then rebased onto `main` (file trees unchanged) and force-pushed with a lease, at the owner's request. The repository now allows rebase merges only and deletes a head branch after its merge, so GitHub retargets the next PR to `main`.
+- D-56 GitHub's "Rebase and merge" writes new commit ids. After each merge, rebase the next branch onto `main` (git drops the commits already applied) and force-push it with a lease before you merge it.
