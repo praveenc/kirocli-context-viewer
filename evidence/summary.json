@@ -1,45 +1,45 @@
 {
   "title": "kirocli-context-viewer verification summary",
-  "date": "2026-12-23T22:12:23.230Z",
-  "commit": "895d2b7c4c6d8c7c2fa4d01dd5176074b724ce58",
+  "date": "2026-12-23T22:22:05.340Z",
+  "commit": "300a371fe8085802d2fa11221366c75fdeb64568",
   "node": "v24.18.0",
-  "scope": "M4",
+  "scope": "all",
   "ok": true,
   "steps": [
     {
       "name": "tsc",
       "ok": true,
-      "ms": 2504,
+      "ms": 2438,
       "note": ""
     },
     {
       "name": "eslint",
       "ok": true,
-      "ms": 1682,
+      "ms": 1638,
       "note": ""
     },
     {
       "name": "fixture lock",
       "ok": true,
-      "ms": 11,
+      "ms": 10,
       "note": ""
     },
     {
       "name": "vitest",
       "ok": true,
-      "ms": 7958,
+      "ms": 7846,
       "note": ""
     },
     {
       "name": "build",
       "ok": true,
-      "ms": 1674,
+      "ms": 1707,
       "note": ""
     },
     {
       "name": "playwright",
       "ok": true,
-      "ms": 22731,
+      "ms": 32046,
       "note": ""
     }
   ],
@@ -249,8 +249,8 @@
       "milestone": "M3",
       "required": true,
       "result": "passed",
-      "passed": 9,
-      "total": 9,
+      "passed": 10,
+      "total": 10,
       "evidence": [
         "vitest.json"
       ]
@@ -328,10 +328,11 @@
       "milestone": "M4",
       "required": true,
       "result": "passed",
-      "passed": 3,
-      "total": 3,
+      "passed": 4,
+      "total": 4,
       "evidence": [
-        "playwright.json"
+        "playwright.json",
+        "bench/AC-22-drilldown-256k.json"
       ]
     },
     {
@@ -366,11 +367,15 @@
       "text": "With 10,000 blocks at 95 percent, no long task exceeds 1 s and a filter responds in 100 ms or less",
       "check": "Bench",
       "milestone": "M5",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 2,
+      "total": 2,
+      "evidence": [
+        "playwright.json",
+        "bench/AC-25-10k-blocks.json",
+        "bench/AC-25-50k-blocks.json"
+      ]
     },
     {
       "id": "AC-26",
@@ -379,8 +384,8 @@
       "milestone": "M4",
       "required": true,
       "result": "passed",
-      "passed": 2,
-      "total": 2,
+      "passed": 3,
+      "total": 3,
       "evidence": [
         "playwright.json"
       ]
@@ -440,8 +445,8 @@
     }
   ],
   "counts": {
-    "testsTotal": 158,
+    "testsTotal": 164,
     "testsFailed": 0,
-    "testsWithoutCriterionId": 5
+    "testsWithoutCriterionId": 6
   }
 }

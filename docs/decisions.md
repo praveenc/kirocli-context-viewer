@@ -54,3 +54,8 @@ One line per decision. Newest last. "Owner" entries replace spec section 14.
 - D-45 A new route, `GET /api/sessions/:id/preview`, gives the R-6 preview: the always-on split of the newest earlier session with the same agent and workspace (at most 5 candidates of at most 64 MB), every value labeled estimated.
 - D-46 The accessibility gate fails on critical and serious axe violations, which is stricter than AC-26 asks.
 - D-47 The scope filter of the block list opens that sub-agent run's stream and lists its blocks; the run's drawer opens with it.
+- D-48 Bench results (T5.1, this host, Node 24): stream latency p95 12.6 ms; 256 KB drill-down p95 62.5 ms including the content request; filter p95 16.8 ms at 10,000 and 50,000 blocks; longest task 257 ms; 50 MB first load 841 ms with progress states. The browser benches run in `npm run verify` and write `evidence/bench/`.
+- D-49 `npm install` builds the tool through the `prepare` script, so the README needs no separate build step. `npm start --` runs the built CLI without `npm link`.
+- D-50 T5.5 on this host: 400 sessions and 160 child files, no unknown event types, no missing fields, no malformed lines. The R-4 formula is within 2 characters in 193 of 194 checks. The report stays in `evidence/doctor.md`, which is not committed.
+- D-51 T5.7: `npm pack` gives a 41-file package; a global install from it starts `kcv` and serves the built UI. Tag `v0.1.0` is set locally on the release branch and is not pushed; the owner moves it after T5.6 if the review changes anything.
+- D-52 The README screenshot is taken from fixture f02, which holds only invented content.
