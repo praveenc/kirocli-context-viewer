@@ -31,3 +31,6 @@ One line per decision. Newest last. "Owner" entries replace spec section 14.
 - D-22 Fixture `f10-large` is generated into `tmp/` on demand (`npm run fixtures:large`). It is not committed, because one file is 50 MB.
 - D-23 Fixture `f09-secrets` uses AWS's published example key pair (`AKIAIOSFODNN7EXAMPLE`); every other secret is invented.
 - D-24 The sensitive-file gate flags `fixtures/defs/f09-secrets.ts` and `fixtures/secrets.json` by name. They hold invented values and AWS example values that plan section 4.3 requires for f09. They are committed. `grep -rE "AKIA[0-9A-Z]{16}" fixtures` matches only the example key.
+- D-25 The 13 judgment calls in `fixtures/golden/QUESTIONS.md` were reviewed against the spec and the contract on 2026-12-23. None contradicts the spec. All are accepted as written and are part of the contract.
+- D-26 The f02 fixture note says the approval wait is 3,000 ms. The timestamps give 3,200 ms, and the golden file uses 3,200 ms (contract section 11). The note is wrong; the fixture stays locked.
+- D-27 The raw test reports (`vitest.json`, `junit.xml`, `playwright.json`) hold absolute local paths. They stay out of commits and travel as the CI artifact. `evidence/summary.md`, `summary.json` and `bench/*.json` are committed.
