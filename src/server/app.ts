@@ -5,6 +5,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { ManifestWatcher } from "../core/manifest/watch.js";
 import { listSessions } from "../core/store/discovery.js";
+import { previewFor } from "../core/ledger/preview.js";
 import { nodeFs, type FsPort } from "../core/store/fsport.js";
 import { readContent, readSpill } from "./content.js";
 import { BIND_ADDRESS, checkRequest, revealAllowed, send, sendError } from "./guards.js";
@@ -128,6 +129,11 @@ export function createApp(o: AppOptions): App {
           else sendError(res, r.status, r.reason);
         });
         return "/api/sessions/:id/blocks/:block";
+      }
+      if (parts[4] === "preview" && parts.length === 5) {
+        const all = listSessions(o.kiroHome, { fs });
+        send(res, 200, { preview: previewFor(f.entry, all, registry.currentManifest(), fs) });
+        return "/api/sessions/:id/preview";
       }
       if (parts[4] === "spill" && parts.length === 6) {
         const name = decode(parts[5] ?? "");
