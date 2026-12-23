@@ -1,19 +1,19 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-23T21:45:51.416Z
-- Commit: f75397922eef62a2936e64a5efd5fd45ac608329
+- Date: 2026-12-23T21:53:45.317Z
+- Commit: b478694eece950a202c325ab66ac28a13889958f
 - Node: v24.18.0
-- Scope: through M2
+- Scope: through M3
 - Overall: PASS
 
 ## Steps
 
 | Step | Result | Duration | Note |
 |---|---|---|---|
-| tsc | pass | 1.5 s |  |
-| eslint | pass | 1.3 s |  |
+| tsc | pass | 1.8 s |  |
+| eslint | pass | 1.4 s |  |
 | fixture lock | pass | 0.0 s |  |
-| vitest | pass | 1.1 s |  |
+| vitest | pass | 7.9 s |  |
 
 ## Criteria
 
@@ -33,10 +33,10 @@
 | AC-12 | Credits, model, effort, request counts and switch markers match the golden files | Golden | M2 | passed | 9/9 | [vitest.json](vitest.json) |
 | AC-13 | A user manifest adds a block type and a bad manifest is rejected with a reason | Unit | M2 | passed | 16/16 | [vitest.json](vitest.json) |
 | AC-14 | A stub estimator changes token values and no UI code | Unit | M2 | passed | 3/3 | [vitest.json](vitest.json) |
-| AC-15 | Every secret in the secrets fixture is masked, and reveal returns the original | Unit | M3 (out of scope) | passed | 10/10 | [vitest.json](vitest.json) |
-| AC-16 | The server refuses a foreign Host, a cross-site request and a traversal path, and binds only 127.0.0.1 | Integration | M3 (out of scope) | not implemented | 0/0 |  |
-| AC-17 | A run over a fixture store changes no byte and no mtime in it, and the tool writes no file that holds fixture content | Integration | M3 (out of scope) | not implemented | 0/0 |  |
-| AC-18 | An appended line reaches a stream client in 200 ms or less at p95 | Bench | M3 (out of scope) | not implemented | 0/0 |  |
+| AC-15 | Every secret in the secrets fixture is masked, and reveal returns the original | Unit | M3 | passed | 14/14 | [vitest.json](vitest.json) |
+| AC-16 | The server refuses a foreign Host, a cross-site request and a traversal path, and binds only 127.0.0.1 | Integration | M3 | passed | 9/9 | [vitest.json](vitest.json) |
+| AC-17 | A run over a fixture store changes no byte and no mtime in it, and the tool writes no file that holds fixture content | Integration | M3 | passed | 2/2 | [vitest.json](vitest.json) |
+| AC-18 | An appended line reaches a stream client in 200 ms or less at p95 | Bench | M3 | passed | 6/6 | [vitest.json](vitest.json), [bench/AC-18-stream-latency.json](bench/AC-18-stream-latency.json) |
 | AC-19 | The live view shows a new block after an append with no reload | End-to-end | M4 (out of scope) | not implemented | 0/0 |  |
 | AC-20 | Filters by type, status, turn and scope show the right rows and leave the totals unchanged | End-to-end | M4 (out of scope) | not implemented | 0/0 |  |
 | AC-21 | Largest consumers shows 5, then 20, in the right order | End-to-end | M4 (out of scope) | not implemented | 0/0 |  |
@@ -52,6 +52,6 @@
 
 ## Counts
 
-- Tests total: 109
+- Tests total: 130
 - Tests failed: 0
 - Tests without a criterion id: 2
