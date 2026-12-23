@@ -1,0 +1,1030 @@
+// The ledger: events to blocks, anchors, epochs, turns, credits (spec section 7, ledger contract).
+//
+// `reduce(state, event)` applies one event to a ledger state that the caller owns and returns it.
+// The state is updated in place so that one event costs O(1) and a 50,000-block session loads in
+// seconds (decision D-28). `view(state)` is a pure function of the state: it computes the displayed
+// tokens and percentages (contract section 8.2), which depend on every block, once per call.
+import type { Breakdown, Event, SessionMeta } from "../adapter/events.js";
+import { matchType, type CompiledManifest, type MatchView } from "../manifest/index.js";
+import { DEFAULT_RATIO, estimatorFor, type TokenEstimator } from "../tokens/index.js";
+import type {
+  ActivityItem,
+  Block,
+  BlockStatus,
+  BlockTypeDef,
+  CategoryId,
+  CategoryState,
+  Credits,
+  Diagnostics,
+  GroupId,
+  Marker,
+  MediaState,
+  Provenance,
+  Residual,
+  SubLedgerSummary,
+  TurnSummary,
+  UsagePoint,
+  WindowState,
+} from "../types.js";
+import { CATEGORY_IDS } from "../types.js";
+import { IGNORED_TOOLS, callStatus, resultStatus, toolName } from "./derive.js";
+
+/** Group of the unattributed block of each category (contract section 5). */
+export const UNATTRIBUTED_GROUP: Record<CategoryId, GroupId> = {
+  kiroInstructions: "always-on",
+  toolSpecs: "always-on",
+  mcpTools: "always-on",
+  skillsIndex: "always-on",
+  agentsIndex: "always-on",
+  powersIndex: "always-on",
+  steering: "always-on",
+  memory: "always-on",
+  workspace: "always-on",
+  skills: "on-demand",
+  attachedFiles: "on-demand",
+  history: "conversation",
+  toolIO: "tool-io",
+  other: "other",
+};
+
+/** Category blocks made from a breakdown (contract section 4). */
+const CATEGORY_BLOCKS: Partial<Record<CategoryId, { id: string; type: string }>> = {
+  kiroInstructions: { id: "kiroInstructions:system", type: "system.instructions" },
+  toolSpecs: { id: "toolSpecs:builtin", type: "tools.builtin_specs" },
+  mcpTools: { id: "mcpTools:mcp", type: "tools.mcp_specs" },
+  skillsIndex: { id: "skillsIndex:index", type: "index.skills" },
+  agentsIndex: { id: "agentsIndex:index", type: "index.agents" },
+  powersIndex: { id: "powersIndex:index", type: "index.powers" },
+  memory: { id: "memory:memory", type: "memory" },
+  workspace: { id: "workspace:workspace", type: "workspace" },
+  attachedFiles: { id: "attachedFiles:files", type: "attached_file" },
+};
+
+const ALWAYS_ON_PLACEHOLDER = "unattributed:always-on";
+const SINCE_ANCHOR = "unattributed:since-anchor";
+const CHILD_RATIO = DEFAULT_RATIO;
+/** Token differences below this are floating-point noise, not unexplained usage. */
+const EPS = 1e-6;
+
+interface Rec {
+  id: string;
+  type: string;
+  group: GroupId;
+  category: CategoryId;
+  title: string;
+  chars: number;
+  charsProv: Provenance;
+  status?: BlockStatus;
+  turnIndex?: number;
+  requestIndex?: number;
+  timestamp?: string;
+  inWindow: boolean;
+  /** Main-file line the block was made on. */
+  line: number;
+  file: string;
+  ref?: { file: string; byteOffset: number; byteLength: number };
+  meta: Record<string, string | number | boolean>;
+  /** Anchored value a(b), set at the last allocation. */
+  a?: number;
+  /** The only block of its category at the last allocation. */
+  sole?: boolean;
+}
+
+interface CallRec {
+  blockId: string;
+  resultId?: string;
+  status: BlockStatus;
+  reason?: string;
+  tool: string;
+  toolName: string;
+  server?: string;
+  skill?: string;
+  turn: number;
+  activity?: ActivityItem;
+}
+
+interface TurnRec {
+  index: number;
+  turnId?: string;
+  startedAt?: string;
+  endedAt?: string;
+  stopReason?: string;
+  status?: string;
+  credits: number | null;
+  requests: number;
+  usageLines: number;
+  elapsedMs?: number;
+  approvalWaitMs: number;
+  lastU: number | null;
+  ended: boolean;
+}
+
+interface SubRec {
+  startId?: string;
+  completeId?: string;
+  agent: string;
+  status: BlockStatus;
+  turnIndex: number;
+  completed: boolean;
+}
+
+interface Anchor {
+  T: number;
+  r: number;
+  total: number;
+  line: number;
+  R: Map<CategoryId, number>;
+}
+
+/** Block-making state shared by the main ledger and each child ledger. */
+interface Lines {
+  recs: Map<string, Rec>;
+  calls: Map<string, CallRec>;
+  skipped: Set<string>;
+}
+
+export interface LedgerState {
+  manifest: CompiledManifest;
+  estimator: TokenEstimator;
+  session: SessionMeta;
+  toolOutputs: Set<string>;
+  main: Lines;
+  children: Map<string, Lines>;
+  S: number;
+  sizeProv: Provenance;
+  B: Anchor | null;
+  U: number | null;
+  seqU: number;
+  placeholderArmed: boolean;
+  alwaysOnPlaceholder: boolean;
+  epoch: number;
+  residuals: Residual[];
+  overCounted: Set<CategoryId>;
+  media?: MediaState;
+  cur: number;
+  open: boolean;
+  turns: TurnRec[];
+  firstModel: Map<number, string>;
+  firstAgent: Map<number, string>;
+  pending: Map<string, { ts?: string; turn: number }>;
+  subs: Map<string, SubRec>;
+  markers: Marker[];
+  prevModel?: string;
+  prevAgent?: string;
+  activity: ActivityItem[];
+  usage: UsagePoint[];
+  credits: Credits | null;
+  diag: Diagnostics;
+  envLine: Map<string, number>;
+  lastNoteChars: number;
+  sessionStarts: number;
+  anchorTs?: string;
+  lastTs?: string;
+  maxLine: number;
+}
+
+const emptyLines = (): Lines => ({ recs: new Map(), calls: new Map(), skipped: new Set() });
+
+export function emptyDiagnostics(): Diagnostics {
+  return { lines: 0, malformedLines: 0, unknownTypes: {}, missingFields: {}, eventTypes: {} };
+}
+
+export interface LedgerOptions {
+  manifest: CompiledManifest;
+  session: SessionMeta;
+  estimator?: TokenEstimator;
+  toolOutputs?: Iterable<string>;
+}
+
+export function createLedger(o: LedgerOptions): LedgerState {
+  const ws = o.manifest.manifest.windowSizes ?? {};
+  const fromTable = o.session.model ? ws[o.session.model] : undefined;
+  return {
+    manifest: o.manifest,
+    estimator: o.estimator ?? estimatorFor(o.session.model),
+    session: o.session,
+    toolOutputs: new Set(o.toolOutputs ?? []),
+    main: emptyLines(),
+    children: new Map(),
+    S: o.session.windowTokens ?? fromTable ?? 1_000_000,
+    sizeProv: o.session.windowTokens || fromTable ? "reported" : "estimated",
+    B: null,
+    U: null,
+    seqU: -1,
+    placeholderArmed: false,
+    alwaysOnPlaceholder: false,
+    epoch: 0,
+    residuals: [],
+    overCounted: new Set(),
+    cur: 0,
+    open: false,
+    turns: [],
+    firstModel: new Map(),
+    firstAgent: new Map(),
+    pending: new Map(),
+    subs: new Map(),
+    markers: [],
+    activity: [],
+    usage: [],
+    credits: null,
+    diag: emptyDiagnostics(),
+    envLine: new Map(),
+    lastNoteChars: 0,
+    sessionStarts: 0,
+    maxLine: -1,
+  };
+}
+
+// ---------- helpers ----------
+
+function typeDef(st: LedgerState, id: string): BlockTypeDef {
+  const d = st.manifest.byId.get(id);
+  if (d) return d;
+  return { id, group: "other", category: "other", label: id, icon: "help", color: "#9ca3af" };
+}
+
+function classify(st: LedgerState, view: MatchView, fallback: string): BlockTypeDef {
+  return matchType(st.manifest, view) ?? typeDef(st, fallback);
+}
+
+const cut = (s: string, n = 120) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+
+function turnFor(st: LedgerState): number {
+  return st.open ? st.cur : st.cur + 1;
+}
+
+function currentTurn(st: LedgerState): TurnRec | undefined {
+  return st.open ? st.turns[st.cur - 1] : undefined;
+}
+
+function fileKey(ev: Event): string {
+  return ev.subExecutionId ? `s/${ev.subExecutionId}` : "m";
+}
+
+function blockId(ev: Event): string {
+  return `${fileKey(ev)}:${ev.pos.offset}`;
+}
+
+function refOf(ev: Event): Rec["ref"] {
+  return { file: fileKey(ev), byteOffset: ev.pos.offset, byteLength: ev.pos.length };
+}
+
+function newRec(st: LedgerState, ev: Event, def: BlockTypeDef, chars: number, title: string, opts: { id?: string; turn?: boolean } = {}): Rec {
+  const r: Rec = {
+    id: opts.id ?? blockId(ev),
+    type: def.id,
+    group: def.group,
+    category: def.category,
+    title: cut(title || def.label),
+    chars: Math.max(0, chars),
+    charsProv: "derived",
+    inWindow: true,
+    line: ev.subExecutionId ? -1 : ev.pos.line,
+    file: fileKey(ev),
+    ref: refOf(ev),
+    meta: {},
+  };
+  if (ev.pos.timestamp) r.timestamp = ev.pos.timestamp;
+  if (opts.turn !== false && !ev.subExecutionId) {
+    r.turnIndex = turnFor(st);
+    const t = currentTurn(st);
+    if (t) r.requestIndex = t.usageLines + 1;
+  }
+  return r;
+}
+
+function linesOf(st: LedgerState, ev: Event): Lines {
+  if (!ev.subExecutionId) return st.main;
+  let l = st.children.get(ev.subExecutionId);
+  if (!l) {
+    l = emptyLines();
+    st.children.set(ev.subExecutionId, l);
+  }
+  return l;
+}
+
+function put(lines: Lines, r: Rec): Rec {
+  lines.recs.set(r.id, r);
+  return r;
+}
+
+function trackAgent(st: LedgerState, ev: Event, agentMode: string | undefined): void {
+  if (!agentMode || ev.subExecutionId) return;
+  const t = turnFor(st);
+  if (!st.firstAgent.has(t)) st.firstAgent.set(t, agentMode);
+  if (st.prevAgent !== undefined && st.prevAgent !== agentMode) {
+    st.markers.push({ kind: "agent", from: st.prevAgent, to: agentMode, turnIndex: t, line: ev.pos.line });
+  }
+  st.prevAgent = agentMode;
+}
+
+function trackModel(st: LedgerState, ev: Event, model: string | undefined): void {
+  if (!model || ev.subExecutionId) return;
+  const t = turnFor(st);
+  if (!st.firstModel.has(t)) st.firstModel.set(t, model);
+  if (st.prevModel !== undefined && st.prevModel !== model) {
+    st.markers.push({ kind: "model", from: st.prevModel, to: model, turnIndex: t, line: ev.pos.line });
+  }
+  st.prevModel = model;
+}
+
+function activity(st: LedgerState, ev: Event, item: Omit<ActivityItem, "id" | "line" | "turnIndex">): ActivityItem | undefined {
+  if (ev.subExecutionId) return undefined;
+  const a: ActivityItem = { id: `a${st.activity.length}`, line: ev.pos.line, turnIndex: turnFor(st), ...item };
+  if (ev.pos.timestamp) a.timestamp = ev.pos.timestamp;
+  st.activity.push(a);
+  return a;
+}
+
+function evict(r: Rec): void {
+  r.inWindow = false;
+  delete r.a;
+  delete r.sole;
+}
+
+// ---------- breakdown and allocation (contract section 8.1) ----------
+
+function allocate(st: LedgerState, cats: Iterable<CategoryId>): void {
+  const B = st.B;
+  if (!B) return;
+  const byCat = new Map<CategoryId, Rec[]>();
+  for (const r of st.main.recs.values()) {
+    if (!r.inWindow || r.id === `unattributed:${r.category}`) continue;
+    const list = byCat.get(r.category);
+    if (list) list.push(r);
+    else byCat.set(r.category, [r]);
+  }
+  for (const c of cats) {
+    const R = B.R.get(c) ?? 0;
+    const K = B.total > 0 ? (R / B.total) * B.T : 0;
+    const blocks = byCat.get(c) ?? [];
+    const F = blocks.reduce((s, r) => s + r.chars, 0);
+    const uid = `unattributed:${c}`;
+    let ua: Rec | undefined;
+    if (F < R) {
+      ua = st.main.recs.get(uid);
+      if (!ua) {
+        const def = typeDef(st, "unattributed");
+        ua = {
+          id: uid,
+          type: def.id,
+          group: UNATTRIBUTED_GROUP[c],
+          category: c,
+          title: `Unattributed ${c}`,
+          chars: 0,
+          charsProv: "derived",
+          inWindow: true,
+          line: B.line,
+          file: "m",
+          meta: {},
+        };
+        st.main.recs.set(uid, ua);
+      }
+      ua.chars = R - F;
+      ua.inWindow = true;
+    } else {
+      st.main.recs.delete(uid);
+    }
+    const denom = Math.max(R, F);
+    const all = ua ? [...blocks, ua] : blocks;
+    for (const r of all) {
+      r.a = denom > 0 ? (r.chars / denom) * K : 0;
+      r.sole = all.length === 1 && !ua;
+    }
+    if (F > R) st.overCounted.add(c);
+    else st.overCounted.delete(c);
+  }
+}
+
+function upsertCategoryBlock(st: LedgerState, cat: CategoryId, chars: number, line: number, meta: Record<string, number>): void {
+  const spec = CATEGORY_BLOCKS[cat];
+  if (!spec) return;
+  let r = st.main.recs.get(spec.id);
+  if (!r) {
+    if (chars <= 0) return;
+    const def = typeDef(st, spec.type);
+    r = { id: spec.id, type: def.id, group: def.group, category: cat, title: def.label, chars, charsProv: "reported", inWindow: true, line, file: "m", meta: {} };
+    st.main.recs.set(spec.id, r);
+  }
+  r.chars = Math.max(0, chars);
+  r.charsProv = "reported";
+  r.inWindow = true;
+  Object.assign(r.meta, meta);
+}
+
+function applyBreakdown(st: LedgerState, b: Breakdown, ev: Event): void {
+  const line = ev.pos.line;
+  if (b.sizeTokens > 0) {
+    st.S = b.sizeTokens;
+    st.sizeProv = "reported";
+  }
+  st.U = b.usagePercentage;
+  st.seqU = line;
+  st.alwaysOnPlaceholder = false;
+  st.main.recs.delete(ALWAYS_ON_PLACEHOLDER);
+  if (ev.pos.timestamp) st.anchorTs = ev.pos.timestamp;
+  const T = (b.usagePercentage / 100) * st.S;
+  const R = new Map<CategoryId, number>();
+  const known = new Set<string>(CATEGORY_IDS);
+  for (const [name, c] of Object.entries(b.categories)) if (known.has(name)) R.set(name as CategoryId, c.chars);
+  st.B = { T, r: T > 0 && b.totalChars > 0 ? b.totalChars / T : DEFAULT_RATIO, total: b.totalChars, line, R };
+  st.media = { ...b.media };
+  for (const [cat, chars] of R) {
+    if (cat === "kiroInstructions" && st.sessionStarts > 0) continue;
+    const c = b.categories[cat];
+    const meta: Record<string, number> = {};
+    if (c?.count !== undefined) meta.count = c.count;
+    for (const [k, v] of Object.entries(c?.sub ?? {})) meta[k] = v;
+    upsertCategoryBlock(st, cat, chars, line, meta);
+  }
+  const cats = new Set<CategoryId>(R.keys());
+  for (const r of st.main.recs.values()) if (r.inWindow) cats.add(r.category);
+  allocate(st, cats);
+  st.residuals = [...R.keys()].map((c) => ({
+    category: c,
+    reported: R.get(c) ?? 0,
+    counted: [...st.main.recs.values()].filter((r) => r.inWindow && r.category === c && r.id !== `unattributed:${c}`).reduce((s, r) => s + r.chars, 0),
+  }));
+  const t = currentTurn(st) ?? st.turns[st.cur - 1];
+  if (t) t.lastU = b.usagePercentage;
+}
+
+// ---------- the reducer ----------
+
+function lineBlockForSteering(st: LedgerState, lines: Lines, ev: Event, d: { id: string; displayName: string; scope: string; chars: number | null }): void {
+  if (d.chars === null) return;
+  const id = `steering:${d.id}`;
+  if (lines.recs.has(id)) return;
+  const def = classify(st, { event: "steering_doc", scope: d.scope }, d.scope === "workspace" ? "steering.workspace" : "steering.global");
+  const r = newRec(st, ev, def, d.chars, d.displayName, { id, turn: false });
+  r.meta.docId = d.id;
+  put(lines, r);
+}
+
+export function reduce(st: LedgerState, ev: Event): LedgerState {
+  const lines = linesOf(st, ev);
+  const child = Boolean(ev.subExecutionId);
+  st.diag.lines += 1;
+  const typeKey = ev.kind === "unknown" ? ev.eventType : ev.kind;
+  st.diag.eventTypes[typeKey] = (st.diag.eventTypes[typeKey] ?? 0) + 1;
+  for (const f of ev.missing ?? []) st.diag.missingFields[f] = (st.diag.missingFields[f] ?? 0) + 1;
+  if (ev.pos.timestamp) st.lastTs = ev.pos.timestamp;
+  if (!child) {
+    st.maxLine = Math.max(st.maxLine, ev.pos.line);
+    if (ev.pos.envId !== undefined && !st.envLine.has(ev.pos.envId)) st.envLine.set(ev.pos.envId, ev.pos.line);
+  }
+
+  switch (ev.kind) {
+    case "agent_note":
+      if (!child) st.lastNoteChars = ev.chars;
+      break;
+
+    case "user": {
+      if (!child && ev.opensTurn) {
+        st.cur += 1;
+        st.open = true;
+        const t: TurnRec = { index: st.cur, credits: null, requests: -1, usageLines: 0, approvalWaitMs: 0, lastU: null, ended: false };
+        if (ev.pos.timestamp) t.startedAt = ev.pos.timestamp;
+        st.turns.push(t);
+      }
+      trackAgent(st, ev, ev.agentMode);
+      const def = classify(st, { event: "user", synthetic: ev.synthetic, images: ev.images }, ev.synthetic ? "user.synthetic" : "user.prompt");
+      const r = put(lines, newRec(st, ev, def, ev.chars, ev.title));
+      if (ev.images) r.meta.images = ev.images;
+      if (ev.documents) r.meta.documents = ev.documents;
+      break;
+    }
+
+    case "assistant": {
+      trackModel(st, ev, ev.model);
+      trackAgent(st, ev, ev.agentMode);
+      const fallback = ev.op === "Reasoning" ? "assistant.reasoning" : ev.op === "Summary" ? "compaction.summary" : "assistant.response";
+      const def = classify(st, { event: "assistant", op: ev.op }, fallback);
+      const r = put(lines, newRec(st, ev, def, ev.chars, ev.title));
+      if (ev.model) r.meta.model = ev.model;
+      break;
+    }
+
+    case "tool_call": {
+      if (IGNORED_TOOLS.has(ev.toolName)) {
+        lines.skipped.add(ev.callId);
+        break;
+      }
+      trackAgent(st, ev, ev.agentMode);
+      const { tool, server } = toolName(ev);
+      const pre = callStatus(ev);
+      const view: MatchView = { event: "tool_call", tool, toolName: ev.toolName };
+      if (server) view.server = server;
+      const def = classify(st, view, "tool.call");
+      const r = put(lines, newRec(st, ev, def, ev.argsChars, `${tool} ${ev.summary}`.trim()));
+      r.status = pre.status;
+      r.meta.tool = tool;
+      if (server) r.meta.server = server;
+      if (pre.reason) r.meta.reason = pre.reason;
+      const call: CallRec = { blockId: r.id, status: pre.status, tool, toolName: ev.toolName, turn: r.turnIndex ?? 0 };
+      if (pre.reason) call.reason = pre.reason;
+      if (server) call.server = server;
+      if (ev.skill) call.skill = ev.skill.name;
+      const a = activity(st, ev, { kind: "tool", tool, status: pre.status, blockId: r.id });
+      if (a) call.activity = a;
+      lines.calls.set(ev.callId, call);
+      break;
+    }
+
+    case "tool_result": {
+      if (lines.skipped.has(ev.callId)) break;
+      trackAgent(st, ev, ev.agentMode);
+      const call = lines.calls.get(ev.callId);
+      const tool = call?.tool ?? "(unknown tool)";
+      const out = resultStatus(call?.status ?? "pending", ev);
+      const skillLoad = Boolean(call?.skill) && out.status === "ok";
+      const view: MatchView = { event: "tool_result", tool, toolName: call?.toolName ?? "", skillLoad, success: out.status === "ok" };
+      if (call?.server) view.server = call.server;
+      const def = classify(st, view, "tool.result");
+      const title = skillLoad ? `Skill: ${call?.skill}` : `${tool} result`;
+      const r = put(lines, newRec(st, ev, def, ev.chars, title));
+      r.status = out.status;
+      r.meta.tool = tool;
+      if (call?.server) r.meta.server = call.server;
+      if (skillLoad && call?.skill !== undefined) r.meta.skill = call.skill;
+      if (out.reason) r.meta.reason = out.reason;
+      if (ev.exitCode !== undefined) r.meta.exitCode = ev.exitCode;
+      if (ev.durationMs !== undefined) r.meta.durationMs = ev.durationMs;
+      if (ev.images) r.meta.images = ev.images;
+      if (ev.spillName && st.toolOutputs.has(ev.spillName)) r.meta.spill = ev.spillName;
+      if (call) {
+        call.status = out.status;
+        call.resultId = r.id;
+        if (out.reason) call.reason = out.reason;
+        const cb = lines.recs.get(call.blockId);
+        if (cb) {
+          cb.status = out.status;
+          if (out.reason) cb.meta.reason = out.reason;
+        }
+        if (call.activity) call.activity.status = out.status;
+        if (skillLoad) activity(st, ev, { kind: "skill", name: call.skill ?? "", blockId: r.id });
+      }
+      break;
+    }
+
+    case "pending_interaction":
+      if (!child) st.pending.set(ev.callId, ev.pos.timestamp ? { ts: ev.pos.timestamp, turn: turnFor(st) } : { turn: turnFor(st) });
+      break;
+
+    case "interaction_resolved": {
+      if (child) break;
+      const p = st.pending.get(ev.callId);
+      st.pending.delete(ev.callId);
+      const t = p ? st.turns[p.turn - 1] : undefined;
+      if (p?.ts && ev.pos.timestamp && t) {
+        const w = Date.parse(ev.pos.timestamp) - Date.parse(p.ts);
+        if (Number.isFinite(w) && w > 0) t.approvalWaitMs += w;
+      }
+      break;
+    }
+
+    case "context_usage": {
+      if (child) break;
+      const t = currentTurn(st);
+      if (t) t.usageLines += 1;
+      const point: UsagePoint = { line: ev.pos.line, turnIndex: turnFor(st), usagePercentage: ev.usagePercentage, placeholder: false };
+      if (ev.pos.timestamp) point.timestamp = ev.pos.timestamp;
+      if (st.placeholderArmed) {
+        st.placeholderArmed = false;
+        if (ev.usagePercentage === 20) {
+          point.usagePercentage = null;
+          point.placeholder = true;
+          st.usage.push(point);
+          break;
+        }
+      }
+      st.usage.push(point);
+      st.U = ev.usagePercentage;
+      st.seqU = ev.pos.line;
+      if (ev.pos.timestamp) st.anchorTs = ev.pos.timestamp;
+      if (!st.B) st.alwaysOnPlaceholder = true;
+      if (t) t.lastU = ev.usagePercentage;
+      break;
+    }
+
+    case "credit_split":
+      if (!child) st.credits = { main: ev.main, delegated: ev.delegated, auxiliary: ev.auxiliary, total: ev.main + ev.delegated + ev.auxiliary };
+      break;
+
+    case "turn_start": {
+      const t = currentTurn(st);
+      if (t && ev.executionId) t.turnId = ev.executionId;
+      break;
+    }
+
+    case "turn_end": {
+      if (child) break;
+      const t = currentTurn(st);
+      if (t) {
+        if (ev.stopReason) t.stopReason = ev.stopReason;
+        if (ev.pos.timestamp) t.endedAt = ev.pos.timestamp;
+        t.ended = true;
+        for (const call of st.main.calls.values()) {
+          if (call.turn !== t.index || call.status !== "pending") continue;
+          call.status = "missing";
+          const cb = st.main.recs.get(call.blockId);
+          if (cb) cb.status = "missing";
+          if (call.activity) call.activity.status = "missing";
+        }
+      }
+      st.open = false;
+      break;
+    }
+
+    case "usage_summary": {
+      if (child) break;
+      const t = currentTurn(st) ?? st.turns[st.cur - 1];
+      if (t) {
+        t.credits = ev.credits;
+        if (ev.requests >= 0) t.requests = ev.requests;
+        if (ev.elapsedMs !== undefined) t.elapsedMs = ev.elapsedMs;
+        if (ev.status) t.status = ev.status;
+      }
+      if (ev.breakdown) applyBreakdown(st, ev.breakdown, ev);
+      break;
+    }
+
+    case "steering_inclusion":
+      for (const d of ev.docs) {
+        activity(st, ev, { kind: "steering", name: d.displayName || d.id });
+        lineBlockForSteering(st, lines, ev, d);
+      }
+      break;
+
+    case "hook": {
+      const def = classify(st, { event: "hook", name: ev.name }, "hook");
+      const r = put(lines, newRec(st, ev, def, 0, `Hook: ${ev.name}`));
+      r.meta.hook = ev.name;
+      const a: Omit<ActivityItem, "id" | "line" | "turnIndex"> = { kind: "hook", name: ev.name, blockId: r.id };
+      if (ev.status) a.status = ev.status;
+      activity(st, ev, a);
+      break;
+    }
+
+    case "session_start": {
+      if (child) break;
+      st.sessionStarts += 1;
+      const listed = new Set<string>();
+      const instructions = Math.max(
+        0,
+        ev.contentChars - ev.steeringFiles.reduce((s, f) => s + f.chars, 0) - ev.learningsChars - ev.knowledgeChars + st.lastNoteChars,
+      );
+      const sysDef = typeDef(st, "system.instructions");
+      let sys = st.main.recs.get("kiroInstructions:system");
+      if (!sys) {
+        sys = newRec(st, ev, sysDef, instructions, sysDef.label, { id: "kiroInstructions:system", turn: false });
+        put(st.main, sys);
+      }
+      sys.chars = instructions;
+      sys.charsProv = "derived";
+      sys.inWindow = true;
+      sys.ref = refOf(ev);
+      for (const d of ev.steeringDocuments) {
+        const id = `steering:${d.id}`;
+        listed.add(id);
+        if (d.chars === null) continue;
+        const def = classify(st, { event: "steering_doc", scope: d.scope }, d.scope === "workspace" ? "steering.workspace" : "steering.global");
+        const existing = st.main.recs.get(id);
+        if (existing) {
+          existing.chars = d.chars;
+          existing.inWindow = true;
+        } else {
+          const r = newRec(st, ev, def, d.chars, d.displayName, { id, turn: false });
+          r.meta.docId = d.id;
+          put(st.main, r);
+        }
+      }
+      const fileDef = typeDef(st, "resource.agent_file");
+      for (const f of ev.steeringFiles) {
+        const id = `steering:${f.uri}`;
+        listed.add(id);
+        const existing = st.main.recs.get(id);
+        if (existing) {
+          existing.chars = f.chars;
+          existing.charsProv = "reported";
+          existing.inWindow = true;
+        } else {
+          const r = newRec(st, ev, fileDef, f.chars, f.name, { id, turn: false });
+          r.charsProv = "reported";
+          r.meta.uri = f.uri;
+          put(st.main, r);
+        }
+      }
+      if (st.sessionStarts > 1) {
+        for (const r of st.main.recs.values()) {
+          if (r.id.startsWith("steering:") && !listed.has(r.id) && r.inWindow) evict(r);
+        }
+      }
+      if (st.B) allocate(st, ["kiroInstructions", "steering"]);
+      break;
+    }
+
+    case "tombstone": {
+      if (child) break;
+      const L = ev.effectiveFrom !== undefined ? st.envLine.get(ev.effectiveFrom) : undefined;
+      if (ev.tombstone === "summarization") {
+        const before = L ?? ev.pos.line;
+        for (const r of st.main.recs.values()) {
+          if (r.inWindow && (r.group === "conversation" || r.group === "tool-io") && r.line >= 0 && r.line < before && !r.id.startsWith("unattributed:")) evict(r);
+        }
+        st.main.recs.delete("unattributed:history");
+        st.main.recs.delete("unattributed:toolIO");
+        st.epoch += 1;
+        st.U = null;
+        st.placeholderArmed = true;
+        activity(st, ev, { kind: "compaction" });
+      } else if (ev.tombstone === "checkpoint_revert") {
+        if (L !== undefined) {
+          for (const r of st.main.recs.values()) {
+            if (r.inWindow && r.group !== "always-on" && r.line >= L && r.line <= ev.pos.line && !r.id.startsWith("unattributed:")) evict(r);
+          }
+        }
+        activity(st, ev, { kind: "revert" });
+      }
+      break;
+    }
+
+    case "sub_agent_start": {
+      if (child) break;
+      const def = classify(st, { event: "sub_agent_start", agent: ev.agent }, "subagent.exchange");
+      const r = put(lines, newRec(st, ev, def, ev.chars, `To ${ev.agent}: ${ev.title}`));
+      r.status = "pending";
+      r.meta.subExecutionId = ev.subId;
+      r.meta.agent = ev.agent;
+      const prev = st.subs.get(ev.subId);
+      st.subs.set(ev.subId, { ...(prev ?? {}), startId: r.id, agent: ev.agent, status: "pending", turnIndex: r.turnIndex ?? 1, completed: false });
+      activity(st, ev, { kind: "subagent_start", agent: ev.agent, subExecutionId: ev.subId, blockId: r.id });
+      break;
+    }
+
+    case "sub_agent_complete": {
+      if (child) break;
+      const sub = st.subs.get(ev.subId);
+      const agent = sub?.agent ?? "unknown";
+      const status: BlockStatus = ev.status === "success" ? "ok" : "failed";
+      const def = classify(st, { event: "sub_agent_complete", agent }, "subagent.exchange");
+      const r = put(lines, newRec(st, ev, def, ev.chars, `From ${agent}`));
+      r.status = status;
+      r.meta.subExecutionId = ev.subId;
+      r.meta.agent = agent;
+      if (sub) {
+        sub.status = status;
+        sub.completed = true;
+        sub.completeId = r.id;
+        const sb = sub.startId ? lines.recs.get(sub.startId) : undefined;
+        if (sb) sb.status = status;
+      } else {
+        st.subs.set(ev.subId, { completeId: r.id, agent, status, turnIndex: r.turnIndex ?? 1, completed: true });
+      }
+      activity(st, ev, { kind: "subagent_end", agent, status, subExecutionId: ev.subId, blockId: r.id });
+      break;
+    }
+
+    case "unknown": {
+      if (ev.eventType !== "(none)") st.diag.unknownTypes[ev.eventType] = (st.diag.unknownTypes[ev.eventType] ?? 0) + 1;
+      const def = classify(st, { event: "unknown", eventType: ev.eventType }, "unknown");
+      const r = put(lines, newRec(st, ev, def, ev.chars, `Unknown event: ${ev.eventType}`));
+      r.meta.eventType = ev.eventType;
+      break;
+    }
+
+    case "metadata":
+    case "session_event":
+      break;
+  }
+  return st;
+}
+
+/** Count a line that is not valid JSON. */
+export function noteMalformed(st: LedgerState): void {
+  st.diag.lines += 1;
+  st.diag.malformedLines += 1;
+}
+
+// ---------- the view (contract sections 8.2 to 8.4) ----------
+
+export interface LedgerView {
+  window: WindowState;
+  blocks: Block[];
+  turns: TurnSummary[];
+  credits: Credits | null;
+  markers: Marker[];
+  usage: UsagePoint[];
+  activity: ActivityItem[];
+  subLedgers: SubLedgerSummary[];
+  children: Record<string, Block[]>;
+  diagnostics: Diagnostics;
+}
+
+function toBlock(r: Rec, tokens: number, S: number, used: number, tokensProv: Provenance, scope: Block["scope"]): Block {
+  const b: Block = {
+    id: r.id,
+    type: r.type,
+    group: r.group,
+    category: r.category,
+    title: r.title,
+    chars: r.chars,
+    tokens,
+    pctOfWindow: scope === "main" && S > 0 ? (tokens / S) * 100 : 0,
+    pctOfUsed: used > 0 ? (tokens / used) * 100 : 0,
+    provenance: { chars: r.charsProv, tokens: tokensProv },
+    inWindow: r.inWindow,
+    scope,
+    meta: { ...r.meta },
+  };
+  if (r.status !== undefined) b.status = r.status;
+  if (r.turnIndex !== undefined) b.turnIndex = r.turnIndex;
+  if (r.requestIndex !== undefined) b.requestIndex = r.requestIndex;
+  if (r.timestamp !== undefined) b.timestamp = r.timestamp;
+  if (r.ref) b.ref = { ...r.ref };
+  return b;
+}
+
+function placeholderRec(id: string, group: GroupId, category: CategoryId, title: string, line: number): Rec {
+  return { id, type: "unattributed", group, category, title, chars: 0, charsProv: "estimated", inWindow: true, line, file: "m", meta: {} };
+}
+
+export function view(st: LedgerState): LedgerView {
+  const S = st.S;
+  const ratio = st.B ? st.B.r : DEFAULT_RATIO;
+  const est = (chars: number) => st.estimator.estimate(chars, { ratio, model: st.session.model });
+  const recs = [...st.main.recs.values()];
+  const tok = new Map<string, number>();
+  const inWin = recs.filter((r) => r.inWindow);
+  const known = st.U !== null;
+  const T = known ? (st.U! / 100) * S : 0;
+  const extra: Rec[] = [];
+
+  const anchored = inWin.filter((r) => r.a !== undefined);
+  const free = inWin.filter((r) => r.a === undefined);
+  const covered = known ? free.filter((r) => r.line < st.seqU) : [];
+  const fresh = known ? free.filter((r) => r.line >= st.seqU) : free;
+  for (const r of fresh) tok.set(r.id, est(r.chars));
+
+  if (!known) {
+    for (const r of anchored) tok.set(r.id, r.a!);
+    if (st.alwaysOnPlaceholder && !st.B) {
+      const p = placeholderRec(ALWAYS_ON_PLACEHOLDER, "always-on", "kiroInstructions", "Always-on, not yet split", -1);
+      extra.push(p);
+      tok.set(p.id, 0);
+    }
+  } else if (st.B) {
+    const A = anchored.reduce((s, r) => s + r.a!, 0);
+    const Pc = covered.reduce((s, r) => s + est(r.chars), 0);
+    if (T >= A) {
+      for (const r of anchored) tok.set(r.id, r.a!);
+      for (const r of covered) tok.set(r.id, Pc > 0 ? (est(r.chars) * (T - A)) / Pc : 0);
+      if (Pc === 0 && T - A > EPS) {
+        const p = placeholderRec(SINCE_ANCHOR, "conversation", "history", "Not yet attributed since the last breakdown", st.seqU);
+        extra.push(p);
+        tok.set(p.id, T - A);
+      }
+    } else {
+      for (const r of covered) tok.set(r.id, 0);
+      const AO = anchored.filter((r) => r.group === "always-on").reduce((s, r) => s + r.a!, 0);
+      const D = A - AO;
+      for (const r of anchored) {
+        if (r.group === "always-on") tok.set(r.id, T >= AO ? r.a! : AO > 0 ? (r.a! * T) / AO : 0);
+        else tok.set(r.id, T >= AO && D > 0 ? (r.a! * (T - AO)) / D : 0);
+      }
+    }
+  } else {
+    const Pc = covered.reduce((s, r) => s + est(r.chars), 0);
+    const p = placeholderRec(ALWAYS_ON_PLACEHOLDER, "always-on", "kiroInstructions", "Always-on, not yet split", -1);
+    extra.push(p);
+    if (Pc <= T) {
+      for (const r of covered) tok.set(r.id, est(r.chars));
+      tok.set(p.id, T - Pc);
+    } else {
+      for (const r of covered) tok.set(r.id, Pc > 0 ? (est(r.chars) * T) / Pc : 0);
+      tok.set(p.id, 0);
+    }
+  }
+
+  let used = known ? T : 0;
+  if (!known) for (const r of [...inWin, ...extra]) used += tok.get(r.id) ?? 0;
+
+  const blocks: Block[] = [];
+  for (const r of [...recs, ...extra]) {
+    const tokens = r.inWindow ? (tok.get(r.id) ?? 0) : 0;
+    const prov: Provenance = r.inWindow && r.a !== undefined && r.sole ? "derived" : "estimated";
+    blocks.push(toBlock(r, tokens, S, used, prov, "main"));
+  }
+
+  // categories
+  const cats: CategoryState[] = CATEGORY_IDS.map((id) => {
+    const mine = blocks.filter((b) => b.inWindow && b.category === id);
+    const reported = st.B?.R.get(id) ?? 0;
+    return {
+      id,
+      reportedChars: reported,
+      countedChars: mine.filter((b) => b.id !== `unattributed:${id}` && b.id !== ALWAYS_ON_PLACEHOLDER && b.id !== SINCE_ANCHOR).reduce((s, b) => s + b.chars, 0),
+      tokens: mine.reduce((s, b) => s + b.tokens, 0),
+      percentOfUsed: used > 0 ? (mine.reduce((s, b) => s + b.tokens, 0) / used) * 100 : 0,
+      overCounted: st.overCounted.has(id),
+    };
+  });
+
+  const anchorAge = st.anchorTs && st.lastTs ? Math.max(0, Date.parse(st.lastTs) - Date.parse(st.anchorTs)) : 0;
+  const window: WindowState = {
+    sizeTokens: S,
+    sizeProvenance: st.sizeProv,
+    usedTokens: used,
+    usagePercentage: known ? st.U! : S > 0 ? (used / S) * 100 : 0,
+    usageKnown: known,
+    usedProvenance: known ? "derived" : "estimated",
+    anchorAgeMs: Number.isFinite(anchorAge) ? anchorAge : 0,
+    epoch: st.epoch,
+    hasBreakdown: st.B !== null,
+    categories: cats,
+    residuals: st.residuals.map((r) => ({ ...r })),
+  };
+  if (st.media) window.media = { ...st.media };
+
+  // turns
+  const turns: TurnSummary[] = [];
+  let prevModel = st.session.model;
+  let prevAgent = st.session.agent;
+  for (const t of st.turns) {
+    const model = st.firstModel.get(t.index) ?? prevModel;
+    const agent = st.firstAgent.get(t.index) ?? prevAgent;
+    prevModel = model;
+    prevAgent = agent;
+    const tools = { total: 0, ok: 0, failed: 0, denied: 0, cancelled: 0, missing: 0, pending: 0 };
+    for (const c of st.main.calls.values()) {
+      if (c.turn !== t.index) continue;
+      tools.total += 1;
+      tools[c.status] += 1;
+    }
+    const s: TurnSummary = {
+      index: t.index,
+      credits: t.credits,
+      requests: t.requests >= 0 ? t.requests : t.usageLines,
+      model,
+      agent,
+      approvalWaitMs: t.approvalWaitMs,
+      contextPct: t.lastU,
+      tools,
+      live: !t.ended,
+    };
+    if (t.turnId) s.turnId = t.turnId;
+    if (t.startedAt) s.startedAt = t.startedAt;
+    if (t.endedAt) s.endedAt = t.endedAt;
+    if (t.stopReason) s.stopReason = t.stopReason;
+    if (t.status) s.status = t.status;
+    if (t.elapsedMs !== undefined) s.elapsedMs = t.elapsedMs;
+    turns.push(s);
+  }
+
+  // children (R-9)
+  const children: Record<string, Block[]> = {};
+  const subLedgers: SubLedgerSummary[] = [];
+  const childEst = (chars: number) => st.estimator.estimate(chars, { ratio: CHILD_RATIO, model: "" });
+  const ids = new Set<string>([...st.children.keys(), ...st.subs.keys()]);
+  for (const id of ids) {
+    const lines = st.children.get(id);
+    const sub = st.subs.get(id);
+    const agent = sub?.agent ?? "unknown";
+    const scope = { subExecutionId: id, agent };
+    const crecs = lines ? [...lines.recs.values()] : [];
+    const total = crecs.reduce((s, r) => s + childEst(r.chars), 0);
+    const list: Block[] = [];
+    let model = "";
+    for (const r of crecs) {
+      if (!model && typeof r.meta.model === "string") model = r.meta.model;
+      const b = toBlock(r, childEst(r.chars), S, total, "estimated", scope);
+      if (!r.id.startsWith("steering:")) b.turnIndex = sub?.turnIndex ?? 1;
+      if (b.status === "pending" && sub?.completed && (b.type === "tool.call" || b.type === "tool.result")) b.status = "missing";
+      list.push(b);
+    }
+    children[id] = list;
+    const summary: SubLedgerSummary = { subExecutionId: id, agent, model, blocks: list.length, chars: list.reduce((s, b) => s + b.chars, 0), tokens: total };
+    if (sub) summary.status = sub.status;
+    if (sub?.startId) summary.parentBlockId = sub.startId;
+    subLedgers.push(summary);
+  }
+
+  return {
+    window,
+    blocks,
+    turns,
+    credits: st.credits ? { ...st.credits } : null,
+    markers: st.markers.map((m) => ({ ...m })),
+    usage: st.usage.map((u) => ({ ...u })),
+    activity: st.activity.map((a) => ({ ...a })),
+    subLedgers,
+    children,
+    diagnostics: {
+      lines: st.diag.lines,
+      malformedLines: st.diag.malformedLines,
+      unknownTypes: { ...st.diag.unknownTypes },
+      missingFields: { ...st.diag.missingFields },
+      eventTypes: { ...st.diag.eventTypes },
+    },
+  };
+}

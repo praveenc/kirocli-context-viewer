@@ -274,7 +274,7 @@ export interface BlockTypeDef {
   icon: string;
   color: string;
   category: CategoryId;
-  match?: ManifestMatch;
+  match?: ManifestMatch | ManifestMatch[];
   charsFrom?: string;
   titleFrom?: string;
   description?: string;
