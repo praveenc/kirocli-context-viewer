@@ -9,6 +9,11 @@ import type { FramedLine } from "./framer.js";
 export interface TailerOptions {
   pollMs?: number;
   chunkBytes?: number;
+  /** Resume after content that was already read: the byte offset and line index of the next line. */
+  startOffset?: number;
+  startLine?: number;
+  /** The inode of the file that was already read, so a replacement before start() is detected. */
+  ino?: number;
 }
 
 export type ResetReason = "truncated" | "replaced";
@@ -114,7 +119,7 @@ abstract class Watched extends EventEmitter {
 }
 
 export class Tailer extends Watched {
-  private readonly framer = new LineFramer();
+  private framer: LineFramer;
   private readonly chunkBytes: number;
   private ino: number | undefined;
   private reading = false;
@@ -126,6 +131,8 @@ export class Tailer extends Watched {
     const base = basename(path);
     super(dirname(path), opts.pollMs ?? 250, (n) => n === base);
     this.chunkBytes = opts.chunkBytes ?? 1024 * 1024;
+    this.framer = new LineFramer(opts.startOffset ?? 0, opts.startLine ?? 0);
+    if (opts.ino !== undefined) this.ino = opts.ino;
   }
 
   protected override tick(): void {
@@ -175,7 +182,7 @@ export class Tailer extends Watched {
   }
 
   private doReset(reason: ResetReason): void {
-    this.framer.reset();
+    this.framer = new LineFramer();
     this.emit("reset", { reason });
   }
 }

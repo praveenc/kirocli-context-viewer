@@ -1,0 +1,388 @@
+// One follower per watched session: tailers for the main trace and each child file, one ledger,
+// and the stream clients. The first load reads the file in chunks and reports progress.
+import { EventEmitter } from "node:events";
+import { closeSync, fstatSync, openSync, readSync } from "node:fs";
+import type { ServerResponse } from "node:http";
+import { join } from "node:path";
+import { createLedger, view, type LedgerState, type LedgerView } from "../core/ledger/ledger.js";
+import { applyLines, readSessionMeta } from "../core/ledger/load.js";
+import { HeaderCache } from "../core/ledger/headers.js";
+import type { CompiledManifest } from "../core/manifest/index.js";
+import { findSession, listSubExecutions, listToolOutputs, type SessionEntry } from "../core/store/discovery.js";
+import type { FsPort } from "../core/store/fsport.js";
+import { LineFramer } from "../core/tail/framer.js";
+import { DirWatcher, Tailer } from "../core/tail/tailer.js";
+import type { Block, SessionHeader } from "../core/types.js";
+import { diff, remember, snapshotOf, type Sent } from "./delta.js";
+import { SECURITY_HEADERS } from "./guards.js";
+
+export const HEARTBEAT_MS = 500;
+const RING = 512;
+const GRACE_MS = 10_000;
+const LOAD_CHUNK = 4 * 1024 * 1024;
+const SUB_ID = /^[A-Za-z0-9_-]{1,128}$/;
+
+interface Client {
+  res: ServerResponse;
+  sub?: string;
+  sentChild?: Map<string, string>;
+}
+
+function write(res: ServerResponse, event: string, data: unknown, id?: number): void {
+  res.write(`${id !== undefined ? `id: ${id}\n` : ""}event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+}
+
+export function openStream(res: ServerResponse): void {
+  res.writeHead(200, {
+    ...SECURITY_HEADERS,
+    "Content-Type": "text/event-stream; charset=utf-8",
+    Connection: "keep-alive",
+    "X-Accel-Buffering": "no",
+  });
+  res.write("retry: 1000\n\n");
+}
+
+export class Follower extends EventEmitter {
+  st!: LedgerState;
+  private sent!: Sent;
+  private last!: LedgerView;
+  seq = 0;
+  private ring: { seq: number; delta: unknown }[] = [];
+  private readonly clients = new Set<Client>();
+  private main: Tailer | undefined;
+  private children = new Map<string, Tailer>();
+  private dir: DirWatcher | undefined;
+  private heartbeat: NodeJS.Timeout | undefined;
+  private flushTimer: NodeJS.Immediate | undefined;
+  private graceTimer: NodeJS.Timeout | undefined;
+  private loading: Promise<void> | undefined;
+  loaded = false;
+  private stopped = false;
+
+  constructor(
+    public entry: SessionEntry,
+    private manifest: CompiledManifest,
+    private readonly fs: FsPort,
+    private readonly opts: { pollMs?: number; home?: string } = {},
+  ) {
+    super();
+    this.fresh();
+  }
+
+  private fresh(): void {
+    this.st = createLedger({ manifest: this.manifest, session: readSessionMeta(this.entry.dir, this.fs), toolOutputs: listToolOutputs(this.entry.dir, this.fs) });
+    this.last = view(this.st);
+    this.sent = remember(this.last);
+  }
+
+  /** Load the files and start watching. Resolves when the first load is complete. */
+  start(): Promise<void> {
+    this.loading ??= this.load();
+    return this.loading;
+  }
+
+  private async load(): Promise<void> {
+    this.heartbeat ??= setInterval(() => this.beat(), HEARTBEAT_MS);
+    for (const id of listSubExecutions(this.entry.dir, this.fs)) this.addChild(id, true);
+    const { offset, line, ino } = await this.loadMain();
+    if (this.stopped) return;
+    const tailOpts: ConstructorParameters<typeof Tailer>[1] = { startOffset: offset, startLine: line };
+    if (ino !== undefined) tailOpts.ino = ino;
+    if (this.opts.pollMs !== undefined) tailOpts.pollMs = this.opts.pollMs;
+    this.main = new Tailer(this.entry.messagesPath, tailOpts);
+    this.main.on("lines", (ls) => {
+      applyLines(this.st, ls);
+      this.schedule();
+    });
+    this.main.on("reset", () => void this.rebuild());
+    this.main.on("error", () => undefined);
+    this.main.start();
+    const dirOpts: { pollMs?: number } = {};
+    if (this.opts.pollMs !== undefined) dirOpts.pollMs = this.opts.pollMs;
+    this.dir = new DirWatcher(join(this.entry.dir, "sub-executions"), (n) => n.endsWith(".jsonl") && SUB_ID.test(n.slice(0, -6)), dirOpts);
+    this.dir.on("added", (name: string) => this.addChild(name.slice(0, -6), false));
+    this.dir.on("error", () => undefined);
+    this.dir.start();
+    this.loaded = true;
+    this.flush(true);
+    this.broadcastSnapshot();
+  }
+
+  /** Read the main trace in chunks, yielding between chunks so progress reaches the clients. */
+  private async loadMain(): Promise<{ offset: number; line: number; ino?: number }> {
+    let fd: number;
+    try {
+      fd = openSync(this.entry.messagesPath, "r");
+    } catch {
+      return { offset: 0, line: 0 };
+    }
+    const framer = new LineFramer();
+    try {
+      const st = fstatSync(fd);
+      const total = st.size;
+      const buf = Buffer.allocUnsafe(Math.min(LOAD_CHUNK, Math.max(1, total)));
+      let at = 0;
+      while (at < total && !this.stopped) {
+        const n = readSync(fd, buf, 0, Math.min(buf.length, total - at), at);
+        if (n <= 0) break;
+        at += n;
+        applyLines(this.st, framer.push(buf.subarray(0, n)));
+        this.progress(at, total);
+        await new Promise((r) => setImmediate(r));
+      }
+      return { offset: framer.offset, line: framer.line, ino: st.ino };
+    } finally {
+      closeSync(fd);
+    }
+  }
+
+  private addChild(id: string, initial: boolean): void {
+    if (this.children.has(id) || !SUB_ID.test(id)) return;
+    const t = new Tailer(join(this.entry.dir, "sub-executions", `${id}.jsonl`), this.opts.pollMs !== undefined ? { pollMs: this.opts.pollMs } : {});
+    t.on("lines", (ls) => {
+      applyLines(this.st, ls, id);
+      this.schedule();
+    });
+    t.on("reset", () => void this.rebuild());
+    t.on("error", () => undefined);
+    this.children.set(id, t);
+    t.readNow();
+    if (!initial || this.loaded) t.start();
+    else queueMicrotask(() => !this.stopped && t.start());
+  }
+
+  /** A file shrank or was replaced: drop everything and read again from byte 0. */
+  private async rebuild(): Promise<void> {
+    this.stopWatchers();
+    this.fresh();
+    this.loading = undefined;
+    this.loaded = false;
+    await this.start();
+  }
+
+  private schedule(): void {
+    if (this.flushTimer || !this.loaded) return;
+    this.flushTimer = setImmediate(() => {
+      this.flushTimer = undefined;
+      this.flush(false);
+    });
+  }
+
+  /** Compute the view, send a delta when it changed. `silent` records the state without sending. */
+  private flush(silent: boolean): void {
+    const v = view(this.st);
+    const d = silent ? null : diff(this.sent, v, this.seq + 1);
+    this.last = v;
+    if (silent) {
+      this.seq += 1;
+      this.sent = remember(v);
+      this.ring = [];
+      return;
+    }
+    if (d) {
+      this.seq = d.seq;
+      this.sent = remember(v);
+      this.ring.push({ seq: d.seq, delta: d });
+      if (this.ring.length > RING) this.ring.shift();
+      for (const c of this.clients) {
+        if (c.sub) this.sendChild(c, false);
+        else write(c.res, "delta", d, d.seq);
+      }
+    }
+    this.emit("flush", this.seq);
+  }
+
+  header(cache: HeaderCache): SessionHeader {
+    const h = cache.header(this.entry);
+    if (this.loaded) {
+      h.contextPct = this.last.window.usageKnown ? this.last.window.usagePercentage : null;
+      h.credits = this.last.credits;
+    }
+    return h;
+  }
+
+  currentView(): LedgerView {
+    return this.last;
+  }
+
+  manifestVersion(): string {
+    return this.manifest.version;
+  }
+
+  private headerCache: HeaderCache | undefined;
+
+  private homeDir(): string {
+    return this.opts.home ?? join(this.entry.dir, "..", "..", "..");
+  }
+
+  private snapshot() {
+    this.headerCache ??= new HeaderCache(this.fs);
+    return snapshotOf(this.header(this.headerCache), this.last, this.manifest.version, this.seq);
+  }
+
+  private broadcastSnapshot(): void {
+    for (const c of this.clients) {
+      if (c.sub) this.sendChild(c, true);
+      else write(c.res, "snapshot", this.snapshot(), this.seq);
+    }
+  }
+
+  private progress(loaded: number, total: number): void {
+    for (const c of this.clients) write(c.res, "progress", { loadedBytes: loaded, totalBytes: total });
+  }
+
+  private beats = 0;
+
+  private beat(): void {
+    const t = Date.now();
+    if (++this.beats % 10 === 0) {
+      const e = findSession(this.homeDir(), this.entry.id, { fs: this.fs });
+      if (e) this.entry = e;
+    }
+    for (const c of this.clients) write(c.res, "heartbeat", { t, seq: this.seq, live: this.entry.live, loading: !this.loaded });
+  }
+
+  private sendChild(c: Client, full: boolean): void {
+    const id = c.sub!;
+    const blocks: Block[] = this.last.children[id] ?? [];
+    const summary = this.last.subLedgers.find((s) => s.subExecutionId === id) ?? null;
+    if (full || !c.sentChild) {
+      c.sentChild = new Map(blocks.map((b) => [b.id, JSON.stringify(b)]));
+      write(c.res, "snapshot", { subExecutionId: id, summary, blocks, seq: this.seq, manifestVersion: this.manifest.version }, this.seq);
+      return;
+    }
+    const added: Block[] = [];
+    const updated: Block[] = [];
+    const seen = new Set<string>();
+    for (const b of blocks) {
+      seen.add(b.id);
+      const k = JSON.stringify(b);
+      const prev = c.sentChild.get(b.id);
+      if (prev === undefined) added.push(b);
+      else if (prev !== k) updated.push(b);
+      c.sentChild.set(b.id, k);
+    }
+    const removed = [...c.sentChild.keys()].filter((k) => !seen.has(k));
+    for (const k of removed) c.sentChild.delete(k);
+    if (added.length || updated.length || removed.length) write(c.res, "delta", { seq: this.seq, added, updated, evicted: [], removed, summary }, this.seq);
+  }
+
+  /** Attach a stream client. `lastEventId` resumes from a delta still in the ring. */
+  attach(res: ServerResponse, opts: { lastEventId?: number; sub?: string } = {}): void {
+    if (this.graceTimer) {
+      clearTimeout(this.graceTimer);
+      this.graceTimer = undefined;
+    }
+    const c: Client = { res };
+    if (opts.sub) c.sub = opts.sub;
+    this.clients.add(c);
+    res.on("close", () => this.detach(c));
+    if (!this.loaded) {
+      write(res, "progress", { loadedBytes: 0, totalBytes: this.entry.size });
+      return; // the snapshot follows when the load completes
+    }
+    if (c.sub) {
+      this.sendChild(c, true);
+      return;
+    }
+    const from = opts.lastEventId;
+    if (from !== undefined && from <= this.seq && this.ring.length && from >= this.ring[0]!.seq - 1) {
+      for (const r of this.ring) if (r.seq > from) write(res, "delta", r.delta, r.seq);
+      return;
+    }
+    write(res, "snapshot", this.snapshot(), this.seq);
+  }
+
+  private detach(c: Client): void {
+    this.clients.delete(c);
+    if (this.clients.size === 0 && !this.graceTimer) {
+      this.graceTimer = setTimeout(() => this.emit("idle"), GRACE_MS);
+      this.graceTimer.unref();
+    }
+  }
+
+  get clientCount(): number {
+    return this.clients.size;
+  }
+
+  private stopWatchers(): void {
+    this.main?.stop();
+    this.main = undefined;
+    for (const t of this.children.values()) t.stop();
+    this.children.clear();
+    this.dir?.stop();
+    this.dir = undefined;
+    if (this.flushTimer) clearImmediate(this.flushTimer);
+    this.flushTimer = undefined;
+  }
+
+  stop(): void {
+    this.stopped = true;
+    this.stopWatchers();
+    if (this.heartbeat) clearInterval(this.heartbeat);
+    if (this.graceTimer) clearTimeout(this.graceTimer);
+    for (const c of this.clients) c.res.end();
+    this.clients.clear();
+  }
+
+  /** Swap the manifest and rebuild from the files. */
+  async setManifest(m: CompiledManifest): Promise<void> {
+    this.manifest = m;
+    await this.rebuild();
+  }
+
+  /** Stop writing to clients: used before a server shuts down. */
+  endClients(): void {
+    for (const c of this.clients) c.res.end();
+  }
+}
+
+export class Registry {
+  private readonly followers = new Map<string, Follower>();
+  readonly headers: HeaderCache;
+
+  constructor(
+    readonly home: string,
+    private manifest: CompiledManifest,
+    private readonly fs: FsPort,
+    private readonly opts: { pollMs?: number } = {},
+  ) {
+    this.headers = new HeaderCache(fs);
+  }
+
+  /** The follower of a session id that is in the store listing, or null. */
+  follow(id: string): Follower | null {
+    const existing = this.followers.get(id);
+    if (existing) return existing;
+    const entry = findSession(this.home, id, { fs: this.fs });
+    if (!entry) return null;
+    const f = new Follower(entry, this.manifest, this.fs, { ...this.opts, home: this.home });
+    f.on("idle", () => {
+      if (f.clientCount === 0) {
+        f.stop();
+        this.followers.delete(id);
+      }
+    });
+    this.followers.set(id, f);
+    void f.start();
+    return f;
+  }
+
+  get(id: string): Follower | undefined {
+    return this.followers.get(id);
+  }
+
+  setManifest(m: CompiledManifest): void {
+    this.manifest = m;
+    for (const f of this.followers.values()) void f.setManifest(m);
+  }
+
+  currentManifest(): CompiledManifest {
+    return this.manifest;
+  }
+
+  stop(): void {
+    for (const f of this.followers.values()) f.stop();
+    this.followers.clear();
+  }
+}
