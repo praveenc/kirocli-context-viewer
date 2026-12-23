@@ -50,3 +50,7 @@ One line per decision. Newest last. "Owner" entries replace spec section 14.
 - D-41 A delta carries changed turns, activity items, usage points and sub-ledger summaries by key; the client merges them. Blocks travel whole in `added` and `updated`.
 - D-42 Spill files have a route of their own, `GET /api/sessions/:id/spill/:name`, which serves a name only when it is in the `tool-outputs/` listing, redacted, at most 4 MB.
 - D-43 The UI uses hash routes (`/#/s/<id>`), so the server serves one page and maps no request path to a file.
+- D-44 The startup budget lists the current always-on blocks. Their sizes equal the first anchor's until an agent change writes a new `session_start`.
+- D-45 A new route, `GET /api/sessions/:id/preview`, gives the R-6 preview: the always-on split of the newest earlier session with the same agent and workspace (at most 5 candidates of at most 64 MB), every value labeled estimated.
+- D-46 The accessibility gate fails on critical and serious axe violations, which is stricter than AC-26 asks.
+- D-47 The scope filter of the block list opens that sub-agent run's stream and lists its blocks; the run's drawer opens with it.
