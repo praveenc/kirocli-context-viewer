@@ -1,6 +1,6 @@
 # Checkpoint
 
-Updated: 2026-12-23 23:20 UTC. Read this first when you resume. Then read `docs/tasks.md` and `docs/decisions.md`, and run `npm run verify`.
+Updated: 2026-12-23 23:35 UTC. Read this first when you resume. Then read `docs/tasks.md` and `docs/decisions.md`, and run `npm run verify`.
 
 ## State
 
@@ -11,12 +11,16 @@ Updated: 2026-12-23 23:20 UTC. Read this first when you resume. Then read `docs/
 
 ## Next step
 
-The branches are pushed to https://github.com/praveenc/kirocli-context-viewer and the pull requests are open, stacked in order:
-#1 M0 (base `main`), #2 M1, #3 M2, #4 M3, #5 M4, #6 M5. Each PR is based on the branch before it.
+PR #1 (M0) is merged. PRs #2 to #6 are open, green and stacked: #2 targets `main`, and each later PR targets the branch before it. The repository allows rebase merges only and deletes a head branch after its merge (D-55).
 
-Open item: GitHub Actions has not started a run for any PR. The repository has Actions on, the workflow file is on every branch, and closing and reopening PR #1 did not start a run. `main` holds only the docs commit and no workflow. The owner decides the fix (see the report in the thread). After CI runs, check every PR is green before merging.
+Merge each PR in this order:
 
-Merge order: #1 first, then each next one. Use the rebase strategy so the stacked history lands once. The tag `v0.1.0` waits for T5.6 (D-54).
+1. Merge PR #2 with "Rebase and merge". GitHub deletes its branch and retargets PR #3 to `main`.
+2. In the container, run `git fetch origin`, then `git rebase origin/main feat/m2-context-model`.
+3. Push with `git push --force-with-lease origin feat/m2-context-model`.
+4. Wait for CI to pass, then merge PR #3. Repeat steps 2 to 4 for M3, M4 and M5 (D-56).
+
+Hold PR #6 (M5) until the owner's review, T5.6. Then move the tag `v0.1.0` to the merged M5 commit on `main` and push it.
 
 ## Where things are
 
