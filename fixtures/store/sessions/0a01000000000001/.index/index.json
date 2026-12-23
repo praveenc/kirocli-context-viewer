@@ -1,0 +1,9 @@
+{
+  "sessions": [
+    {
+      "id": "sess_01000000-0000-4000-8000-000000000001",
+      "title": "Fixture: one turn",
+      "agentMode": "demo-helper"
+    }
+  ]
+}

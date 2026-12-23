@@ -1,0 +1,448 @@
+{
+  "fixture": "f06-first-turn",
+  "sessionId": "sess_06000000-0000-4000-8000-000000000006",
+  "session": {
+    "model": "claude-opus-5.5",
+    "effort": "high",
+    "agent": "demo-helper"
+  },
+  "checkpoints": [
+    {
+      "after": {
+        "line": 6
+      },
+      "window": {
+        "sizeTokens": 1000000,
+        "usedTokens": 1339.230769,
+        "usagePercentage": 0.133923,
+        "usageKnown": false,
+        "epoch": 0
+      },
+      "blocks": [
+        {
+          "id": "m:239",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 29,
+          "tokens": 11.153846,
+          "pctOfWindow": 0.001115,
+          "pctOfUsed": 0.832855,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "steering:file:///home/dev/.kiro/steering/lint.md",
+          "type": "steering.workspace",
+          "group": "always-on",
+          "category": "steering",
+          "chars": 520,
+          "tokens": 200,
+          "pctOfWindow": 0.02,
+          "pctOfUsed": 14.933946,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:1615",
+          "type": "assistant.reasoning",
+          "group": "conversation",
+          "category": "history",
+          "chars": 260,
+          "tokens": 100,
+          "pctOfWindow": 0.01,
+          "pctOfUsed": 7.466973,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:2210",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 59,
+          "tokens": 22.692308,
+          "pctOfWindow": 0.002269,
+          "pctOfUsed": 1.694428,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:2544",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 2614,
+          "tokens": 1005.384615,
+          "pctOfWindow": 0.100538,
+          "pctOfUsed": 75.071798,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        }
+      ]
+    },
+    {
+      "after": {
+        "line": 7
+      },
+      "window": {
+        "sizeTokens": 1000000,
+        "usedTokens": 112000,
+        "usagePercentage": 11.2,
+        "usageKnown": true,
+        "epoch": 0
+      },
+      "blocks": [
+        {
+          "id": "m:239",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 29,
+          "tokens": 11.153846,
+          "pctOfWindow": 0.001115,
+          "pctOfUsed": 0.009959,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "steering:file:///home/dev/.kiro/steering/lint.md",
+          "type": "steering.workspace",
+          "group": "always-on",
+          "category": "steering",
+          "chars": 520,
+          "tokens": 200,
+          "pctOfWindow": 0.02,
+          "pctOfUsed": 0.178571,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:1615",
+          "type": "assistant.reasoning",
+          "group": "conversation",
+          "category": "history",
+          "chars": 260,
+          "tokens": 100,
+          "pctOfWindow": 0.01,
+          "pctOfUsed": 0.089286,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:2210",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 59,
+          "tokens": 22.692308,
+          "pctOfWindow": 0.002269,
+          "pctOfUsed": 0.020261,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:2544",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 2614,
+          "tokens": 1005.384615,
+          "pctOfWindow": 0.100538,
+          "pctOfUsed": 0.897665,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "unattributed:always-on",
+          "type": "unattributed",
+          "group": "always-on",
+          "category": "kiroInstructions",
+          "chars": 0,
+          "tokens": 110660.769231,
+          "pctOfWindow": 11.066077,
+          "pctOfUsed": 98.804258,
+          "provenance": {
+            "chars": "estimated",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        }
+      ]
+    },
+    {
+      "after": "end",
+      "window": {
+        "sizeTokens": 1000000,
+        "usedTokens": 112000,
+        "usagePercentage": 11.2,
+        "usageKnown": true,
+        "epoch": 0
+      },
+      "blocks": [
+        {
+          "id": "m:239",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 29,
+          "tokens": 11.153846,
+          "pctOfWindow": 0.001115,
+          "pctOfUsed": 0.009959,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "steering:file:///home/dev/.kiro/steering/lint.md",
+          "type": "steering.workspace",
+          "group": "always-on",
+          "category": "steering",
+          "chars": 520,
+          "tokens": 200,
+          "pctOfWindow": 0.02,
+          "pctOfUsed": 0.178571,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:1615",
+          "type": "assistant.reasoning",
+          "group": "conversation",
+          "category": "history",
+          "chars": 260,
+          "tokens": 100,
+          "pctOfWindow": 0.01,
+          "pctOfUsed": 0.089286,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:2210",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 59,
+          "tokens": 22.692308,
+          "pctOfWindow": 0.002269,
+          "pctOfUsed": 0.020261,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:2544",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 2614,
+          "tokens": 1005.384615,
+          "pctOfWindow": 0.100538,
+          "pctOfUsed": 0.897665,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:5564",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 130,
+          "tokens": 50,
+          "pctOfWindow": 0.005,
+          "pctOfUsed": 0.044643,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:5987",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 32,
+          "tokens": 12.307692,
+          "pctOfWindow": 0.001231,
+          "pctOfUsed": 0.010989,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "pending",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "read_file"
+          }
+        },
+        {
+          "id": "unattributed:always-on",
+          "type": "unattributed",
+          "group": "always-on",
+          "category": "kiroInstructions",
+          "chars": 0,
+          "tokens": 110660.769231,
+          "pctOfWindow": 11.066077,
+          "pctOfUsed": 98.804258,
+          "provenance": {
+            "chars": "estimated",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        }
+      ]
+    }
+  ],
+  "turns": [
+    {
+      "index": 1,
+      "credits": null,
+      "requests": 1,
+      "model": "claude-opus-5.5",
+      "agent": "demo-helper",
+      "approvalWaitMs": 0,
+      "contextPct": 11.2
+    }
+  ],
+  "credits": null,
+  "markers": [],
+  "activity": [
+    {
+      "kind": "steering",
+      "name": "lint.md"
+    },
+    {
+      "kind": "steering",
+      "name": "file:///home/dev/.kiro/steering/extra.md"
+    },
+    {
+      "kind": "tool",
+      "tool": "execute_bash",
+      "status": "ok"
+    },
+    {
+      "kind": "tool",
+      "tool": "read_file",
+      "status": "pending"
+    }
+  ],
+  "diagnostics": {
+    "malformedLines": 0,
+    "unknownTypes": {},
+    "missingFields": {}
+  },
+  "subLedgers": {}
+}

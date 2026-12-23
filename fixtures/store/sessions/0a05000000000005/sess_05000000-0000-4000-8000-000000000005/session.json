@@ -1,0 +1,36 @@
+{
+  "id": "sess_05000000-0000-4000-8000-000000000005",
+  "title": "Fixture: checkpoint revert",
+  "agentMode": "demo-helper",
+  "modelId": "claude-sonnet-5.5",
+  "effortLevel": "medium",
+  "workspacePaths": [
+    "/work/demo"
+  ],
+  "createdAt": "2026-11-06T16:00:00.000Z",
+  "lastModifiedAt": "2026-11-06T16:00:13.180Z",
+  "status": "idle",
+  "disableAutoCompaction": false,
+  "memoryConfig": {
+    "mode": "read_write",
+    "reflection": false
+  },
+  "skillCatalogueContextWindow": {
+    "modelId": "claude-sonnet-5.5",
+    "tokens": 1000000
+  },
+  "settings": {
+    "toolSearch": {
+      "enabled": true,
+      "minPct": 5,
+      "minTokens": 2000,
+      "neverDefer": []
+    }
+  },
+  "_meta": {
+    "kiro": {
+      "modeId": "demo-helper",
+      "customAgents": []
+    }
+  }
+}
