@@ -44,3 +44,9 @@ One line per decision. Newest last. "Owner" entries replace spec section 14.
 - D-35 fast-check 5 returns a promise from `fc.assert`. An unawaited assert passes every test. Every property test awaits it, and a lint rule rejects an unawaited `fc.assert`. A mutation run (tolerance set to -1) confirmed that the AC-09 properties fail when the invariant breaks.
 - D-36 A new user type is matched before every built-in type, so it can specialize a built-in match. A user entry with a built-in id overrides only the fields it names.
 - D-37 The user manifest is polled every 1 s. A change that fails validation keeps the built-in manifest and reports the reason; it does not keep the previous user manifest.
+- D-38 Access control is the loopback bind plus the Host, Sec-Fetch-Site and Origin guards, on a single-user host (D-05). The tool adds no login or token: a secret it minted itself would be invented authentication. Remote viewing uses an SSH local port forward.
+- D-39 A stream follower stops 10 s after its last client leaves, so a page reload does not reload a large session.
+- D-40 The first load reads the trace in 4 MB chunks and sends `progress` events between chunks (NFR-P4). The tailer then starts at the byte offset and line index where the load ended.
+- D-41 A delta carries changed turns, activity items, usage points and sub-ledger summaries by key; the client merges them. Blocks travel whole in `added` and `updated`.
+- D-42 Spill files have a route of their own, `GET /api/sessions/:id/spill/:name`, which serves a name only when it is in the `tool-outputs/` listing, redacted, at most 4 MB.
+- D-43 The UI uses hash routes (`/#/s/<id>`), so the server serves one page and maps no request path to a file.
