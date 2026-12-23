@@ -73,3 +73,24 @@ test("AC-26 the page has no critical accessibility violation", async ({ page, kc
   r = await new AxeBuilder({ page }).analyze();
   expect(r.violations.filter((v) => v.impact === "critical" || v.impact === "serious").map((v) => `${v.id} ${v.nodes.map((x) => x.target.join(" ")).join(", ")}`)).toEqual([]);
 });
+
+test("AC-26 filters and the drill-down work from the keyboard", async ({ page, kcv }) => {
+  await kcv.open(page, kcv.id("f02-tools"));
+  const search = page.getByTestId("filter-text");
+  await search.focus();
+  await page.keyboard.type("execute_bash");
+  await expect(page.getByTestId("filter-summary")).toHaveText(/^8 of 35 blocks/);
+  // Move to the first row with the keyboard and open it with Enter.
+  const first = page.locator(".row[data-block]").first();
+  await first.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("drilldown")).toBeVisible();
+  await expect(page.getByTestId("dd-close")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("drilldown")).toHaveCount(0);
+  // Clear the filter with the keyboard.
+  await search.focus();
+  await page.keyboard.press("Control+A");
+  await page.keyboard.press("Backspace");
+  await expect(page.getByTestId("filter-summary")).toHaveText(/^35 of 35 blocks/);
+});
