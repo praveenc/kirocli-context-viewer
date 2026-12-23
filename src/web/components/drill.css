@@ -1,0 +1,11 @@
+/* Drill-down panel and JSON view additions. */
+.drill .content-text { max-width: 120ch; box-sizing: content-box; margin: 6px 0; }
+.drill .json { margin: 6px 0; }
+.json-line { max-width: 120ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.json-more { border: 0; background: none; color: var(--accent, #2563eb); cursor: pointer; font-family: var(--mono); padding: 0 2px; text-decoration: underline; }
+.json-toggle { cursor: pointer; }
+.drill-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+.drill-link { border: 0; background: none; color: var(--accent, #2563eb); cursor: pointer; text-decoration: underline; padding: 0; font: inherit; }
+.drill-sub { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 8px; }
+.drill-sub h3 { font-size: 13px; margin: 0 0 4px; }
+.drill-loading { color: var(--ink-3); font-size: 13px; }
