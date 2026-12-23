@@ -59,3 +59,5 @@ One line per decision. Newest last. "Owner" entries replace spec section 14.
 - D-50 T5.5: `kcv doctor` ran on the local store and found no unknown event types, no missing fields and no malformed lines, and the R-4 formula held within 2 characters in all but one check. The counts stay in `evidence/doctor.md`, which is not committed.
 - D-51 T5.7: `npm pack` gives a 41-file package; a global install from it starts `kcv` and serves the built UI. Tag `v0.1.0` is set locally on the release branch and is not pushed; the owner moves it after T5.6 if the review changes anything.
 - D-52 The README screenshot is taken from fixture f02, which holds only invented content.
+- D-53 CI scopes `npm run verify` by branch: `feat/mN-*` runs `--through MN`, every other branch requires all 30 criteria. Without this, the M0 to M4 pull requests could never be green. The fix is a commit on M0; the later branches were rebased onto it before the first push, so no published history changed.
+- D-54 The tag `v0.1.0` stays local until the owner's review (T5.6), as D-51 says.
