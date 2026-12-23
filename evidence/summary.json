@@ -1,33 +1,33 @@
 {
   "title": "kirocli-context-viewer verification summary",
-  "date": "2026-12-23T21:43:09.218Z",
-  "commit": "b9f289fe5ec0cabd3ed8784e078a32f6aebd3156",
+  "date": "2026-12-23T21:45:51.416Z",
+  "commit": "f75397922eef62a2936e64a5efd5fd45ac608329",
   "node": "v24.18.0",
-  "scope": "M1",
+  "scope": "M2",
   "ok": true,
   "steps": [
     {
       "name": "tsc",
       "ok": true,
-      "ms": 1503,
+      "ms": 1535,
       "note": ""
     },
     {
       "name": "eslint",
       "ok": true,
-      "ms": 1259,
+      "ms": 1304,
       "note": ""
     },
     {
       "name": "fixture lock",
       "ok": true,
-      "ms": 13,
+      "ms": 11,
       "note": ""
     },
     {
       "name": "vitest",
       "ok": true,
-      "ms": 1095,
+      "ms": 1061,
       "note": ""
     }
   ],
@@ -115,7 +115,7 @@
       "text": "R-1, R-2 and R-3 reproduce the golden tokens and percentages",
       "check": "Golden",
       "milestone": "M2",
-      "required": false,
+      "required": true,
       "result": "passed",
       "passed": 9,
       "total": 9,
@@ -128,7 +128,7 @@
       "text": "R-4 reproduces the always-on split of the golden session",
       "check": "Golden",
       "milestone": "M2",
-      "required": false,
+      "required": true,
       "result": "passed",
       "passed": 4,
       "total": 4,
@@ -141,18 +141,20 @@
       "text": "R-10 holds for generated event sequences",
       "check": "Property",
       "milestone": "M2",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 3,
+      "total": 3,
+      "evidence": [
+        "vitest.json"
+      ]
     },
     {
       "id": "AC-10",
       "text": "Compaction evicts the right range and treats the placeholder 20 as unknown",
       "check": "Golden",
       "milestone": "M2",
-      "required": false,
+      "required": true,
       "result": "passed",
       "passed": 3,
       "total": 3,
@@ -165,7 +167,7 @@
       "text": "A sub-agent run builds its own ledger and the parent counts only the exchange",
       "check": "Golden",
       "milestone": "M2",
-      "required": false,
+      "required": true,
       "result": "passed",
       "passed": 1,
       "total": 1,
@@ -178,7 +180,7 @@
       "text": "Credits, model, effort, request counts and switch markers match the golden files",
       "check": "Golden",
       "milestone": "M2",
-      "required": false,
+      "required": true,
       "result": "passed",
       "passed": 9,
       "total": 9,
@@ -191,22 +193,26 @@
       "text": "A user manifest adds a block type and a bad manifest is rejected with a reason",
       "check": "Unit",
       "milestone": "M2",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 16,
+      "total": 16,
+      "evidence": [
+        "vitest.json"
+      ]
     },
     {
       "id": "AC-14",
       "text": "A stub estimator changes token values and no UI code",
       "check": "Unit",
       "milestone": "M2",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 3,
+      "total": 3,
+      "evidence": [
+        "vitest.json"
+      ]
     },
     {
       "id": "AC-15",
@@ -392,7 +398,7 @@
     }
   ],
   "counts": {
-    "testsTotal": 87,
+    "testsTotal": 109,
     "testsFailed": 0,
     "testsWithoutCriterionId": 2
   }
