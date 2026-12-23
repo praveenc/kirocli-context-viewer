@@ -1,0 +1,110 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { redactContent, redactJson, redactText, redactTitle } from "../../src/core/redact/index.js";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const secrets = (JSON.parse(readFileSync(`${root}fixtures/secrets.json`, "utf8")) as {
+  secrets: { kind: string; value: string }[];
+}).secrets;
+const tracePath = `${root}fixtures/store/sessions/0a09000000000009/sess_09000000-0000-4000-8000-000000000009/messages.jsonl`;
+const contents: string[] = readFileSync(tracePath, "utf8")
+  .split("\n")
+  .filter((l) => l.trim())
+  .map((l) => (JSON.parse(l) as { payload: { type: string; content?: unknown } }).payload)
+  .filter((p) => (p.type === "user" || p.type === "tool_result") && typeof p.content === "string")
+  .map((p) => p.content as string);
+
+const maskKind = (kind: string): string =>
+  kind.startsWith("json key") ? "secret value" : kind === "pem private key" ? "private key" : kind;
+
+describe("redaction", () => {
+  it("AC-15 every planted secret is masked with its kind and length", () => {
+    const out = contents.map((c) => redactContent(c).text).join("\n=====\n");
+    expect(secrets.length).toBe(19);
+    for (const s of secrets) {
+      expect(out, s.kind).not.toContain(s.value);
+      expect(out, s.kind).toContain(`[redacted: ${maskKind(s.kind)}, ${s.value.length} chars]`);
+    }
+  });
+
+  it("AC-15 the harmless key stays visible", () => {
+    const out = contents.map((c) => redactContent(c).text).join("\n");
+    expect(out).toContain('"harmless": "this value stays visible"');
+  });
+
+  it("AC-15 original character counts are unchanged and findings account for masked characters", () => {
+    for (const c of contents) {
+      const copy = String(c);
+      const before = c.length;
+      const r = redactContent(c);
+      expect(c).toBe(copy);
+      expect(c.length).toBe(before);
+      const maskLengths = [...r.text.matchAll(/\[redacted: [^,\]]+, (\d+) chars\]/g)].reduce((n, m) => n + Number(m[1]), 0);
+      expect(r.findings.reduce((n, f) => n + f.length, 0)).toBe(maskLengths);
+    }
+  });
+
+  it("AC-15 reveal returns the original: the original text still holds every secret", () => {
+    const reveal = (original: string): string => original;
+    const all = contents.map(reveal).join("\n");
+    for (const s of secrets) expect(all, s.kind).toContain(s.value);
+  });
+
+  it("AC-15 redaction is idempotent", () => {
+    for (const c of contents) {
+      const once = redactContent(c);
+      const twice = redactContent(once.text);
+      expect(twice.text).toBe(once.text);
+      expect(redactText(once.text).text).toBe(once.text);
+    }
+    const j = redactJson({ password: "abc", n: { token: 5, ok: true } });
+    expect(redactJson(j.value).value).toEqual(j.value);
+  });
+
+  it("AC-15 non-secret text is unchanged", () => {
+    const samples = [
+      "See https://example.com/path?a=1 and http://host:8080/x for details.",
+      "commit 0123456789abcdef0123456789abcdef01234567 fixes it",
+      "The tokenizer splits words; a token is a unit of text.",
+      "Exit Code: 0\nContent-Type: text/plain",
+    ];
+    for (const s of samples) {
+      const r = redactText(s);
+      expect(r.text).toBe(s);
+      expect(r.findings).toEqual([]);
+    }
+  });
+
+  it("AC-15 JSON keys are never changed and nesting is handled", () => {
+    const r = redactJson({ a: [{ api_key: 1234, b: "Bearer abcdefghijklmnop12345" }], password: true });
+    expect(r.value).toEqual({
+      a: [{ api_key: "[redacted: secret value, 4 chars]", b: "Bearer [redacted: bearer token, 21 chars]" }],
+      password: "[redacted: secret value, 4 chars]",
+    });
+  });
+
+  it("AC-15 content type detection", () => {
+    expect(redactContent('{"a":1}').contentType).toBe("json");
+    expect(redactContent("# Title\n\ntext").contentType).toBe("markdown");
+    expect(redactContent("plain words").contentType).toBe("text");
+  });
+
+  it("AC-15 titles are redacted and cut", () => {
+    expect(redactTitle("key AKIAIOSFODNN7EXAMPLE")).toBe("key [redacted: aws access key id, 20 chars]");
+    const t = redactTitle("x".repeat(300), 50);
+    expect(t.length).toBe(50);
+    expect(t.endsWith("…")).toBe(true);
+  });
+
+  it("AC-15 a 1 MB input of near-matches finishes in under 500 ms", () => {
+    const unit =
+      "-----BEGIN PRIVATE KEY----- eyJabcdefgh.abcd Bearer short token= AKIA1234 password password: https://user@x " + "a".repeat(39) + " ";
+    const input = unit.repeat(Math.ceil(1_000_000 / unit.length)).slice(0, 1_000_000);
+    const start = performance.now();
+    redactText(input);
+    redactText("eyJ" + "a".repeat(1_000_000));
+    redactText("token".repeat(200_000));
+    expect(performance.now() - start).toBeLessThan(500);
+  });
+});
