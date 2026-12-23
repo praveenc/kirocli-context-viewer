@@ -1,0 +1,35 @@
+/* Block list, filters and largest consumers. */
+#blocks { flex: 1; min-height: 320px; }
+#blocks > .panel-body { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+#blocks .rows { min-height: 0; }
+.rows-wrap { min-width: 1020px; }
+.rows-body { position: relative; }
+.rows-wrap .row {
+  grid-template-columns: 170px minmax(140px, 1fr) 84px 130px 130px 76px 76px 44px 120px;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+.rows-wrap .row-head { cursor: default; }
+.rows-body .row { position: absolute; top: 0; left: 0; }
+.rows-wrap .row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rows-wrap .row .title { display: flex; align-items: center; gap: 6px; }
+.rows-wrap .row .scope { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rows-wrap .row .open-run { margin-left: auto; flex: none; }
+.rows-wrap .row.evicted .badge.evicted { text-decoration: none; display: inline-block; }
+
+.pick { position: relative; }
+.pick > summary { cursor: pointer; border: 1px solid var(--line-2); border-radius: 6px; padding: 3px 8px; background: var(--panel); list-style: none; }
+.pick > summary::-webkit-details-marker { display: none; }
+.pick[open] > summary { border-color: var(--accent); }
+.pick-list { position: absolute; z-index: 5; top: 100%; left: 0; margin-top: 2px; min-width: 190px; max-height: 280px; overflow: auto; display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 6px; box-shadow: 0 4px 14px rgb(0 0 0 / 12%); }
+
+.top-list { list-style: none; margin: 0; padding: 0; }
+.top-list li { border-bottom: 1px solid var(--line); }
+.top-item { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto 70px; gap: 8px; align-items: center; width: 100%; padding: 4px 0; text-align: left; border: 0; background: transparent; font-size: 13px; }
+button.top-item:hover { background: #f5f6fb; }
+.top-item .rank { color: var(--ink-3); text-align: right; }
+.top-item .name { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; }
+.top-item .name > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.top-item .r { text-align: right; font-variant-numeric: tabular-nums; }
+.top-foot { margin-top: 8px; }
+#top { flex: none; }
