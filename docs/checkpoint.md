@@ -1,6 +1,6 @@
 # Checkpoint
 
-Updated: 2026-12-23 23:35 UTC. Read this first when you resume. Then read `docs/tasks.md` and `docs/decisions.md`, and run `npm run verify`.
+Updated: 2026-12-23 23:45 UTC. Read this first when you resume. Then read `docs/tasks.md` and `docs/decisions.md`, and run `npm run verify`.
 
 ## State
 
@@ -11,16 +11,14 @@ Updated: 2026-12-23 23:35 UTC. Read this first when you resume. Then read `docs/
 
 ## Next step
 
-PR #1 (M0) is merged. PRs #2 to #6 are open, green and stacked: #2 targets `main`, and each later PR targets the branch before it. The repository allows rebase merges only and deletes a head branch after its merge (D-55).
+PRs #1 to #5 (M0 to M4) are merged into `main`. PR #6 (M5) is rebased onto `main`, green, and waits for the owner's review (T5.6). The repository allows rebase merges only (D-55, D-56).
 
-Merge each PR in this order:
+After the review:
 
-1. Merge PR #2 with "Rebase and merge". GitHub deletes its branch and retargets PR #3 to `main`.
-2. In the container, run `git fetch origin`, then `git rebase origin/main feat/m2-context-model`.
-3. Push with `git push --force-with-lease origin feat/m2-context-model`.
-4. Wait for CI to pass, then merge PR #3. Repeat steps 2 to 4 for M3, M4 and M5 (D-56).
-
-Hold PR #6 (M5) until the owner's review, T5.6. Then move the tag `v0.1.0` to the merged M5 commit on `main` and push it.
+1. Fix any blocking findings on `feat/m5-release`, then run `npm run verify`.
+2. Rebase onto `origin/main` if `main` moved, push with `--force-with-lease`, and wait for CI.
+3. Merge PR #6 with "Rebase and merge".
+4. Tag the merged M5 commit on `main` as `v0.1.0` and push the tag. Delete the stale local tag first.
 
 ## Where things are
 
