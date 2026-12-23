@@ -1,33 +1,45 @@
 {
   "title": "kirocli-context-viewer verification summary",
-  "date": "2026-12-23T21:53:45.317Z",
-  "commit": "b478694eece950a202c325ab66ac28a13889958f",
+  "date": "2026-12-23T22:12:23.230Z",
+  "commit": "895d2b7c4c6d8c7c2fa4d01dd5176074b724ce58",
   "node": "v24.18.0",
-  "scope": "M3",
+  "scope": "M4",
   "ok": true,
   "steps": [
     {
       "name": "tsc",
       "ok": true,
-      "ms": 1786,
+      "ms": 2504,
       "note": ""
     },
     {
       "name": "eslint",
       "ok": true,
-      "ms": 1356,
+      "ms": 1682,
       "note": ""
     },
     {
       "name": "fixture lock",
       "ok": true,
-      "ms": 10,
+      "ms": 11,
       "note": ""
     },
     {
       "name": "vitest",
       "ok": true,
-      "ms": 7858,
+      "ms": 7958,
+      "note": ""
+    },
+    {
+      "name": "build",
+      "ok": true,
+      "ms": 1674,
+      "note": ""
+    },
+    {
+      "name": "playwright",
+      "ok": true,
+      "ms": 22731,
       "note": ""
     }
   ],
@@ -156,10 +168,11 @@
       "milestone": "M2",
       "required": true,
       "result": "passed",
-      "passed": 3,
-      "total": 3,
+      "passed": 4,
+      "total": 4,
       "evidence": [
-        "vitest.json"
+        "vitest.json",
+        "playwright.json"
       ]
     },
     {
@@ -169,10 +182,11 @@
       "milestone": "M2",
       "required": true,
       "result": "passed",
-      "passed": 1,
-      "total": 1,
+      "passed": 2,
+      "total": 2,
       "evidence": [
-        "vitest.json"
+        "vitest.json",
+        "playwright.json"
       ]
     },
     {
@@ -182,10 +196,11 @@
       "milestone": "M2",
       "required": true,
       "result": "passed",
-      "passed": 9,
-      "total": 9,
+      "passed": 10,
+      "total": 10,
       "evidence": [
-        "vitest.json"
+        "vitest.json",
+        "playwright.json"
       ]
     },
     {
@@ -272,66 +287,79 @@
       "text": "The live view shows a new block after an append with no reload",
       "check": "End-to-end",
       "milestone": "M4",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 1,
+      "total": 1,
+      "evidence": [
+        "playwright.json"
+      ]
     },
     {
       "id": "AC-20",
       "text": "Filters by type, status, turn and scope show the right rows and leave the totals unchanged",
       "check": "End-to-end",
       "milestone": "M4",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 3,
+      "total": 3,
+      "evidence": [
+        "playwright.json"
+      ]
     },
     {
       "id": "AC-21",
       "text": "Largest consumers shows 5, then 20, in the right order",
       "check": "End-to-end",
       "milestone": "M4",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 1,
+      "total": 1,
+      "evidence": [
+        "playwright.json"
+      ]
     },
     {
       "id": "AC-22",
       "text": "Drill-down shows content, percentages and provenance, and renders 256 KB of JSON in 100 ms or less at p95",
       "check": "End-to-end, Bench",
       "milestone": "M4",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 3,
+      "total": 3,
+      "evidence": [
+        "playwright.json"
+      ]
     },
     {
       "id": "AC-23",
       "text": "The JSON view highlights, collapses and wraps at 120",
       "check": "Component",
       "milestone": "M4",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 6,
+      "total": 6,
+      "evidence": [
+        "vitest.json",
+        "playwright.json"
+      ]
     },
     {
       "id": "AC-24",
       "text": "The stale indicator appears between 2 s and 3 s after the stream stops, and clears on recovery",
       "check": "End-to-end",
       "milestone": "M4",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 2,
+      "total": 2,
+      "evidence": [
+        "playwright.json"
+      ]
     },
     {
       "id": "AC-25",
@@ -349,22 +377,27 @@
       "text": "Each block type renders with a distinct color and an icon with label, and the page has no critical accessibility violation",
       "check": "End-to-end",
       "milestone": "M4",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 2,
+      "total": 2,
+      "evidence": [
+        "playwright.json"
+      ]
     },
     {
       "id": "AC-27",
       "text": "The startup budget lists every always-on block of the golden session with the right sizes",
       "check": "End-to-end",
       "milestone": "M4",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 3,
+      "total": 3,
+      "evidence": [
+        "vitest.json",
+        "playwright.json"
+      ]
     },
     {
       "id": "AC-28",
@@ -384,11 +417,13 @@
       "text": "The activity feed shows pass, fail and denied tool calls, a skill load, a steering inclusion and a sub-agent run for the golden session",
       "check": "End-to-end",
       "milestone": "M4",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 1,
+      "total": 1,
+      "evidence": [
+        "playwright.json"
+      ]
     },
     {
       "id": "AC-30",
@@ -405,8 +440,8 @@
     }
   ],
   "counts": {
-    "testsTotal": 130,
+    "testsTotal": 158,
     "testsFailed": 0,
-    "testsWithoutCriterionId": 2
+    "testsWithoutCriterionId": 5
   }
 }

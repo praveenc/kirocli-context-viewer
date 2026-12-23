@@ -64,15 +64,15 @@ Gate: AC-15 to AC-18 pass.
 
 Gate: AC-19 to AC-24, AC-26, AC-27 and AC-29 pass.
 
-- [ ] **T4.1 App shell and stream client.** React and Vite. A state store that applies snapshots and deltas once per animation frame. The stale indicator and the idle state. Criteria: AC-19, AC-24. Depends on: T3.2. Model: Sonnet 5.5.
-- [ ] **T4.2 Session picker.** FR-1: live sessions first, with agent, model, workspace, last activity, context percentage and credits. Depends on: T4.1. Model: Sonnet 5.5.
-- [ ] **T4.3 Window bar and legend.** FR-3 and FR-4: used and free space by block type, color and icon with label from the manifest. Criteria: AC-26. Depends on: T4.1. Model: Sonnet 5.5.
-- [ ] **T4.4 Block list and filters.** FR-5 and FR-6: a virtualized list, filters by type, group, status, turn, scope and title text. Criteria: AC-20. Depends on: T4.1. Model: Sonnet 5.5.
-- [ ] **T4.5 Largest consumers.** FR-7: top 5, expand to 20, by block and by type, tool, MCP server, skill and steering file. Criteria: AC-21. Depends on: T4.4. Model: Sonnet 5.5.
-- [ ] **T4.6 Drill-down and JSON view.** FR-8 and FR-9: content, metadata, both percentages, provenance, redaction with reveal. JSON with highlighting, collapsible nodes and wrapping at 120. Insert content as text, never as HTML. Criteria: AC-22, AC-23. Depends on: T3.3, T3.4, T4.4. Model: Sonnet 5.5.
-- [ ] **T4.7 Activity feed.** FR-10: tool calls with status, skill loads, steering inclusions, hooks, sub-agent starts and ends, compactions. Criteria: AC-29. Depends on: T4.1. Model: Sonnet 5.5.
-- [ ] **T4.8 Startup budget.** FR-11: every always-on block with its size at the first anchor, and the preview from R-6 during the first turn. Criteria: AC-27. Depends on: T4.3. Model: Sonnet 5.5.
-- [ ] **T4.9 Timeline, turns and sub-agents.** FR-12 to FR-15: context percentage per request with markers, credits, model, effort and requests per turn, the sub-agent ledger view, the evicted toggle. Add end-to-end checks named `AC-10 ui`, `AC-11 ui` and `AC-12 ui`. Depends on: T4.4. Model: Sonnet 5.5.
+- [x] **T4.1 App shell and stream client.** React and Vite. A state store that applies snapshots and deltas once per animation frame. The stale indicator and the idle state. Criteria: AC-19, AC-24. Depends on: T3.2. Model: Sonnet 5.5.
+- [x] **T4.2 Session picker.** FR-1: live sessions first, with agent, model, workspace, last activity, context percentage and credits. Depends on: T4.1. Model: Sonnet 5.5.
+- [x] **T4.3 Window bar and legend.** FR-3 and FR-4: used and free space by block type, color and icon with label from the manifest. Criteria: AC-26. Depends on: T4.1. Model: Sonnet 5.5.
+- [x] **T4.4 Block list and filters.** FR-5 and FR-6: a virtualized list, filters by type, group, status, turn, scope and title text. Criteria: AC-20. Depends on: T4.1. Model: Sonnet 5.5.
+- [x] **T4.5 Largest consumers.** FR-7: top 5, expand to 20, by block and by type, tool, MCP server, skill and steering file. Criteria: AC-21. Depends on: T4.4. Model: Sonnet 5.5.
+- [x] **T4.6 Drill-down and JSON view.** FR-8 and FR-9: content, metadata, both percentages, provenance, redaction with reveal. JSON with highlighting, collapsible nodes and wrapping at 120. Insert content as text, never as HTML. Criteria: AC-22, AC-23. Depends on: T3.3, T3.4, T4.4. Model: Sonnet 5.5.
+- [x] **T4.7 Activity feed.** FR-10: tool calls with status, skill loads, steering inclusions, hooks, sub-agent starts and ends, compactions. Criteria: AC-29. Depends on: T4.1. Model: Sonnet 5.5.
+- [x] **T4.8 Startup budget.** FR-11: every always-on block with its size at the first anchor, and the preview from R-6 during the first turn. Criteria: AC-27. Depends on: T4.3. Model: Sonnet 5.5.
+- [x] **T4.9 Timeline, turns and sub-agents.** FR-12 to FR-15: context percentage per request with markers, credits, model, effort and requests per turn, the sub-agent ledger view, the evicted toggle. Add end-to-end checks named `AC-10 ui`, `AC-11 ui` and `AC-12 ui`. Depends on: T4.4. Model: Sonnet 5.5.
 
 ## M5 Hardening and release
 
