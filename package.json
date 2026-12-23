@@ -11,7 +11,9 @@
     "kcv": "dist/cli/kcv.js"
   },
   "files": [
-    "dist/"
+    "dist/",
+    "README.md",
+    "docs/"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json && vite build",
@@ -22,7 +24,9 @@
     "fixtures": "tsx scripts/gen-fixtures.ts",
     "fixtures:large": "tsx scripts/gen-large.ts",
     "verify": "node scripts/verify.mjs",
-    "kcv": "tsx src/cli/kcv.ts"
+    "kcv": "tsx src/cli/kcv.ts",
+    "prepare": "npm run build",
+    "start": "node dist/cli/kcv.js"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -45,5 +49,16 @@
     "typescript-eslint": "^8.77.0",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
+  },
+  "keywords": [
+    "kiro",
+    "kiro-cli",
+    "context-window",
+    "llm",
+    "viewer"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/praveenc/kirocli-context-viewer.git"
   }
 }
