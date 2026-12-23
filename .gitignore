@@ -1,0 +1,16 @@
+# Local reference material. Holds internal names and measurements. Never commit.
+context/
+
+# Real-store report from `kcv doctor`. Holds local measurements. Never commit.
+evidence/doctor.md
+evidence/doctor.json
+
+node_modules/
+dist/
+coverage/
+tmp/
+.cache/
+test-results/
+playwright-report/
+*.log
+.DS_Store
