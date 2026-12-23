@@ -14,3 +14,9 @@ test-results/
 playwright-report/
 *.log
 .DS_Store
+
+# Evidence: summary.md, summary.json and bench/*.json are committed. The raw test reports hold
+# absolute local paths, so they stay local and travel as the CI artifact.
+evidence/vitest.json
+evidence/junit.xml
+evidence/playwright.json

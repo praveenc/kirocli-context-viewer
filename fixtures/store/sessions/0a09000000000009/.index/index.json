@@ -1,0 +1,9 @@
+{
+  "sessions": [
+    {
+      "id": "sess_09000000-0000-4000-8000-000000000009",
+      "title": "Fixture: secrets",
+      "agentMode": "demo-helper"
+    }
+  ]
+}

@@ -1,0 +1,373 @@
+{
+  "title": "kirocli-context-viewer verification summary",
+  "date": "2026-12-23T21:20:26.777Z",
+  "commit": "4a204c577ce67bf626245d67d958e1eabebbf598",
+  "node": "v24.18.0",
+  "scope": "M0",
+  "ok": true,
+  "steps": [
+    {
+      "name": "tsc",
+      "ok": true,
+      "ms": 1034,
+      "note": ""
+    },
+    {
+      "name": "eslint",
+      "ok": true,
+      "ms": 752,
+      "note": ""
+    },
+    {
+      "name": "fixture lock",
+      "ok": true,
+      "ms": 10,
+      "note": ""
+    },
+    {
+      "name": "vitest",
+      "ok": true,
+      "ms": 440,
+      "note": ""
+    }
+  ],
+  "criteria": [
+    {
+      "id": "AC-01",
+      "text": "Discovery lists every fixture session and marks the live one",
+      "check": "Unit",
+      "milestone": "M1",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-02",
+      "text": "A lease that names a dead pid does not mark a session live",
+      "check": "Unit",
+      "milestone": "M1",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-03",
+      "text": "The tailer yields the same events for every chunking of the same bytes",
+      "check": "Property",
+      "milestone": "M1",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-04",
+      "text": "A truncated file resets the tailer without a crash or a duplicate",
+      "check": "Unit",
+      "milestone": "M1",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-05",
+      "text": "A malformed line, an unknown type and a missing field each yield a counted, visible result",
+      "check": "Unit",
+      "milestone": "M1",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-06",
+      "text": "Turn grouping, call and result pairing, MCP names, skill loads and tool status match the golden files",
+      "check": "Golden",
+      "milestone": "M1",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-07",
+      "text": "R-1, R-2 and R-3 reproduce the golden tokens and percentages",
+      "check": "Golden",
+      "milestone": "M2",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-08",
+      "text": "R-4 reproduces the always-on split of the golden session",
+      "check": "Golden",
+      "milestone": "M2",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-09",
+      "text": "R-10 holds for generated event sequences",
+      "check": "Property",
+      "milestone": "M2",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-10",
+      "text": "Compaction evicts the right range and treats the placeholder 20 as unknown",
+      "check": "Golden",
+      "milestone": "M2",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-11",
+      "text": "A sub-agent run builds its own ledger and the parent counts only the exchange",
+      "check": "Golden",
+      "milestone": "M2",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-12",
+      "text": "Credits, model, effort, request counts and switch markers match the golden files",
+      "check": "Golden",
+      "milestone": "M2",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-13",
+      "text": "A user manifest adds a block type and a bad manifest is rejected with a reason",
+      "check": "Unit",
+      "milestone": "M2",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-14",
+      "text": "A stub estimator changes token values and no UI code",
+      "check": "Unit",
+      "milestone": "M2",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-15",
+      "text": "Every secret in the secrets fixture is masked, and reveal returns the original",
+      "check": "Unit",
+      "milestone": "M3",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-16",
+      "text": "The server refuses a foreign Host, a cross-site request and a traversal path, and binds only 127.0.0.1",
+      "check": "Integration",
+      "milestone": "M3",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-17",
+      "text": "A run over a fixture store changes no byte and no mtime in it, and the tool writes no file that holds fixture content",
+      "check": "Integration",
+      "milestone": "M3",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-18",
+      "text": "An appended line reaches a stream client in 200 ms or less at p95",
+      "check": "Bench",
+      "milestone": "M3",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-19",
+      "text": "The live view shows a new block after an append with no reload",
+      "check": "End-to-end",
+      "milestone": "M4",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-20",
+      "text": "Filters by type, status, turn and scope show the right rows and leave the totals unchanged",
+      "check": "End-to-end",
+      "milestone": "M4",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-21",
+      "text": "Largest consumers shows 5, then 20, in the right order",
+      "check": "End-to-end",
+      "milestone": "M4",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-22",
+      "text": "Drill-down shows content, percentages and provenance, and renders 256 KB of JSON in 100 ms or less at p95",
+      "check": "End-to-end, Bench",
+      "milestone": "M4",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-23",
+      "text": "The JSON view highlights, collapses and wraps at 120",
+      "check": "Component",
+      "milestone": "M4",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-24",
+      "text": "The stale indicator appears between 2 s and 3 s after the stream stops, and clears on recovery",
+      "check": "End-to-end",
+      "milestone": "M4",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-25",
+      "text": "With 10,000 blocks at 95 percent, no long task exceeds 1 s and a filter responds in 100 ms or less",
+      "check": "Bench",
+      "milestone": "M5",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-26",
+      "text": "Each block type renders with a distinct color and an icon with label, and the page has no critical accessibility violation",
+      "check": "End-to-end",
+      "milestone": "M4",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-27",
+      "text": "The startup budget lists every always-on block of the golden session with the right sizes",
+      "check": "End-to-end",
+      "milestone": "M4",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-28",
+      "text": "kcv doctor reports unknown types and missing fields for the drift fixture and prints no content",
+      "check": "Integration",
+      "milestone": "M1",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-29",
+      "text": "The activity feed shows pass, fail and denied tool calls, a skill load, a steering inclusion and a sub-agent run for the golden session",
+      "check": "End-to-end",
+      "milestone": "M4",
+      "required": false,
+      "result": "not implemented",
+      "passed": 0,
+      "total": 0,
+      "evidence": []
+    },
+    {
+      "id": "AC-30",
+      "text": "Type check, lint and the dependency rule (src/core imports neither src/server nor src/web) pass",
+      "check": "Static",
+      "milestone": "M0",
+      "required": true,
+      "result": "passed",
+      "passed": 3,
+      "total": 3,
+      "evidence": [
+        "vitest.json"
+      ]
+    }
+  ],
+  "counts": {
+    "testsTotal": 3,
+    "testsFailed": 0,
+    "testsWithoutCriterionId": 0
+  }
+}

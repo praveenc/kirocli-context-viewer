@@ -1,0 +1,1471 @@
+{
+  "fixture": "f04-compaction",
+  "sessionId": "sess_04000000-0000-4000-8000-000000000004",
+  "session": {
+    "model": "claude-opus-5.5",
+    "effort": "medium",
+    "agent": "demo-helper"
+  },
+  "checkpoints": [
+    {
+      "after": {
+        "line": 26
+      },
+      "window": {
+        "sizeTokens": 200000,
+        "usedTokens": 18035.272956,
+        "usagePercentage": 9.017636,
+        "usageKnown": false,
+        "epoch": 1,
+        "residuals": [
+          {
+            "category": "kiroInstructions",
+            "reported": 3000,
+            "counted": 3000
+          },
+          {
+            "category": "toolSpecs",
+            "reported": 30000,
+            "counted": 30000
+          },
+          {
+            "category": "mcpTools",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "agentsIndex",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "skillsIndex",
+            "reported": 6000,
+            "counted": 6000
+          },
+          {
+            "category": "powersIndex",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "steering",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "skills",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "memory",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "workspace",
+            "reported": 200,
+            "counted": 200
+          },
+          {
+            "category": "attachedFiles",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "history",
+            "reported": 960,
+            "counted": 960
+          },
+          {
+            "category": "toolIO",
+            "reported": 310080,
+            "counted": 310064
+          },
+          {
+            "category": "other",
+            "reported": 0,
+            "counted": 0
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "m:239",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 45,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:739",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 32,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {
+            "tool": "read_file"
+          }
+        },
+        {
+          "id": "m:1040",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 150000,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {
+            "tool": "read_file"
+          }
+        },
+        {
+          "id": "m:151442",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 500,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "kiroInstructions:system",
+          "type": "system.instructions",
+          "group": "always-on",
+          "category": "kiroInstructions",
+          "chars": 3000,
+          "tokens": 1379.054363,
+          "pctOfWindow": 0.689527,
+          "pctOfUsed": 7.646429,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "toolSpecs:builtin",
+          "type": "tools.builtin_specs",
+          "group": "always-on",
+          "category": "toolSpecs",
+          "chars": 30000,
+          "tokens": 13790.543627,
+          "pctOfWindow": 6.895272,
+          "pctOfUsed": 76.464291,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "skillsIndex:index",
+          "type": "index.skills",
+          "group": "always-on",
+          "category": "skillsIndex",
+          "chars": 6000,
+          "tokens": 2758.108725,
+          "pctOfWindow": 1.379054,
+          "pctOfUsed": 15.292858,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "workspace:workspace",
+          "type": "workspace",
+          "group": "always-on",
+          "category": "workspace",
+          "chars": 200,
+          "tokens": 91.936958,
+          "pctOfWindow": 0.045968,
+          "pctOfUsed": 0.509762,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:157515",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 15,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 2,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:158038",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 32,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 2,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {
+            "tool": "read_file"
+          }
+        },
+        {
+          "id": "m:158339",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 160000,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 2,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {
+            "tool": "read_file"
+          }
+        },
+        {
+          "id": "m:318743",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 400,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 2,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:321544",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 34,
+          "tokens": 15.629283,
+          "pctOfWindow": 0.007815,
+          "pctOfUsed": 0.08666,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 3,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        }
+      ]
+    },
+    {
+      "after": {
+        "line": 28
+      },
+      "window": {
+        "sizeTokens": 200000,
+        "usedTokens": 19155.524783,
+        "usagePercentage": 9.577762,
+        "usageKnown": false,
+        "epoch": 1,
+        "residuals": [
+          {
+            "category": "kiroInstructions",
+            "reported": 3000,
+            "counted": 3000
+          },
+          {
+            "category": "toolSpecs",
+            "reported": 30000,
+            "counted": 30000
+          },
+          {
+            "category": "mcpTools",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "agentsIndex",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "skillsIndex",
+            "reported": 6000,
+            "counted": 6000
+          },
+          {
+            "category": "powersIndex",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "steering",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "skills",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "memory",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "workspace",
+            "reported": 200,
+            "counted": 200
+          },
+          {
+            "category": "attachedFiles",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "history",
+            "reported": 960,
+            "counted": 960
+          },
+          {
+            "category": "toolIO",
+            "reported": 310080,
+            "counted": 310064
+          },
+          {
+            "category": "other",
+            "reported": 0,
+            "counted": 0
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "m:239",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 45,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:739",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 32,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {
+            "tool": "read_file"
+          }
+        },
+        {
+          "id": "m:1040",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 150000,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {
+            "tool": "read_file"
+          }
+        },
+        {
+          "id": "m:151442",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 500,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "kiroInstructions:system",
+          "type": "system.instructions",
+          "group": "always-on",
+          "category": "kiroInstructions",
+          "chars": 3000,
+          "tokens": 1379.054363,
+          "pctOfWindow": 0.689527,
+          "pctOfUsed": 7.199251,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "toolSpecs:builtin",
+          "type": "tools.builtin_specs",
+          "group": "always-on",
+          "category": "toolSpecs",
+          "chars": 30000,
+          "tokens": 13790.543627,
+          "pctOfWindow": 6.895272,
+          "pctOfUsed": 71.992513,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "skillsIndex:index",
+          "type": "index.skills",
+          "group": "always-on",
+          "category": "skillsIndex",
+          "chars": 6000,
+          "tokens": 2758.108725,
+          "pctOfWindow": 1.379054,
+          "pctOfUsed": 14.398503,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "workspace:workspace",
+          "type": "workspace",
+          "group": "always-on",
+          "category": "workspace",
+          "chars": 200,
+          "tokens": 91.936958,
+          "pctOfWindow": 0.045968,
+          "pctOfUsed": 0.47995,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:157515",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 15,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 2,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:158038",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 32,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 2,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {
+            "tool": "read_file"
+          }
+        },
+        {
+          "id": "m:158339",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 160000,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 2,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {
+            "tool": "read_file"
+          }
+        },
+        {
+          "id": "m:318743",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 400,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 2,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:321544",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 34,
+          "tokens": 15.629283,
+          "pctOfWindow": 0.007815,
+          "pctOfUsed": 0.081592,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 3,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:322411",
+          "type": "compaction.summary",
+          "group": "conversation",
+          "category": "history",
+          "chars": 2437,
+          "tokens": 1120.251827,
+          "pctOfWindow": 0.560126,
+          "pctOfUsed": 5.848192,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 3,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        }
+      ]
+    },
+    {
+      "after": {
+        "line": 30
+      },
+      "window": {
+        "sizeTokens": 200000,
+        "usedTokens": 19000,
+        "usagePercentage": 9.5,
+        "usageKnown": true,
+        "epoch": 1,
+        "residuals": [
+          {
+            "category": "kiroInstructions",
+            "reported": 3000,
+            "counted": 3000
+          },
+          {
+            "category": "toolSpecs",
+            "reported": 30000,
+            "counted": 30000
+          },
+          {
+            "category": "mcpTools",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "agentsIndex",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "skillsIndex",
+            "reported": 6000,
+            "counted": 6000
+          },
+          {
+            "category": "powersIndex",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "steering",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "skills",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "memory",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "workspace",
+            "reported": 200,
+            "counted": 200
+          },
+          {
+            "category": "attachedFiles",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "history",
+            "reported": 960,
+            "counted": 960
+          },
+          {
+            "category": "toolIO",
+            "reported": 310080,
+            "counted": 310064
+          },
+          {
+            "category": "other",
+            "reported": 0,
+            "counted": 0
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "m:239",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 45,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:739",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 32,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {
+            "tool": "read_file"
+          }
+        },
+        {
+          "id": "m:1040",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 150000,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {
+            "tool": "read_file"
+          }
+        },
+        {
+          "id": "m:151442",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 500,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "kiroInstructions:system",
+          "type": "system.instructions",
+          "group": "always-on",
+          "category": "kiroInstructions",
+          "chars": 3000,
+          "tokens": 1379.054363,
+          "pctOfWindow": 0.689527,
+          "pctOfUsed": 7.258181,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "toolSpecs:builtin",
+          "type": "tools.builtin_specs",
+          "group": "always-on",
+          "category": "toolSpecs",
+          "chars": 30000,
+          "tokens": 13790.543627,
+          "pctOfWindow": 6.895272,
+          "pctOfUsed": 72.581809,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "skillsIndex:index",
+          "type": "index.skills",
+          "group": "always-on",
+          "category": "skillsIndex",
+          "chars": 6000,
+          "tokens": 2758.108725,
+          "pctOfWindow": 1.379054,
+          "pctOfUsed": 14.516362,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "workspace:workspace",
+          "type": "workspace",
+          "group": "always-on",
+          "category": "workspace",
+          "chars": 200,
+          "tokens": 91.936958,
+          "pctOfWindow": 0.045968,
+          "pctOfUsed": 0.483879,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:157515",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 15,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 2,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:158038",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 32,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 2,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {
+            "tool": "read_file"
+          }
+        },
+        {
+          "id": "m:158339",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 160000,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 2,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {
+            "tool": "read_file"
+          }
+        },
+        {
+          "id": "m:318743",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 400,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 2,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:321544",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 34,
+          "tokens": 12.028912,
+          "pctOfWindow": 0.006014,
+          "pctOfUsed": 0.06331,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 3,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:322411",
+          "type": "compaction.summary",
+          "group": "conversation",
+          "category": "history",
+          "chars": 2437,
+          "tokens": 862.189956,
+          "pctOfWindow": 0.431095,
+          "pctOfUsed": 4.537842,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 3,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:325295",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 300,
+          "tokens": 106.137459,
+          "pctOfWindow": 0.053069,
+          "pctOfUsed": 0.558618,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 3,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        }
+      ]
+    },
+    {
+      "after": "end",
+      "window": {
+        "sizeTokens": 200000,
+        "usedTokens": 19200,
+        "usagePercentage": 9.6,
+        "usageKnown": true,
+        "epoch": 1,
+        "residuals": [
+          {
+            "category": "kiroInstructions",
+            "reported": 3000,
+            "counted": 3000
+          },
+          {
+            "category": "toolSpecs",
+            "reported": 30000,
+            "counted": 30000
+          },
+          {
+            "category": "mcpTools",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "agentsIndex",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "skillsIndex",
+            "reported": 6000,
+            "counted": 6000
+          },
+          {
+            "category": "powersIndex",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "steering",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "skills",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "memory",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "workspace",
+            "reported": 200,
+            "counted": 200
+          },
+          {
+            "category": "attachedFiles",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "history",
+            "reported": 2771,
+            "counted": 2771
+          },
+          {
+            "category": "toolIO",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "other",
+            "reported": 0,
+            "counted": 0
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "m:239",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 45,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:739",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 32,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {
+            "tool": "read_file"
+          }
+        },
+        {
+          "id": "m:1040",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 150000,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {
+            "tool": "read_file"
+          }
+        },
+        {
+          "id": "m:151442",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 500,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "kiroInstructions:system",
+          "type": "system.instructions",
+          "group": "always-on",
+          "category": "kiroInstructions",
+          "chars": 3000,
+          "tokens": 1372.376164,
+          "pctOfWindow": 0.686188,
+          "pctOfUsed": 7.147793,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "toolSpecs:builtin",
+          "type": "tools.builtin_specs",
+          "group": "always-on",
+          "category": "toolSpecs",
+          "chars": 30000,
+          "tokens": 13723.761645,
+          "pctOfWindow": 6.861881,
+          "pctOfUsed": 71.477925,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "skillsIndex:index",
+          "type": "index.skills",
+          "group": "always-on",
+          "category": "skillsIndex",
+          "chars": 6000,
+          "tokens": 2744.752329,
+          "pctOfWindow": 1.372376,
+          "pctOfUsed": 14.295585,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "workspace:workspace",
+          "type": "workspace",
+          "group": "always-on",
+          "category": "workspace",
+          "chars": 200,
+          "tokens": 91.491744,
+          "pctOfWindow": 0.045746,
+          "pctOfUsed": 0.47652,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:157515",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 15,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 2,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:158038",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 32,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 2,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {
+            "tool": "read_file"
+          }
+        },
+        {
+          "id": "m:158339",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 160000,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 2,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {
+            "tool": "read_file"
+          }
+        },
+        {
+          "id": "m:318743",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 400,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 2,
+          "inWindow": false,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:321544",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 34,
+          "tokens": 15.553597,
+          "pctOfWindow": 0.007777,
+          "pctOfUsed": 0.081008,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 3,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:322411",
+          "type": "compaction.summary",
+          "group": "conversation",
+          "category": "history",
+          "chars": 2437,
+          "tokens": 1114.826904,
+          "pctOfWindow": 0.557413,
+          "pctOfUsed": 5.80639,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 3,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:325295",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 300,
+          "tokens": 137.237616,
+          "pctOfWindow": 0.068619,
+          "pctOfUsed": 0.714779,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 3,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        }
+      ]
+    }
+  ],
+  "turns": [
+    {
+      "index": 1,
+      "credits": 1.12,
+      "requests": 2,
+      "model": "claude-opus-5.5",
+      "agent": "demo-helper",
+      "stopReason": "end_turn",
+      "approvalWaitMs": 0,
+      "contextPct": 38.4
+    },
+    {
+      "index": 2,
+      "credits": 1.3,
+      "requests": 2,
+      "model": "claude-opus-5.5",
+      "agent": "demo-helper",
+      "stopReason": "end_turn",
+      "approvalWaitMs": 0,
+      "contextPct": 80.5
+    },
+    {
+      "index": 3,
+      "credits": 0.5,
+      "requests": 2,
+      "model": "claude-opus-5.5",
+      "agent": "demo-helper",
+      "stopReason": "end_turn",
+      "approvalWaitMs": 0,
+      "contextPct": 9.6
+    }
+  ],
+  "credits": {
+    "main": 2.9,
+    "delegated": 0,
+    "auxiliary": 0.3,
+    "total": 3.2
+  },
+  "markers": [],
+  "activity": [
+    {
+      "kind": "tool",
+      "tool": "read_file",
+      "status": "ok"
+    },
+    {
+      "kind": "tool",
+      "tool": "read_file",
+      "status": "ok"
+    },
+    {
+      "kind": "compaction"
+    }
+  ],
+  "diagnostics": {
+    "malformedLines": 0,
+    "unknownTypes": {},
+    "missingFields": {}
+  },
+  "subLedgers": {}
+}

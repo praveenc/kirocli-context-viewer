@@ -1,0 +1,36 @@
+{
+  "id": "sess_06000000-0000-4000-8000-000000000006",
+  "title": "Fixture: first turn in progress",
+  "agentMode": "demo-helper",
+  "modelId": "claude-opus-5.5",
+  "effortLevel": "high",
+  "workspacePaths": [
+    "/work/demo"
+  ],
+  "createdAt": "2026-11-07T10:00:00.000Z",
+  "lastModifiedAt": "2026-11-07T10:00:06.750Z",
+  "status": "idle",
+  "disableAutoCompaction": false,
+  "memoryConfig": {
+    "mode": "read_write",
+    "reflection": false
+  },
+  "skillCatalogueContextWindow": {
+    "modelId": "claude-opus-5.5",
+    "tokens": 1000000
+  },
+  "settings": {
+    "toolSearch": {
+      "enabled": true,
+      "minPct": 5,
+      "minTokens": 2000,
+      "neverDefer": []
+    }
+  },
+  "_meta": {
+    "kiro": {
+      "modeId": "demo-helper",
+      "customAgents": []
+    }
+  }
+}
