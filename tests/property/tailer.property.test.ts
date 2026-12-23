@@ -45,8 +45,8 @@ function reference(buf: Buffer): { lines: FramedLine[]; pending: number } {
 const plain = (ls: FramedLine[]) => ls.map((l) => ({ line: l.line, offset: l.offset, length: l.length, hex: l.bytes.toString("hex") }));
 
 describe("tailer properties", () => {
-  it("AC-03 the framer yields the same lines for every chunking of the same bytes", () => {
-    fc.assert(
+  it("AC-03 the framer yields the same lines for every chunking of the same bytes", async () => {
+    await fc.assert(
       fc.property(content, cuts, (buf, c) => {
         const f = new LineFramer();
         const got: FramedLine[] = [];
@@ -60,11 +60,11 @@ describe("tailer properties", () => {
     );
   });
 
-  it("AC-03 the tailer yields the same events for every chunking of appended bytes", () => {
+  it("AC-03 the tailer yields the same events for every chunking of appended bytes", async () => {
     const dir = mkdtempSync(join(tmpdir(), "kcv-tail-prop-"));
     let n = 0;
     try {
-      fc.assert(
+      await fc.assert(
         fc.property(content, cuts, fc.integer({ min: 1, max: 64 }), (buf, c, chunkBytes) => {
           const file = join(dir, `t${n++}.jsonl`);
           writeFileSync(file, "");
