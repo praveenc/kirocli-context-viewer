@@ -1,0 +1,194 @@
+// End-to-end checks for the activity feed, startup budget, timeline, turns and sub-agent view.
+// Expected values come from the locked golden files; the UI formats them with its own formatters.
+import { test, expect } from "./harness.js";
+import { golden } from "../helpers/golden.js";
+import { fmtCredits, fmtInt, fmtMs, fmtPct, fmtTokens } from "../../src/web/lib/format.js";
+
+const STATUS = { ok: "ok", failed: "failed", denied: "denied", missing: "missing", pending: "pending" } as const;
+
+function endBlocks(f: string) {
+  return golden(f).checkpoints.find((c) => c.after === "end")!.blocks;
+}
+
+test("AC-27 the startup budget lists every always-on block of the golden session with the right sizes", async ({ page, kcv }) => {
+  await kcv.open(page, kcv.id("f01-single-turn"));
+  const want = endBlocks("f01-single-turn")
+    .filter((b) => b.group === "always-on" && b.inWindow && b.scope === "main")
+    .sort((a, b) => b.tokens - a.tokens);
+  expect(want.length).toBeGreaterThan(5);
+  const rows = page.getByTestId("startup-row");
+  await expect(rows).toHaveCount(want.length);
+  expect(await rows.evaluateAll((els) => els.map((e) => e.getAttribute("data-block")))).toEqual(want.map((b) => b.id));
+  for (const b of want) {
+    const row = page.locator(`[data-testid="startup-row"][data-block="${b.id}"]`);
+    await expect(row).toHaveAttribute("data-chars", String(b.chars));
+    const cells = row.locator("td");
+    await expect(cells.nth(1).locator(".num-value")).toHaveText(fmtInt(b.chars));
+    await expect(cells.nth(2).locator(".num-value")).toHaveText(fmtTokens(b.tokens));
+    await expect(cells.nth(1).locator(".prov")).toHaveAttribute("data-provenance", b.provenance.chars);
+    await expect(cells.nth(2).locator(".prov")).toHaveAttribute("data-provenance", b.provenance.tokens);
+    await expect(cells.nth(3)).toHaveText(fmtPct(b.pctOfWindow));
+  }
+  const total = page.getByTestId("startup-total");
+  await expect(total.locator("td").nth(1).locator(".num-value")).toHaveText(fmtInt(want.reduce((s, b) => s + b.chars, 0)));
+  await expect(total.locator("td").nth(2).locator(".num-value")).toHaveText(fmtTokens(want.reduce((s, b) => s + b.tokens, 0)));
+  await expect(page.getByTestId("startup-preview")).toHaveCount(0);
+});
+
+test("AC-27 a first-turn session shows a labeled preview from an earlier session", async ({ page, kcv }) => {
+  await kcv.open(page, kcv.id("f06-first-turn"));
+  const preview = page.getByTestId("startup-preview");
+  await expect(preview).toBeVisible();
+  await expect(preview.getByRole("heading", { name: "Preview from an earlier session (estimated)" })).toBeVisible();
+  const api = await page.request.get(new URL(`/api/sessions/${kcv.id("f06-first-turn")}/preview`, kcv.url).href);
+  const body = (await api.json()) as { preview: { sourceTitle: string; blocks: { id: string }[] } };
+  expect(body.preview.blocks.length).toBeGreaterThan(0);
+  await expect(page.getByTestId("startup-preview-source")).toHaveText(body.preview.sourceTitle);
+  const rows = preview.getByTestId("startup-preview-row");
+  await expect(rows).toHaveCount(body.preview.blocks.length);
+  // every number in the preview carries the estimated label
+  const nums = await rows.locator(".num").count();
+  expect(nums).toBe(body.preview.blocks.length * 3);
+  await expect(rows.locator(".prov:not([data-provenance='estimated'])")).toHaveCount(0);
+});
+
+function toWant(a: Record<string, unknown>): string {
+  return `${a.kind}|${a.tool ?? a.name ?? a.agent ?? ""}|${a.status ?? ""}`;
+}
+
+async function feedRows(page: import("@playwright/test").Page): Promise<string[]> {
+  return page.getByTestId("activity-item").evaluateAll((els) =>
+    els.map((e) => `${e.getAttribute("data-kind")}|${e.querySelector("[data-testid='activity-name']")?.textContent ?? ""}|${e.getAttribute("data-status") ?? ""}`),
+  );
+}
+
+test("AC-29 the activity feed shows pass, fail and denied tool calls, a skill load, a steering inclusion and a sub-agent run for the golden session", async ({ page, kcv }) => {
+  await kcv.open(page, kcv.id("f02-tools"));
+  const g2 = golden("f02-tools").activity;
+  await expect(page.getByTestId("activity-item")).toHaveCount(g2.length);
+  // newest first
+  const got = await feedRows(page);
+  expect(got.reverse()).toEqual(g2.map(toWant));
+  const statuses = new Set(g2.filter((a) => a.kind === "tool").map((a) => a.status));
+  for (const s of [STATUS.ok, STATUS.failed, STATUS.denied]) {
+    expect(statuses.has(s)).toBe(true);
+    await expect(page.locator(`[data-testid="activity-item"][data-kind="tool"][data-status="${s}"]`).first()).toBeVisible();
+  }
+  await expect(page.locator(`[data-testid="activity-item"][data-kind="tool"][data-status="failed"] .badge`).first()).toHaveText("fail");
+  await expect(page.locator(`[data-testid="activity-item"][data-kind="tool"][data-status="denied"] .badge`).first()).toHaveText("denied");
+  await expect(page.locator(`[data-testid="activity-item"][data-kind="tool"][data-status="missing"] .badge`).first()).toHaveText("no result");
+  await expect(page.locator(`[data-testid="activity-item"][data-kind="skill"]`)).toContainText("release-notes");
+  await expect(page.locator(`[data-testid="activity-item"][data-kind="steering"]`)).toContainText("conventions.md");
+  // clicking an item with a block shows it in the drill-down route
+  await page.locator(`[data-testid="activity-item"][data-kind="skill"] button.fd-main`).click();
+  await expect(page).toHaveURL(/#\/s\/sess_[^/]+\/b\//);
+
+  await page.goto("about:blank");
+  await kcv.open(page, kcv.id("f03-subagent"));
+  const g3 = golden("f03-subagent").activity;
+  expect((await feedRows(page)).reverse()).toEqual(g3.map(toWant));
+  await expect(page.locator(`[data-testid="activity-item"][data-kind="subagent_start"]`)).toHaveCount(2);
+  await expect(page.locator(`[data-testid="activity-item"][data-kind="subagent_end"][data-status="failed"]`)).toContainText("demo-checker");
+});
+
+test("AC-10 ui the timeline shows the compaction and the placeholder 20", async ({ page, kcv }) => {
+  await kcv.open(page, kcv.id("f04-compaction"));
+  const g = golden("f04-compaction");
+  const timeline = page.getByTestId("timeline");
+  await expect(timeline).toBeVisible();
+  await expect(timeline.locator("svg")).toHaveAttribute("aria-label", /compactions/);
+  await expect(page.getByTestId("marker-compaction")).toHaveCount(g.activity.filter((a) => a.kind === "compaction").length);
+  await expect(page.getByTestId("marker-compaction")).toBeVisible();
+  await expect(page.getByTestId("marker-compaction").first()).toHaveClass(/marker-compaction/);
+  await expect(page.getByTestId("placeholder")).toHaveCount(1);
+  await expect(page.getByTestId("placeholder")).toBeVisible();
+  await expect(page.getByTestId("placeholder").locator("title")).toContainText("placeholder 20");
+  await expect(page.getByTestId("marker-turn")).toHaveCount(g.turns.length);
+  // the text alternative names the placeholder and the compaction
+  const text = page.getByTestId("timeline-text");
+  await expect(text).toContainText("Compaction in turn");
+  await expect(text).toContainText("placeholder 20");
+  // the usage figures before the compaction are the golden end-of-turn values
+  await expect(text).toContainText(fmtPct(g.turns[0]!.contextPct as number));
+  await expect(text).toContainText(fmtPct(g.turns[1]!.contextPct as number));
+});
+
+test("AC-11 ui a sub-agent run opens its own ledger with no window gauge", async ({ page, kcv }) => {
+  await kcv.open(page, kcv.id("f03-subagent"));
+  const g = golden("f03-subagent");
+  const credits = g.credits!;
+  for (const [subId, ledger] of Object.entries(g.subLedgers)) {
+    const btn = page.locator(`button[data-sub="${subId}"]`).first();
+    await btn.click();
+    const view = page.getByTestId("subagent-view");
+    await expect(view).toBeVisible();
+    await expect(view).toHaveAttribute("role", "dialog");
+    await expect(view).toContainText(subId);
+    await expect(page.getByTestId("subagent-row")).toHaveCount(ledger.blocks.length);
+    expect(await page.getByTestId("subagent-row").evaluateAll((els) => els.map((e) => e.getAttribute("data-block")))).toEqual(ledger.blocks.map((b) => b.id));
+    for (const b of ledger.blocks) {
+      const row = view.locator(`[data-testid="subagent-row"][data-block="${b.id}"]`);
+      await expect(row).toHaveAttribute("data-chars", String(b.chars));
+      await expect(row.locator("td").nth(3).locator(".num-value")).toHaveText(fmtInt(b.chars));
+      await expect(row.locator("td").nth(4).locator(".num-value")).toHaveText(fmtTokens(b.tokens));
+      await expect(row.locator("td").nth(4).locator(".prov")).toHaveAttribute("data-provenance", /estimated|derived/);
+    }
+    await expect(page.getByTestId("subagent-blocks")).toHaveText(String(ledger.blocks.length));
+    // no gauge and no percentage of window
+    await expect(view.locator(".wbar")).toHaveCount(0);
+    await expect(view.getByText(/% of window/i)).toHaveCount(0);
+    await expect(view.getByRole("columnheader")).toHaveText(["Type", "Title", "Status", "Characters", "Est. tokens"]);
+    await expect(page.getByTestId("subagent-note")).toContainText("no context figure and no credits");
+    await expect(page.getByTestId("subagent-note")).toContainText(fmtCredits(credits.delegated));
+    await expect(page.getByTestId("subagent-model")).not.toHaveText("unknown");
+    // a child row shows in the drill-down
+    const first = ledger.blocks[0]!;
+    await view.locator(`[data-testid="subagent-row"][data-block="${first.id}"] button`).click();
+    await expect(page).toHaveURL(new RegExp(`#/s/${kcv.id("f03-subagent")}/b/`));
+    await page.goBack();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("subagent-view")).toHaveCount(0);
+  }
+  // the close button works too
+  await page.locator(`button[data-sub]`).first().click();
+  await expect(page.getByTestId("subagent-view")).toBeVisible();
+  await page.getByTestId("subagent-close").click();
+  await expect(page.getByTestId("subagent-view")).toHaveCount(0);
+});
+
+test("AC-12 ui turns show credits, model, effort and requests, and the timeline shows the switches", async ({ page, kcv }) => {
+  await kcv.open(page, kcv.id("f08-switch"));
+  const g = golden("f08-switch");
+  const rows = page.getByTestId("turn-row");
+  await expect(rows).toHaveCount(3);
+  for (const t of g.turns) {
+    const row = page.locator(`[data-testid="turn-row"][data-turn="${t.index}"]`);
+    await expect(row.locator('[data-col="model"]')).toContainText(String(t.model));
+    await expect(row.locator('[data-col="agent"]')).toContainText(String(t.agent));
+    await expect(row.locator('[data-col="effort"]')).toHaveText(g.session.effort);
+    await expect(row.locator('[data-col="requests"]')).toHaveText(String(t.requests));
+    await expect(row.locator('[data-col="credits"]')).toHaveText(fmtCredits(t.credits as number));
+    await expect(row.locator('[data-col="context"]')).toHaveText(fmtPct(t.contextPct as number));
+    await expect(row.locator('[data-col="approval"]')).toHaveText(fmtMs(t.approvalWaitMs as number));
+    await expect(row.locator('[data-col="stop"]')).toHaveText(String(t.stopReason));
+  }
+  // switch markers: in the timeline and in the turn rows
+  await expect(page.getByTestId("marker-model")).toHaveCount(1);
+  await expect(page.getByTestId("marker-agent")).toHaveCount(1);
+  await expect(page.getByTestId("marker-model").locator("title")).toContainText("claude-opus-5.5 to claude-sonnet-5.5");
+  await expect(page.getByTestId("marker-agent").locator("title")).toContainText("demo-builder to demo-reviewer");
+  await expect(page.getByTestId("marker-model")).toHaveClass(/marker-model/);
+  await expect(page.getByTestId("marker-agent")).toHaveClass(/marker-agent/);
+  await expect(page.locator('[data-testid="turn-row"][data-turn="2"] [data-testid="turn-switch"][data-kind="model"]')).toBeVisible();
+  await expect(page.locator('[data-testid="turn-row"][data-turn="3"] [data-testid="turn-switch"][data-kind="agent"]')).toBeVisible();
+  await expect(page.getByTestId("turn-switch")).toHaveCount(2);
+
+  // f02 turn 2 has no credits: the table says unknown, never 0
+  await page.goto("about:blank");
+  await kcv.open(page, kcv.id("f02-tools"));
+  const t2 = page.locator('[data-testid="turn-row"][data-turn="2"]');
+  await expect(t2.locator('[data-col="credits"]')).toHaveText("unknown");
+  await expect(t2.locator('[data-col="approval"]')).toHaveText(fmtMs(3200));
+  await expect(page.locator('[data-testid="turn-row"][data-turn="1"] [data-col="credits"]')).toHaveText(fmtCredits(0.85));
+  await expect(page.locator('[data-testid="turn-row"][data-turn="1"] [data-col="tools"]')).toContainText("pass");
+});
