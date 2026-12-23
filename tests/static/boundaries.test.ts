@@ -5,7 +5,7 @@ import { REPO } from "../helpers/live-writer.js";
 
 function files(dir: string): string[] {
   const out: string[] = [];
-  let entries: string[] = [];
+  let entries: string[];
   try {
     entries = readdirSync(dir);
   } catch {
