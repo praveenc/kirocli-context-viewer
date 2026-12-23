@@ -1,0 +1,2295 @@
+{
+  "fixture": "f02-tools",
+  "sessionId": "sess_02000000-0000-4000-8000-000000000002",
+  "session": {
+    "model": "claude-opus-5.5",
+    "effort": "high",
+    "agent": "demo-builder"
+  },
+  "checkpoints": [
+    {
+      "after": {
+        "line": 33
+      },
+      "window": {
+        "sizeTokens": 1000000,
+        "usedTokens": 43000,
+        "usagePercentage": 4.3,
+        "usageKnown": true,
+        "epoch": 0,
+        "residuals": [
+          {
+            "category": "kiroInstructions",
+            "reported": 5000,
+            "counted": 5000
+          },
+          {
+            "category": "toolSpecs",
+            "reported": 52000,
+            "counted": 52000
+          },
+          {
+            "category": "mcpTools",
+            "reported": 12000,
+            "counted": 12000
+          },
+          {
+            "category": "agentsIndex",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "skillsIndex",
+            "reported": 16000,
+            "counted": 16000
+          },
+          {
+            "category": "powersIndex",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "steering",
+            "reported": 3150,
+            "counted": 600
+          },
+          {
+            "category": "skills",
+            "reported": 1800,
+            "counted": 1797
+          },
+          {
+            "category": "memory",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "workspace",
+            "reported": 300,
+            "counted": 300
+          },
+          {
+            "category": "attachedFiles",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "history",
+            "reported": 720,
+            "counted": 706
+          },
+          {
+            "category": "toolIO",
+            "reported": 3900,
+            "counted": 3828
+          },
+          {
+            "category": "other",
+            "reported": 50,
+            "counted": 0
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "m:239",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 70,
+          "tokens": 29.498525,
+          "pctOfWindow": 0.00295,
+          "pctOfUsed": 0.068601,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "steering:file:///home/dev/.kiro/steering/conventions.md",
+          "type": "steering.global",
+          "group": "always-on",
+          "category": "steering",
+          "chars": 600,
+          "tokens": 252.844501,
+          "pctOfWindow": 0.025284,
+          "pctOfUsed": 0.58801,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:1646",
+          "type": "assistant.reasoning",
+          "group": "conversation",
+          "category": "history",
+          "chars": 200,
+          "tokens": 84.2815,
+          "pctOfWindow": 0.008428,
+          "pctOfUsed": 0.196003,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:2182",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 51,
+          "tokens": 21.491783,
+          "pctOfWindow": 0.002149,
+          "pctOfUsed": 0.049981,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:2509",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 111,
+          "tokens": 46.776233,
+          "pctOfWindow": 0.004678,
+          "pctOfUsed": 0.108782,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:3044",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 24,
+          "tokens": 10.11378,
+          "pctOfWindow": 0.001011,
+          "pctOfUsed": 0.02352,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "disclose_context"
+          }
+        },
+        {
+          "id": "m:3511",
+          "type": "skill.body",
+          "group": "on-demand",
+          "category": "skills",
+          "chars": 1797,
+          "tokens": 757.269279,
+          "pctOfWindow": 0.075727,
+          "pctOfUsed": 1.761091,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "disclose_context",
+            "skill": "release-notes"
+          }
+        },
+        {
+          "id": "m:5567",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 74,
+          "tokens": 31.184155,
+          "pctOfWindow": 0.003118,
+          "pctOfUsed": 0.072521,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "failed",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "docs-server::search_docs",
+            "server": "docs-server"
+          }
+        },
+        {
+          "id": "m:5974",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 82,
+          "tokens": 34.555415,
+          "pctOfWindow": 0.003456,
+          "pctOfUsed": 0.080361,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "failed",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "docs-server::search_docs",
+            "server": "docs-server"
+          }
+        },
+        {
+          "id": "m:6472",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 40,
+          "tokens": 16.8563,
+          "pctOfWindow": 0.001686,
+          "pctOfUsed": 0.039201,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "tool_load"
+          }
+        },
+        {
+          "id": "m:6783",
+          "type": "tools.loaded_specs",
+          "group": "on-demand",
+          "category": "toolIO",
+          "chars": 898,
+          "tokens": 378.423936,
+          "pctOfWindow": 0.037842,
+          "pctOfUsed": 0.880056,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "tool_load"
+          }
+        },
+        {
+          "id": "m:7946",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 41,
+          "tokens": 17.277708,
+          "pctOfWindow": 0.001728,
+          "pctOfUsed": 0.040181,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "docs-server::fetch_page",
+            "server": "docs-server"
+          }
+        },
+        {
+          "id": "m:8336",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 2507,
+          "tokens": 1056.468605,
+          "pctOfWindow": 0.105647,
+          "pctOfUsed": 2.456904,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "docs-server::fetch_page",
+            "server": "docs-server"
+          }
+        },
+        {
+          "id": "m:11268",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 436,
+          "tokens": 183.73367,
+          "pctOfWindow": 0.018373,
+          "pctOfUsed": 0.427288,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "kiroInstructions:system",
+          "type": "system.instructions",
+          "group": "always-on",
+          "category": "kiroInstructions",
+          "chars": 4998,
+          "tokens": 2106.19469,
+          "pctOfWindow": 0.210619,
+          "pctOfUsed": 4.898127,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "toolSpecs:builtin",
+          "type": "tools.builtin_specs",
+          "group": "always-on",
+          "category": "toolSpecs",
+          "chars": 52000,
+          "tokens": 21913.190055,
+          "pctOfWindow": 2.191319,
+          "pctOfUsed": 50.960907,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "mcpTools:mcp",
+          "type": "tools.mcp_specs",
+          "group": "always-on",
+          "category": "mcpTools",
+          "chars": 12000,
+          "tokens": 5056.890013,
+          "pctOfWindow": 0.505689,
+          "pctOfUsed": 11.760209,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "skillsIndex:index",
+          "type": "index.skills",
+          "group": "always-on",
+          "category": "skillsIndex",
+          "chars": 16000,
+          "tokens": 6742.520017,
+          "pctOfWindow": 0.674252,
+          "pctOfUsed": 15.680279,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "workspace:workspace",
+          "type": "workspace",
+          "group": "always-on",
+          "category": "workspace",
+          "chars": 300,
+          "tokens": 126.42225,
+          "pctOfWindow": 0.012642,
+          "pctOfUsed": 0.294005,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "unattributed:steering",
+          "type": "unattributed",
+          "group": "always-on",
+          "category": "steering",
+          "chars": 150,
+          "tokens": 63.211125,
+          "pctOfWindow": 0.006321,
+          "pctOfUsed": 0.147003,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "unattributed:skills",
+          "type": "unattributed",
+          "group": "on-demand",
+          "category": "skills",
+          "chars": 3,
+          "tokens": 1.264223,
+          "pctOfWindow": 0.000126,
+          "pctOfUsed": 0.00294,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "unattributed:history",
+          "type": "unattributed",
+          "group": "conversation",
+          "category": "history",
+          "chars": 14,
+          "tokens": 5.899705,
+          "pctOfWindow": 0.00059,
+          "pctOfUsed": 0.01372,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "unattributed:toolIO",
+          "type": "unattributed",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 72,
+          "tokens": 30.34134,
+          "pctOfWindow": 0.003034,
+          "pctOfUsed": 0.070561,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "unattributed:other",
+          "type": "unattributed",
+          "group": "other",
+          "category": "other",
+          "chars": 50,
+          "tokens": 21.070375,
+          "pctOfWindow": 0.002107,
+          "pctOfUsed": 0.049001,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "steering:file:///home/dev/.kiro/agents/demo-builder/playbook.md",
+          "type": "resource.agent_file",
+          "group": "always-on",
+          "category": "steering",
+          "chars": 2400,
+          "tokens": 1011.378003,
+          "pctOfWindow": 0.101138,
+          "pctOfUsed": 2.352042,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "unattributed:kiroInstructions",
+          "type": "unattributed",
+          "group": "always-on",
+          "category": "kiroInstructions",
+          "chars": 2,
+          "tokens": 0.842815,
+          "pctOfWindow": 0.000084,
+          "pctOfUsed": 0.00196,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:22565",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 42,
+          "tokens": 451.612903,
+          "pctOfWindow": 0.045161,
+          "pctOfUsed": 1.050263,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:23443",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 69,
+          "tokens": 741.935484,
+          "pctOfWindow": 0.074194,
+          "pctOfUsed": 1.725431,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "denied",
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:24005",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 56,
+          "tokens": 602.150538,
+          "pctOfWindow": 0.060215,
+          "pctOfUsed": 1.40035,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "denied",
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:24319",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 26,
+          "tokens": 279.569892,
+          "pctOfWindow": 0.027957,
+          "pctOfUsed": 0.650163,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "denied",
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:24767",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 86,
+          "tokens": 924.731183,
+          "pctOfWindow": 0.092473,
+          "pctOfUsed": 2.150538,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "denied",
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        }
+      ]
+    },
+    {
+      "after": {
+        "line": 38
+      },
+      "window": {
+        "sizeTokens": 1000000,
+        "usedTokens": 46000,
+        "usagePercentage": 4.6,
+        "usageKnown": true,
+        "epoch": 0,
+        "residuals": [
+          {
+            "category": "kiroInstructions",
+            "reported": 5000,
+            "counted": 5000
+          },
+          {
+            "category": "toolSpecs",
+            "reported": 52000,
+            "counted": 52000
+          },
+          {
+            "category": "mcpTools",
+            "reported": 12000,
+            "counted": 12000
+          },
+          {
+            "category": "agentsIndex",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "skillsIndex",
+            "reported": 16000,
+            "counted": 16000
+          },
+          {
+            "category": "powersIndex",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "steering",
+            "reported": 3150,
+            "counted": 600
+          },
+          {
+            "category": "skills",
+            "reported": 1800,
+            "counted": 1797
+          },
+          {
+            "category": "memory",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "workspace",
+            "reported": 300,
+            "counted": 300
+          },
+          {
+            "category": "attachedFiles",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "history",
+            "reported": 720,
+            "counted": 706
+          },
+          {
+            "category": "toolIO",
+            "reported": 3900,
+            "counted": 3828
+          },
+          {
+            "category": "other",
+            "reported": 50,
+            "counted": 0
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "m:239",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 70,
+          "tokens": 29.498525,
+          "pctOfWindow": 0.00295,
+          "pctOfUsed": 0.064127,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "steering:file:///home/dev/.kiro/steering/conventions.md",
+          "type": "steering.global",
+          "group": "always-on",
+          "category": "steering",
+          "chars": 600,
+          "tokens": 252.844501,
+          "pctOfWindow": 0.025284,
+          "pctOfUsed": 0.549662,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:1646",
+          "type": "assistant.reasoning",
+          "group": "conversation",
+          "category": "history",
+          "chars": 200,
+          "tokens": 84.2815,
+          "pctOfWindow": 0.008428,
+          "pctOfUsed": 0.183221,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:2182",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 51,
+          "tokens": 21.491783,
+          "pctOfWindow": 0.002149,
+          "pctOfUsed": 0.046721,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:2509",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 111,
+          "tokens": 46.776233,
+          "pctOfWindow": 0.004678,
+          "pctOfUsed": 0.101687,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:3044",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 24,
+          "tokens": 10.11378,
+          "pctOfWindow": 0.001011,
+          "pctOfUsed": 0.021986,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "disclose_context"
+          }
+        },
+        {
+          "id": "m:3511",
+          "type": "skill.body",
+          "group": "on-demand",
+          "category": "skills",
+          "chars": 1797,
+          "tokens": 757.269279,
+          "pctOfWindow": 0.075727,
+          "pctOfUsed": 1.646238,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "disclose_context",
+            "skill": "release-notes"
+          }
+        },
+        {
+          "id": "m:5567",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 74,
+          "tokens": 31.184155,
+          "pctOfWindow": 0.003118,
+          "pctOfUsed": 0.067792,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "failed",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "docs-server::search_docs",
+            "server": "docs-server"
+          }
+        },
+        {
+          "id": "m:5974",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 82,
+          "tokens": 34.555415,
+          "pctOfWindow": 0.003456,
+          "pctOfUsed": 0.07512,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "failed",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "docs-server::search_docs",
+            "server": "docs-server"
+          }
+        },
+        {
+          "id": "m:6472",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 40,
+          "tokens": 16.8563,
+          "pctOfWindow": 0.001686,
+          "pctOfUsed": 0.036644,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "tool_load"
+          }
+        },
+        {
+          "id": "m:6783",
+          "type": "tools.loaded_specs",
+          "group": "on-demand",
+          "category": "toolIO",
+          "chars": 898,
+          "tokens": 378.423936,
+          "pctOfWindow": 0.037842,
+          "pctOfUsed": 0.822661,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "tool_load"
+          }
+        },
+        {
+          "id": "m:7946",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 41,
+          "tokens": 17.277708,
+          "pctOfWindow": 0.001728,
+          "pctOfUsed": 0.03756,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "docs-server::fetch_page",
+            "server": "docs-server"
+          }
+        },
+        {
+          "id": "m:8336",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 2507,
+          "tokens": 1056.468605,
+          "pctOfWindow": 0.105647,
+          "pctOfUsed": 2.296671,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "docs-server::fetch_page",
+            "server": "docs-server"
+          }
+        },
+        {
+          "id": "m:11268",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 436,
+          "tokens": 183.73367,
+          "pctOfWindow": 0.018373,
+          "pctOfUsed": 0.399421,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "kiroInstructions:system",
+          "type": "system.instructions",
+          "group": "always-on",
+          "category": "kiroInstructions",
+          "chars": 4998,
+          "tokens": 2106.19469,
+          "pctOfWindow": 0.210619,
+          "pctOfUsed": 4.578684,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "toolSpecs:builtin",
+          "type": "tools.builtin_specs",
+          "group": "always-on",
+          "category": "toolSpecs",
+          "chars": 52000,
+          "tokens": 21913.190055,
+          "pctOfWindow": 2.191319,
+          "pctOfUsed": 47.63737,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "mcpTools:mcp",
+          "type": "tools.mcp_specs",
+          "group": "always-on",
+          "category": "mcpTools",
+          "chars": 12000,
+          "tokens": 5056.890013,
+          "pctOfWindow": 0.505689,
+          "pctOfUsed": 10.993239,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "skillsIndex:index",
+          "type": "index.skills",
+          "group": "always-on",
+          "category": "skillsIndex",
+          "chars": 16000,
+          "tokens": 6742.520017,
+          "pctOfWindow": 0.674252,
+          "pctOfUsed": 14.657652,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "workspace:workspace",
+          "type": "workspace",
+          "group": "always-on",
+          "category": "workspace",
+          "chars": 300,
+          "tokens": 126.42225,
+          "pctOfWindow": 0.012642,
+          "pctOfUsed": 0.274831,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "unattributed:steering",
+          "type": "unattributed",
+          "group": "always-on",
+          "category": "steering",
+          "chars": 150,
+          "tokens": 63.211125,
+          "pctOfWindow": 0.006321,
+          "pctOfUsed": 0.137415,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "unattributed:skills",
+          "type": "unattributed",
+          "group": "on-demand",
+          "category": "skills",
+          "chars": 3,
+          "tokens": 1.264223,
+          "pctOfWindow": 0.000126,
+          "pctOfUsed": 0.002748,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "unattributed:history",
+          "type": "unattributed",
+          "group": "conversation",
+          "category": "history",
+          "chars": 14,
+          "tokens": 5.899705,
+          "pctOfWindow": 0.00059,
+          "pctOfUsed": 0.012825,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "unattributed:toolIO",
+          "type": "unattributed",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 72,
+          "tokens": 30.34134,
+          "pctOfWindow": 0.003034,
+          "pctOfUsed": 0.065959,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "unattributed:other",
+          "type": "unattributed",
+          "group": "other",
+          "category": "other",
+          "chars": 50,
+          "tokens": 21.070375,
+          "pctOfWindow": 0.002107,
+          "pctOfUsed": 0.045805,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "steering:file:///home/dev/.kiro/agents/demo-builder/playbook.md",
+          "type": "resource.agent_file",
+          "group": "always-on",
+          "category": "steering",
+          "chars": 2400,
+          "tokens": 1011.378003,
+          "pctOfWindow": 0.101138,
+          "pctOfUsed": 2.198648,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "unattributed:kiroInstructions",
+          "type": "unattributed",
+          "group": "always-on",
+          "category": "kiroInstructions",
+          "chars": 2,
+          "tokens": 0.842815,
+          "pctOfWindow": 0.000084,
+          "pctOfUsed": 0.001832,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:22565",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 42,
+          "tokens": 370.588235,
+          "pctOfWindow": 0.037059,
+          "pctOfUsed": 0.805627,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:23443",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 69,
+          "tokens": 608.823529,
+          "pctOfWindow": 0.060882,
+          "pctOfUsed": 1.323529,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "denied",
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:24005",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 56,
+          "tokens": 494.117647,
+          "pctOfWindow": 0.049412,
+          "pctOfUsed": 1.074169,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "denied",
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:24319",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 26,
+          "tokens": 229.411765,
+          "pctOfWindow": 0.022941,
+          "pctOfUsed": 0.498721,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "denied",
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:24767",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 86,
+          "tokens": 758.823529,
+          "pctOfWindow": 0.075882,
+          "pctOfUsed": 1.649616,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "denied",
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:25257",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 27,
+          "tokens": 238.235294,
+          "pctOfWindow": 0.023824,
+          "pctOfUsed": 0.517903,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "failed",
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:25560",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 79,
+          "tokens": 697.058824,
+          "pctOfWindow": 0.069706,
+          "pctOfUsed": 1.515345,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "failed",
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:25897",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 31,
+          "tokens": 273.529412,
+          "pctOfWindow": 0.027353,
+          "pctOfUsed": 0.594629,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "pending",
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "read_file"
+          }
+        },
+        {
+          "id": "m:26198",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 264,
+          "tokens": 2329.411765,
+          "pctOfWindow": 0.232941,
+          "pctOfUsed": 5.063939,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        }
+      ]
+    },
+    {
+      "after": "end",
+      "window": {
+        "sizeTokens": 1000000,
+        "usedTokens": 46000,
+        "usagePercentage": 4.6,
+        "usageKnown": true,
+        "epoch": 0,
+        "residuals": [
+          {
+            "category": "kiroInstructions",
+            "reported": 5000,
+            "counted": 5000
+          },
+          {
+            "category": "toolSpecs",
+            "reported": 52000,
+            "counted": 52000
+          },
+          {
+            "category": "mcpTools",
+            "reported": 12000,
+            "counted": 12000
+          },
+          {
+            "category": "agentsIndex",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "skillsIndex",
+            "reported": 16000,
+            "counted": 16000
+          },
+          {
+            "category": "powersIndex",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "steering",
+            "reported": 3150,
+            "counted": 600
+          },
+          {
+            "category": "skills",
+            "reported": 1800,
+            "counted": 1797
+          },
+          {
+            "category": "memory",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "workspace",
+            "reported": 300,
+            "counted": 300
+          },
+          {
+            "category": "attachedFiles",
+            "reported": 0,
+            "counted": 0
+          },
+          {
+            "category": "history",
+            "reported": 720,
+            "counted": 706
+          },
+          {
+            "category": "toolIO",
+            "reported": 3900,
+            "counted": 3828
+          },
+          {
+            "category": "other",
+            "reported": 50,
+            "counted": 0
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "m:239",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 70,
+          "tokens": 29.498525,
+          "pctOfWindow": 0.00295,
+          "pctOfUsed": 0.064127,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "steering:file:///home/dev/.kiro/steering/conventions.md",
+          "type": "steering.global",
+          "group": "always-on",
+          "category": "steering",
+          "chars": 600,
+          "tokens": 252.844501,
+          "pctOfWindow": 0.025284,
+          "pctOfUsed": 0.549662,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:1646",
+          "type": "assistant.reasoning",
+          "group": "conversation",
+          "category": "history",
+          "chars": 200,
+          "tokens": 84.2815,
+          "pctOfWindow": 0.008428,
+          "pctOfUsed": 0.183221,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:2182",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 51,
+          "tokens": 21.491783,
+          "pctOfWindow": 0.002149,
+          "pctOfUsed": 0.046721,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:2509",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 111,
+          "tokens": 46.776233,
+          "pctOfWindow": 0.004678,
+          "pctOfUsed": 0.101687,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:3044",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 24,
+          "tokens": 10.11378,
+          "pctOfWindow": 0.001011,
+          "pctOfUsed": 0.021986,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "disclose_context"
+          }
+        },
+        {
+          "id": "m:3511",
+          "type": "skill.body",
+          "group": "on-demand",
+          "category": "skills",
+          "chars": 1797,
+          "tokens": 757.269279,
+          "pctOfWindow": 0.075727,
+          "pctOfUsed": 1.646238,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "disclose_context",
+            "skill": "release-notes"
+          }
+        },
+        {
+          "id": "m:5567",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 74,
+          "tokens": 31.184155,
+          "pctOfWindow": 0.003118,
+          "pctOfUsed": 0.067792,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "failed",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "docs-server::search_docs",
+            "server": "docs-server"
+          }
+        },
+        {
+          "id": "m:5974",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 82,
+          "tokens": 34.555415,
+          "pctOfWindow": 0.003456,
+          "pctOfUsed": 0.07512,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "failed",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "docs-server::search_docs",
+            "server": "docs-server"
+          }
+        },
+        {
+          "id": "m:6472",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 40,
+          "tokens": 16.8563,
+          "pctOfWindow": 0.001686,
+          "pctOfUsed": 0.036644,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "tool_load"
+          }
+        },
+        {
+          "id": "m:6783",
+          "type": "tools.loaded_specs",
+          "group": "on-demand",
+          "category": "toolIO",
+          "chars": 898,
+          "tokens": 378.423936,
+          "pctOfWindow": 0.037842,
+          "pctOfUsed": 0.822661,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "tool_load"
+          }
+        },
+        {
+          "id": "m:7946",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 41,
+          "tokens": 17.277708,
+          "pctOfWindow": 0.001728,
+          "pctOfUsed": 0.03756,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "docs-server::fetch_page",
+            "server": "docs-server"
+          }
+        },
+        {
+          "id": "m:8336",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 2507,
+          "tokens": 1056.468605,
+          "pctOfWindow": 0.105647,
+          "pctOfUsed": 2.296671,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "docs-server::fetch_page",
+            "server": "docs-server"
+          }
+        },
+        {
+          "id": "m:11268",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 436,
+          "tokens": 183.73367,
+          "pctOfWindow": 0.018373,
+          "pctOfUsed": 0.399421,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "kiroInstructions:system",
+          "type": "system.instructions",
+          "group": "always-on",
+          "category": "kiroInstructions",
+          "chars": 4998,
+          "tokens": 2106.19469,
+          "pctOfWindow": 0.210619,
+          "pctOfUsed": 4.578684,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "toolSpecs:builtin",
+          "type": "tools.builtin_specs",
+          "group": "always-on",
+          "category": "toolSpecs",
+          "chars": 52000,
+          "tokens": 21913.190055,
+          "pctOfWindow": 2.191319,
+          "pctOfUsed": 47.63737,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "mcpTools:mcp",
+          "type": "tools.mcp_specs",
+          "group": "always-on",
+          "category": "mcpTools",
+          "chars": 12000,
+          "tokens": 5056.890013,
+          "pctOfWindow": 0.505689,
+          "pctOfUsed": 10.993239,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "skillsIndex:index",
+          "type": "index.skills",
+          "group": "always-on",
+          "category": "skillsIndex",
+          "chars": 16000,
+          "tokens": 6742.520017,
+          "pctOfWindow": 0.674252,
+          "pctOfUsed": 14.657652,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "workspace:workspace",
+          "type": "workspace",
+          "group": "always-on",
+          "category": "workspace",
+          "chars": 300,
+          "tokens": 126.42225,
+          "pctOfWindow": 0.012642,
+          "pctOfUsed": 0.274831,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "derived"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "unattributed:steering",
+          "type": "unattributed",
+          "group": "always-on",
+          "category": "steering",
+          "chars": 150,
+          "tokens": 63.211125,
+          "pctOfWindow": 0.006321,
+          "pctOfUsed": 0.137415,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "unattributed:skills",
+          "type": "unattributed",
+          "group": "on-demand",
+          "category": "skills",
+          "chars": 3,
+          "tokens": 1.264223,
+          "pctOfWindow": 0.000126,
+          "pctOfUsed": 0.002748,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "unattributed:history",
+          "type": "unattributed",
+          "group": "conversation",
+          "category": "history",
+          "chars": 14,
+          "tokens": 5.899705,
+          "pctOfWindow": 0.00059,
+          "pctOfUsed": 0.012825,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "unattributed:toolIO",
+          "type": "unattributed",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 72,
+          "tokens": 30.34134,
+          "pctOfWindow": 0.003034,
+          "pctOfUsed": 0.065959,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "unattributed:other",
+          "type": "unattributed",
+          "group": "other",
+          "category": "other",
+          "chars": 50,
+          "tokens": 21.070375,
+          "pctOfWindow": 0.002107,
+          "pctOfUsed": 0.045805,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "steering:file:///home/dev/.kiro/agents/demo-builder/playbook.md",
+          "type": "resource.agent_file",
+          "group": "always-on",
+          "category": "steering",
+          "chars": 2400,
+          "tokens": 1011.378003,
+          "pctOfWindow": 0.101138,
+          "pctOfUsed": 2.198648,
+          "provenance": {
+            "chars": "reported",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "unattributed:kiroInstructions",
+          "type": "unattributed",
+          "group": "always-on",
+          "category": "kiroInstructions",
+          "chars": 2,
+          "tokens": 0.842815,
+          "pctOfWindow": 0.000084,
+          "pctOfUsed": 0.001832,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:22565",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 42,
+          "tokens": 370.588235,
+          "pctOfWindow": 0.037059,
+          "pctOfUsed": 0.805627,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:23443",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 69,
+          "tokens": 608.823529,
+          "pctOfWindow": 0.060882,
+          "pctOfUsed": 1.323529,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "denied",
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:24005",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 56,
+          "tokens": 494.117647,
+          "pctOfWindow": 0.049412,
+          "pctOfUsed": 1.074169,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "denied",
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:24319",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 26,
+          "tokens": 229.411765,
+          "pctOfWindow": 0.022941,
+          "pctOfUsed": 0.498721,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "denied",
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:24767",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 86,
+          "tokens": 758.823529,
+          "pctOfWindow": 0.075882,
+          "pctOfUsed": 1.649616,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "denied",
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:25257",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 27,
+          "tokens": 238.235294,
+          "pctOfWindow": 0.023824,
+          "pctOfUsed": 0.517903,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "failed",
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:25560",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 79,
+          "tokens": 697.058824,
+          "pctOfWindow": 0.069706,
+          "pctOfUsed": 1.515345,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "failed",
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "execute_bash"
+          }
+        },
+        {
+          "id": "m:25897",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 31,
+          "tokens": 273.529412,
+          "pctOfWindow": 0.027353,
+          "pctOfUsed": 0.594629,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "missing",
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": "read_file"
+          }
+        },
+        {
+          "id": "m:26198",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 264,
+          "tokens": 2329.411765,
+          "pctOfWindow": 0.232941,
+          "pctOfUsed": 5.063939,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 2,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        }
+      ]
+    }
+  ],
+  "turns": [
+    {
+      "index": 1,
+      "credits": 0.85,
+      "requests": 4,
+      "model": "claude-opus-5.5",
+      "agent": "demo-builder",
+      "stopReason": "end_turn",
+      "approvalWaitMs": 0,
+      "contextPct": 4
+    },
+    {
+      "index": 2,
+      "credits": null,
+      "requests": 3,
+      "model": "claude-opus-5.5",
+      "agent": "demo-builder",
+      "stopReason": "end_turn",
+      "approvalWaitMs": 3200,
+      "contextPct": 4.6
+    }
+  ],
+  "credits": {
+    "main": 1.3,
+    "delegated": 0,
+    "auxiliary": 0.07,
+    "total": 1.37
+  },
+  "markers": [],
+  "activity": [
+    {
+      "kind": "steering",
+      "name": "conventions.md"
+    },
+    {
+      "kind": "tool",
+      "tool": "execute_bash",
+      "status": "ok"
+    },
+    {
+      "kind": "tool",
+      "tool": "disclose_context",
+      "status": "ok"
+    },
+    {
+      "kind": "skill",
+      "name": "release-notes"
+    },
+    {
+      "kind": "tool",
+      "tool": "docs-server::search_docs",
+      "status": "failed"
+    },
+    {
+      "kind": "tool",
+      "tool": "tool_load",
+      "status": "ok"
+    },
+    {
+      "kind": "tool",
+      "tool": "docs-server::fetch_page",
+      "status": "ok"
+    },
+    {
+      "kind": "tool",
+      "tool": "execute_bash",
+      "status": "denied"
+    },
+    {
+      "kind": "tool",
+      "tool": "execute_bash",
+      "status": "denied"
+    },
+    {
+      "kind": "tool",
+      "tool": "execute_bash",
+      "status": "failed"
+    },
+    {
+      "kind": "tool",
+      "tool": "read_file",
+      "status": "missing"
+    }
+  ],
+  "diagnostics": {
+    "malformedLines": 0,
+    "unknownTypes": {},
+    "missingFields": {}
+  },
+  "subLedgers": {}
+}

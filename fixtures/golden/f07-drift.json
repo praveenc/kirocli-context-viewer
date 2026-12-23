@@ -1,0 +1,248 @@
+{
+  "fixture": "f07-drift",
+  "sessionId": "sess_07000000-0000-4000-8000-000000000007",
+  "session": {
+    "model": "claude-opus-5.5",
+    "effort": "medium",
+    "agent": "demo-helper"
+  },
+  "checkpoints": [
+    {
+      "after": "end",
+      "window": {
+        "sizeTokens": 1000000,
+        "usedTokens": 14000,
+        "usagePercentage": 1.4,
+        "usageKnown": true,
+        "epoch": 0
+      },
+      "blocks": [
+        {
+          "id": "m:239",
+          "type": "user.prompt",
+          "group": "conversation",
+          "category": "history",
+          "chars": 14,
+          "tokens": 5.384615,
+          "pctOfWindow": 0.000538,
+          "pctOfUsed": 0.038462,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:708",
+          "type": "unknown",
+          "group": "other",
+          "category": "other",
+          "chars": 116,
+          "tokens": 44.615385,
+          "pctOfWindow": 0.004462,
+          "pctOfUsed": 0.318681,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "eventType": "context_probe"
+          }
+        },
+        {
+          "id": "m:992",
+          "type": "user.synthetic",
+          "group": "conversation",
+          "category": "history",
+          "chars": 0,
+          "tokens": 0,
+          "pctOfWindow": 0,
+          "pctOfUsed": 0,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:1148",
+          "type": "tool.call",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 23,
+          "tokens": 8.846154,
+          "pctOfWindow": 0.000885,
+          "pctOfUsed": 0.063187,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": ""
+          }
+        },
+        {
+          "id": "m:1373",
+          "type": "tool.result",
+          "group": "tool-io",
+          "category": "toolIO",
+          "chars": 800,
+          "tokens": 307.692308,
+          "pctOfWindow": 0.030769,
+          "pctOfUsed": 2.197802,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "status": "ok",
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "tool": ""
+          }
+        },
+        {
+          "id": "m:2429",
+          "type": "unknown",
+          "group": "other",
+          "category": "other",
+          "chars": 23,
+          "tokens": 8.846154,
+          "pctOfWindow": 0.000885,
+          "pctOfUsed": 0.063187,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "eventType": "(none)"
+          }
+        },
+        {
+          "id": "m:2523",
+          "type": "unknown",
+          "group": "other",
+          "category": "other",
+          "chars": 113,
+          "tokens": 43.461538,
+          "pctOfWindow": 0.004346,
+          "pctOfUsed": 0.31044,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "eventType": "context_probe"
+          }
+        },
+        {
+          "id": "m:2850",
+          "type": "assistant.response",
+          "group": "conversation",
+          "category": "history",
+          "chars": 90,
+          "tokens": 34.615385,
+          "pctOfWindow": 0.003462,
+          "pctOfUsed": 0.247253,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        },
+        {
+          "id": "m:3234",
+          "type": "unknown",
+          "group": "other",
+          "category": "other",
+          "chars": 2,
+          "tokens": 0.769231,
+          "pctOfWindow": 0.000077,
+          "pctOfUsed": 0.005495,
+          "provenance": {
+            "chars": "derived",
+            "tokens": "estimated"
+          },
+          "turnIndex": 1,
+          "inWindow": true,
+          "scope": "main",
+          "meta": {
+            "eventType": "(none)"
+          }
+        },
+        {
+          "id": "unattributed:always-on",
+          "type": "unattributed",
+          "group": "always-on",
+          "category": "kiroInstructions",
+          "chars": 0,
+          "tokens": 13581.153846,
+          "pctOfWindow": 1.358115,
+          "pctOfUsed": 97.008242,
+          "provenance": {
+            "chars": "estimated",
+            "tokens": "estimated"
+          },
+          "inWindow": true,
+          "scope": "main",
+          "meta": {}
+        }
+      ]
+    }
+  ],
+  "turns": [
+    {
+      "index": 1,
+      "credits": null,
+      "requests": 1,
+      "model": "claude-opus-5.5",
+      "agent": "demo-helper",
+      "approvalWaitMs": 0,
+      "contextPct": 1.4
+    }
+  ],
+  "credits": null,
+  "markers": [],
+  "activity": [
+    {
+      "kind": "tool",
+      "tool": "",
+      "status": "ok"
+    }
+  ],
+  "diagnostics": {
+    "malformedLines": 1,
+    "unknownTypes": {
+      "context_probe": 2
+    },
+    "missingFields": {
+      "user.content": 1,
+      "tool_call.toolName": 1,
+      "envelope.payload.type": 2
+    }
+  },
+  "subLedgers": {}
+}
