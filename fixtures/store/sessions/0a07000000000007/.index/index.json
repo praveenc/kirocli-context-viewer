@@ -1,0 +1,9 @@
+{
+  "sessions": [
+    {
+      "id": "sess_07000000-0000-4000-8000-000000000007",
+      "title": "Fixture: store drift",
+      "agentMode": "demo-helper"
+    }
+  ]
+}

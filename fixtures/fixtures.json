@@ -1,0 +1,74 @@
+{
+  "storeRoot": "fixtures/store",
+  "deadPid": 2147483646,
+  "fixtures": {
+    "f01-single-turn": {
+      "sessionId": "sess_01000000-0000-4000-8000-000000000001",
+      "path": "sessions/0a01000000000001/sess_01000000-0000-4000-8000-000000000001",
+      "children": [],
+      "toolOutputs": [],
+      "notes": "One turn. Two steering documents, one agent file resource, a breakdown with every always-on category, then session_start. The R-4 formula gives exactly the reported kiroInstructions value. The reply holds a non-ASCII arrow, so byte offsets and character counts differ."
+    },
+    "f02-tools": {
+      "sessionId": "sess_02000000-0000-4000-8000-000000000002",
+      "path": "sessions/0a02000000000002/sess_02000000-0000-4000-8000-000000000002",
+      "children": [],
+      "toolOutputs": [
+        "mcp_docs_server_fetch_page-t5.txt"
+      ],
+      "notes": "Turn 1: ok shell call, skill load, MCP dispatcher call with isError, tool_load, direct mcp_ call whose result names a spill file, breakdown. The R-4 formula is 2 characters below the reported kiroInstructions. Turn 2 has no breakdown and empty turn credits: user rejection after a 3,000 ms approval wait, policy denial, shell exit 2, and a read_file call with no result."
+    },
+    "f03-subagent": {
+      "sessionId": "sess_03000000-0000-4000-8000-000000000003",
+      "path": "sessions/0a03000000000003/sess_03000000-0000-4000-8000-000000000003",
+      "children": [
+        "s0300000-0000-4000-8000-0000000000a1",
+        "s0300000-0000-4000-8000-0000000000b2"
+      ],
+      "toolOutputs": [],
+      "notes": "Two sub-agent runs in one turn. demo-searcher succeeds on claude-sonnet-5.5 with a steering document, a hook and two tool calls. demo-checker fails with errorMessage; its child file has a reply and a call with no result. creditSplit.delegated is 0.9. The parent has an agents index of 2."
+    },
+    "f04-compaction": {
+      "sessionId": "sess_04000000-0000-4000-8000-000000000004",
+      "path": "sessions/0a04000000000004/sess_04000000-0000-4000-8000-000000000004",
+      "children": [],
+      "toolOutputs": [],
+      "notes": "A 200,000-token window. Turns 1 and 2 read large logs and reach 80.5 percent. In turn 3 a summarization tombstone names the turn 3 prompt as effectiveFromMessageId, a Summary line follows, then the placeholder 20, then 9.5 and a compacted breakdown at 9.6."
+    },
+    "f05-revert": {
+      "sessionId": "sess_05000000-0000-4000-8000-000000000005",
+      "path": "sessions/0a05000000000005/sess_05000000-0000-4000-8000-000000000005",
+      "children": [],
+      "toolOutputs": [],
+      "notes": "Turn 2 writes a file. A checkpoint_revert tombstone after turn 2 names the turn 2 prompt as effectiveFromMessageId, so turn 2 leaves the window. Turn 3 first reports 1.6 percent, then 1.3, then a breakdown at 1.3."
+    },
+    "f06-first-turn": {
+      "sessionId": "sess_06000000-0000-4000-8000-000000000006",
+      "path": "sessions/0a06000000000006/sess_06000000-0000-4000-8000-000000000006",
+      "children": [],
+      "toolOutputs": [],
+      "notes": "The first turn of a session, still running. The prompt has one image. One steering document comes with content, one only as a URI. One percentage value (11.2) arrives after the first tool result. A reply and a call with no result follow it. No usage_summary, turn_end or session_start."
+    },
+    "f07-drift": {
+      "sessionId": "sess_07000000-0000-4000-8000-000000000007",
+      "path": "sessions/0a07000000000007/sess_07000000-0000-4000-8000-000000000007",
+      "children": [],
+      "toolOutputs": [],
+      "notes": "Two lines of the invented type context_probe. One line that is not valid JSON. A steer user line with no content. A tool_call with no toolName. A line whose payload has no type. An envelope with no payload. The file ends with a fragment that has no newline."
+    },
+    "f08-switch": {
+      "sessionId": "sess_08000000-0000-4000-8000-000000000008",
+      "path": "sessions/0a08000000000008/sess_08000000-0000-4000-8000-000000000008",
+      "children": [],
+      "toolOutputs": [],
+      "notes": "Turn 2 changes reasoningModelId to claude-sonnet-5.5. Turn 3 changes agentMode to demo-reviewer. A second session_start after turn 3 lists shared.md and reviewer.md; builder.md is no longer listed."
+    },
+    "f09-secrets": {
+      "sessionId": "sess_09000000-0000-4000-8000-000000000009",
+      "path": "sessions/0a09000000000009/sess_09000000-0000-4000-8000-000000000009",
+      "children": [],
+      "toolOutputs": [],
+      "notes": "One prompt with an AWS access key id and secret key. Tool results with every sensitive JSON key, Authorization and Cookie headers, a bearer token, a JWT, a PEM private key and a URL with user info. The key harmless must stay visible."
+    }
+  }
+}

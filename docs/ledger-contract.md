@@ -9,6 +9,7 @@ Two parties read this file: the author of the golden files and the author of the
 - One session folder: `session.json`, `messages.jsonl`, `sub-executions/<id>.jsonl`, `tool-outputs/`.
 - Lines are read in file order. "Line index" is 0-based. "Offset" is the byte offset of the first byte of the line.
 - A line is one JSON object `{id, timestamp, payload}`. The event type is `payload.type`.
+- Text after the last newline is not a line until its newline arrives. It makes no block and is not counted as malformed.
 
 ## 2. Counting characters
 
@@ -192,6 +193,7 @@ Evicted blocks show 0 tokens and 0 percent and keep their chars.
 
 - Each child file has its own ledger. Its blocks use section 3, scope `{subExecutionId, agent}`, where `agent` is the `subAgentName` of the parent start line, or `unknown`.
 - Child tokens are `chars / 2.6`, provenance `estimated`. `pctOfWindow` is 0. `pctOfUsed` is against the sum of the child's tokens.
+- A child call with no result is `missing` when the parent file has the `sub_agent_complete` line for that child, else `pending`.
 - Child blocks never enter the parent ledger. The parent counts only its `subagent.exchange` blocks.
 
 ## 11. Credits, model, turns
