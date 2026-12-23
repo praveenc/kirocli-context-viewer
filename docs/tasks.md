@@ -53,12 +53,12 @@ Gate: AC-07 to AC-14 pass.
 
 Gate: AC-15 to AC-18 pass.
 
-- [ ] **T3.1 HTTP server and guards.** Node `http` on 127.0.0.1 only. `Host` allowlist, `Sec-Fetch-Site` check, CSP and the other response headers from `context/kirocli-sessions-traces.md` section 12. Ids matched against directory listings. Criteria: AC-16. Depends on: T0.3. Model: Sonnet 5.5.
-- [ ] **T3.2 Session registry and stream.** One tailer and ledger per followed session. `snapshot`, `delta` batches, `heartbeat` every 500 ms, resume with `Last-Event-ID`. Stop the tailer when the last client leaves. Criteria: AC-18. Depends on: T1.3, T2.4, T3.1. Model: Sonnet 5.5.
-- [ ] **T3.3 Content reads.** Read block content by byte range on request. Detect `json`, `markdown` or `text`. Link a spill file when one exists. Depends on: T3.1, T2.3. Model: Sonnet 5.5.
-- [ ] **T3.4 Redaction.** Spec section 12. Mask on the server. Reveal per block with the `X-KCV-Reveal` header. Character counts use the original text. Criteria: AC-15. Depends on: T0.3. Model: Sonnet 5.5.
-- [ ] **T3.5 Read-only audit.** A test that runs the server over a fixture store, then proves that no byte and no mtime changed there and that the tool wrote no file that holds fixture content. Criteria: AC-17. Depends on: T3.2, T3.3. Model: Sonnet 5.5.
-- [ ] **T3.6 Command line.** `kcv serve` and its flags from spec section 11.1. Print the URL and the bound address. Depends on: T3.2. Model: Haiku 5.5.
+- [x] **T3.1 HTTP server and guards.** Node `http` on 127.0.0.1 only. `Host` allowlist, `Sec-Fetch-Site` check, CSP and the other response headers from `context/kirocli-sessions-traces.md` section 12. Ids matched against directory listings. Criteria: AC-16. Depends on: T0.3. Model: Sonnet 5.5.
+- [x] **T3.2 Session registry and stream.** One tailer and ledger per followed session. `snapshot`, `delta` batches, `heartbeat` every 500 ms, resume with `Last-Event-ID`. Stop the tailer when the last client leaves. Criteria: AC-18. Depends on: T1.3, T2.4, T3.1. Model: Sonnet 5.5.
+- [x] **T3.3 Content reads.** Read block content by byte range on request. Detect `json`, `markdown` or `text`. Link a spill file when one exists. Depends on: T3.1, T2.3. Model: Sonnet 5.5.
+- [x] **T3.4 Redaction.** Spec section 12. Mask on the server. Reveal per block with the `X-KCV-Reveal` header. Character counts use the original text. Criteria: AC-15. Depends on: T0.3. Model: Sonnet 5.5.
+- [x] **T3.5 Read-only audit.** A test that runs the server over a fixture store, then proves that no byte and no mtime changed there and that the tool wrote no file that holds fixture content. Criteria: AC-17. Depends on: T3.2, T3.3. Model: Sonnet 5.5.
+- [x] **T3.6 Command line.** `kcv serve` and its flags from spec section 11.1. Print the URL and the bound address. Depends on: T3.2. Model: Haiku 5.5.
 
 ## M4 User interface
 

@@ -1,33 +1,33 @@
 {
   "title": "kirocli-context-viewer verification summary",
-  "date": "2026-12-23T21:45:51.416Z",
-  "commit": "f75397922eef62a2936e64a5efd5fd45ac608329",
+  "date": "2026-12-23T21:53:45.317Z",
+  "commit": "b478694eece950a202c325ab66ac28a13889958f",
   "node": "v24.18.0",
-  "scope": "M2",
+  "scope": "M3",
   "ok": true,
   "steps": [
     {
       "name": "tsc",
       "ok": true,
-      "ms": 1535,
+      "ms": 1786,
       "note": ""
     },
     {
       "name": "eslint",
       "ok": true,
-      "ms": 1304,
+      "ms": 1356,
       "note": ""
     },
     {
       "name": "fixture lock",
       "ok": true,
-      "ms": 11,
+      "ms": 10,
       "note": ""
     },
     {
       "name": "vitest",
       "ok": true,
-      "ms": 1061,
+      "ms": 7858,
       "note": ""
     }
   ],
@@ -219,10 +219,10 @@
       "text": "Every secret in the secrets fixture is masked, and reveal returns the original",
       "check": "Unit",
       "milestone": "M3",
-      "required": false,
+      "required": true,
       "result": "passed",
-      "passed": 10,
-      "total": 10,
+      "passed": 14,
+      "total": 14,
       "evidence": [
         "vitest.json"
       ]
@@ -232,33 +232,40 @@
       "text": "The server refuses a foreign Host, a cross-site request and a traversal path, and binds only 127.0.0.1",
       "check": "Integration",
       "milestone": "M3",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 9,
+      "total": 9,
+      "evidence": [
+        "vitest.json"
+      ]
     },
     {
       "id": "AC-17",
       "text": "A run over a fixture store changes no byte and no mtime in it, and the tool writes no file that holds fixture content",
       "check": "Integration",
       "milestone": "M3",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 2,
+      "total": 2,
+      "evidence": [
+        "vitest.json"
+      ]
     },
     {
       "id": "AC-18",
       "text": "An appended line reaches a stream client in 200 ms or less at p95",
       "check": "Bench",
       "milestone": "M3",
-      "required": false,
-      "result": "not implemented",
-      "passed": 0,
-      "total": 0,
-      "evidence": []
+      "required": true,
+      "result": "passed",
+      "passed": 6,
+      "total": 6,
+      "evidence": [
+        "vitest.json",
+        "bench/AC-18-stream-latency.json"
+      ]
     },
     {
       "id": "AC-19",
@@ -398,7 +405,7 @@
     }
   ],
   "counts": {
-    "testsTotal": 109,
+    "testsTotal": 130,
     "testsFailed": 0,
     "testsWithoutCriterionId": 2
   }
