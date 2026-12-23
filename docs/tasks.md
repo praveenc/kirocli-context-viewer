@@ -78,13 +78,13 @@ Gate: AC-19 to AC-24, AC-26, AC-27 and AC-29 pass.
 
 Gate: `npm run verify` exits 0 with all 30 criteria. The independent review has no blocking finding.
 
-- [ ] **T5.1 Benches.** Stream latency (AC-18), drill-down at 256 KB (AC-22), 10,000 and 50,000 blocks at 95 percent (AC-25), 50 MB load (NFR-P4). Each bench writes JSON with p50, p95 and the threshold. Depends on: M4. Model: Sonnet 5.5.
-- [ ] **T5.2 Accessibility.** Run axe in the end-to-end suite. Fix every critical violation. Check keyboard access to filters and drill-down. Criteria: AC-26. Depends on: M4. Model: Sonnet 5.5.
-- [ ] **T5.3 Exposure sweep.** Search the project for `0.0.0.0`, `[::]`, `listen(` and `--host`. Prove with `ss` that the running server listens on 127.0.0.1 only. Record the result in `evidence/`. Depends on: T3.6. Model: Sonnet 5.5.
-- [ ] **T5.4 README.** Write the root `README.md` for a human reader: what the tool shows, install, run, how to read the numbers and their provenance, limits, privacy. Depends on: M4. Model: Sonnet 5.5.
-- [ ] **T5.5 Real-store check.** Run `kcv doctor` on the local store. Record counts, unknown types and residuals in `evidence/doctor.md`. Record no content. Depends on: T2.9. Model: none, run by the lead agent.
+- [x] **T5.1 Benches.** Stream latency (AC-18), drill-down at 256 KB (AC-22), 10,000 and 50,000 blocks at 95 percent (AC-25), 50 MB load (NFR-P4). Each bench writes JSON with p50, p95 and the threshold. Depends on: M4. Model: Sonnet 5.5.
+- [x] **T5.2 Accessibility.** Run axe in the end-to-end suite. Fix every critical violation. Check keyboard access to filters and drill-down. Criteria: AC-26. Depends on: M4. Model: Sonnet 5.5.
+- [x] **T5.3 Exposure sweep.** Search the project for `0.0.0.0`, `[::]`, `listen(` and `--host`. Prove with `ss` that the running server listens on 127.0.0.1 only. Record the result in `evidence/`. Depends on: T3.6. Model: Sonnet 5.5.
+- [x] **T5.4 README.** Write the root `README.md` for a human reader: what the tool shows, install, run, how to read the numbers and their provenance, limits, privacy. Depends on: M4. Model: Sonnet 5.5.
+- [x] **T5.5 Real-store check.** Run `kcv doctor` on the local store. Record counts, unknown types and residuals in `evidence/doctor.md`. Record no content. Depends on: T2.9. Model: none, run by the lead agent.
 - [ ] **T5.6 Independent review.** The owner starts this review with a different model and read-only tools. The build agent does not run it. Depends on: T5.1 to T5.5.
-- [ ] **T5.7 Package.** The `kcv` bin entry, a production build of the UI served by the tool, and a version tag. Depends on: T5.6. Model: Haiku 5.5.
+- [x] **T5.7 Package.** The `kcv` bin entry, a production build of the UI served by the tool, and a version tag. Depends on: T5.6. Model: Haiku 5.5.
 
 ## M6 Findings (optional, not approved)
 

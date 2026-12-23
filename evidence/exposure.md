@@ -1,6 +1,6 @@
 # Exposure sweep
 
-Date: 2026-12-23T22:19:32.050Z. Pattern: `0\.0\.0\.0|\[::\]|listen\(|--host`, over the project except dependencies, build output and fixtures.
+Date: 2026-12-23T22:21:24.483Z. Pattern: `0\.0\.0\.0|\[::\]|listen\(|--host`, over the project except dependencies, build output and fixtures.
 
 | File | Line | Text | Why it is safe |
 |---|---|---|---|
@@ -26,7 +26,7 @@ Date: 2026-12-23T22:19:32.050Z. Pattern: `0\.0\.0\.0|\[::\]|listen\(|--host`, ov
 From /proc/net/tcp and tcp6 for the server's port: 127.0.0.1.
 
 ```
-LISTEN 0      511    127.0.0.1:38797 0.0.0.0:*
+LISTEN 0      511    127.0.0.1:46513 0.0.0.0:*
 ```
 
 Result: pass.

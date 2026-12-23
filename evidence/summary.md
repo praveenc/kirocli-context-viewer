@@ -1,21 +1,21 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-23T22:12:23.230Z
-- Commit: 895d2b7c4c6d8c7c2fa4d01dd5176074b724ce58
+- Date: 2026-12-23T22:22:05.340Z
+- Commit: 300a371fe8085802d2fa11221366c75fdeb64568
 - Node: v24.18.0
-- Scope: through M4
+- Scope: all (30 criteria required)
 - Overall: PASS
 
 ## Steps
 
 | Step | Result | Duration | Note |
 |---|---|---|---|
-| tsc | pass | 2.5 s |  |
-| eslint | pass | 1.7 s |  |
+| tsc | pass | 2.4 s |  |
+| eslint | pass | 1.6 s |  |
 | fixture lock | pass | 0.0 s |  |
-| vitest | pass | 8.0 s |  |
+| vitest | pass | 7.8 s |  |
 | build | pass | 1.7 s |  |
-| playwright | pass | 22.7 s |  |
+| playwright | pass | 32.0 s |  |
 
 ## Criteria
 
@@ -36,17 +36,17 @@
 | AC-13 | A user manifest adds a block type and a bad manifest is rejected with a reason | Unit | M2 | passed | 16/16 | [vitest.json](vitest.json) |
 | AC-14 | A stub estimator changes token values and no UI code | Unit | M2 | passed | 3/3 | [vitest.json](vitest.json) |
 | AC-15 | Every secret in the secrets fixture is masked, and reveal returns the original | Unit | M3 | passed | 14/14 | [vitest.json](vitest.json) |
-| AC-16 | The server refuses a foreign Host, a cross-site request and a traversal path, and binds only 127.0.0.1 | Integration | M3 | passed | 9/9 | [vitest.json](vitest.json) |
+| AC-16 | The server refuses a foreign Host, a cross-site request and a traversal path, and binds only 127.0.0.1 | Integration | M3 | passed | 10/10 | [vitest.json](vitest.json) |
 | AC-17 | A run over a fixture store changes no byte and no mtime in it, and the tool writes no file that holds fixture content | Integration | M3 | passed | 2/2 | [vitest.json](vitest.json) |
 | AC-18 | An appended line reaches a stream client in 200 ms or less at p95 | Bench | M3 | passed | 6/6 | [vitest.json](vitest.json), [bench/AC-18-stream-latency.json](bench/AC-18-stream-latency.json) |
 | AC-19 | The live view shows a new block after an append with no reload | End-to-end | M4 | passed | 1/1 | [playwright.json](playwright.json) |
 | AC-20 | Filters by type, status, turn and scope show the right rows and leave the totals unchanged | End-to-end | M4 | passed | 3/3 | [playwright.json](playwright.json) |
 | AC-21 | Largest consumers shows 5, then 20, in the right order | End-to-end | M4 | passed | 1/1 | [playwright.json](playwright.json) |
-| AC-22 | Drill-down shows content, percentages and provenance, and renders 256 KB of JSON in 100 ms or less at p95 | End-to-end, Bench | M4 | passed | 3/3 | [playwright.json](playwright.json) |
+| AC-22 | Drill-down shows content, percentages and provenance, and renders 256 KB of JSON in 100 ms or less at p95 | End-to-end, Bench | M4 | passed | 4/4 | [playwright.json](playwright.json), [bench/AC-22-drilldown-256k.json](bench/AC-22-drilldown-256k.json) |
 | AC-23 | The JSON view highlights, collapses and wraps at 120 | Component | M4 | passed | 6/6 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-24 | The stale indicator appears between 2 s and 3 s after the stream stops, and clears on recovery | End-to-end | M4 | passed | 2/2 | [playwright.json](playwright.json) |
-| AC-25 | With 10,000 blocks at 95 percent, no long task exceeds 1 s and a filter responds in 100 ms or less | Bench | M5 (out of scope) | not implemented | 0/0 |  |
-| AC-26 | Each block type renders with a distinct color and an icon with label, and the page has no critical accessibility violation | End-to-end | M4 | passed | 2/2 | [playwright.json](playwright.json) |
+| AC-25 | With 10,000 blocks at 95 percent, no long task exceeds 1 s and a filter responds in 100 ms or less | Bench | M5 | passed | 2/2 | [playwright.json](playwright.json), [bench/AC-25-10k-blocks.json](bench/AC-25-10k-blocks.json), [bench/AC-25-50k-blocks.json](bench/AC-25-50k-blocks.json) |
+| AC-26 | Each block type renders with a distinct color and an icon with label, and the page has no critical accessibility violation | End-to-end | M4 | passed | 3/3 | [playwright.json](playwright.json) |
 | AC-27 | The startup budget lists every always-on block of the golden session with the right sizes | End-to-end | M4 | passed | 3/3 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-28 | kcv doctor reports unknown types and missing fields for the drift fixture and prints no content | Integration | M1 | passed | 4/4 | [vitest.json](vitest.json) |
 | AC-29 | The activity feed shows pass, fail and denied tool calls, a skill load, a steering inclusion and a sub-agent run for the golden session | End-to-end | M4 | passed | 1/1 | [playwright.json](playwright.json) |
@@ -54,6 +54,6 @@
 
 ## Counts
 
-- Tests total: 158
+- Tests total: 164
 - Tests failed: 0
-- Tests without a criterion id: 5
+- Tests without a criterion id: 6
