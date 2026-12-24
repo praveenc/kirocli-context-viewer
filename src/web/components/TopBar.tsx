@@ -3,6 +3,7 @@
 import type { JSX } from "react";
 import { fmtCredits } from "../lib/format.js";
 import { setState, useStore } from "../lib/store.js";
+import { goHome } from "../lib/api.js";
 import { Icon } from "./Icon.js";
 import { Prov } from "./common.js";
 
@@ -71,7 +72,19 @@ export function TopBar(): JSX.Element {
   const current = useStore((s) => s.currentId);
   return (
     <header className="topbar">
-      <h1>Kiro CLI context viewer</h1>
+      <h1>
+        {current ? (
+          <button type="button" className="home" onClick={goHome} title="Back to all sessions" data-testid="home">
+            <Icon name="home" />
+            Kiro CLI context viewer
+          </button>
+        ) : (
+          <span className="home">
+            <Icon name="home" />
+            Kiro CLI context viewer
+          </span>
+        )}
+      </h1>
       {current && (
         <button type="button" className="btn" onClick={() => setState((s) => ({ pickerOpen: !s.pickerOpen }))} aria-haspopup="dialog" data-testid="open-picker" title="Choose another session">
           <Icon name="list" />
