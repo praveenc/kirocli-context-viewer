@@ -185,7 +185,7 @@ The ledger is the viewer's estimate. Anchors are kiro-cli's own numbers. The vie
 
 | Id | Requirement |
 |---|---|
-| FR-1 | List sessions on the host, live ones first, with agent, model, workspace, last activity, context percentage and credits |
+| FR-1 | List sessions on the host, the session launched last first (D-62), with agent, model, workspace, last activity, context percentage and credits |
 | FR-2 | Follow one session live. New events appear without a reload |
 | FR-3 | Show the window as one bar: used and free space, split by block type |
 | FR-4 | Show each block type with a color and an icon with a text label |
