@@ -1,19 +1,18 @@
 # Checkpoint
 
-Updated: 2026-12-24 00:40 UTC. Read this first when you resume. Then read `docs/tasks.md` and `docs/decisions.md`, and run `npm run verify`.
+Updated: 2026-12-24 15:55 UTC. Read this first when you resume. Then read `docs/tasks.md` and `docs/decisions.md`, and run `npm run verify`.
 
 ## State
 
-Released. M0 to M5 are merged into `main` (PRs #1 to #6), and tag `v0.1.0` is on the merged M5 commit (49d5f5c).
+Released `v0.2.0` (tag on ad48507, GitHub release published). `v0.1.0` is on 49d5f5c (M0 to M5, PRs #1 to #6).
 
-- Every task in `docs/tasks.md` is ticked. T5.6 is the owner's review: 3 blocking findings and 1 note were fixed (D-57, D-58 and the reset fix), and the 2 non-blocking notes were fixed after it (D-59, D-60).
-- `npm run verify` exits 0 with all 30 criteria, 180 tests.
-- `main` is the only branch. The repository allows rebase merges only and deletes a head branch after its merge (D-55).
-- The review report is at `/home/pchamart/shared/kiroom/reports/kirocli-context-viewer-review-2026-12-24.md`.
+- 0.2.0 adds owner requests after the release, PRs #7 to #11: README rewrite, session list redesign and launch-time sort (D-61, D-62), k/M counts, home button and credits so far (D-63 to D-65), credits per model request in the timeline (D-66), and the README split into `docs/guide.md` with screenshots in `docs/images/`.
+- `npm run verify` exits 0 with all 30 criteria, 196 tests.
+- `main` is the only branch. Rebase merges only; head branches are deleted after merge (D-55). The ruleset `main-only` blocks deletion and force pushes to `main`.
 
 ## Next step
 
-None in scope. M6 (findings rules, FR-17) is not approved. A later change goes on a new `(feat|fix|refactor)/<name>` branch with a PR to `main`.
+None in scope. M6 (findings rules, FR-17) is not approved. A later change goes on a new `(feat|fix|refactor)/<name>` branch with a PR to `main`. To refresh the screenshots, write a temporary `tests/e2e/zz-shots.spec.ts` that saves to `docs/images/`, run it, then delete it.
 
 ## Where things are
 
@@ -50,6 +49,10 @@ None in scope. M6 (findings rules, FR-17) is not approved. A later change goes o
 - Never put local store counts in committed files. They go in `evidence/doctor.md` only (D-50).
 - A test that compares map keys for duplicates can never fail. Compare per-event lists (turns, activity, line counts) with a fresh load instead.
 - Subagent pattern that worked: give each agent the task, the criterion ids, the files to read and an exclusive list of files it owns. Then check its test output before you accept the result.
+
+- kiro-cli 3.14 writes a cumulative `creditSplit` right before each `contextUsage`, so request credits are the rise of `main` between points. The locked fixtures put the split after the last request, so the ledger also settles a trailing split at `usage_summary` (D-66).
+- `npm run verify` rewrites `evidence/`; commit the refreshed evidence with the change, as earlier PRs did.
+- Wrap every background server test in `timeout` and stop it by PID. `kill %N` does nothing in a non-interactive shell, and a live child holds the tool's output pipe open.
 
 ## Subagent use so far
 
