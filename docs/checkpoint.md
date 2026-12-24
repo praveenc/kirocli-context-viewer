@@ -1,6 +1,6 @@
 # Checkpoint
 
-Updated: 2026-12-24 21:45 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
+Updated: 2026-12-24 22:30 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
 
 ## State
 
@@ -55,7 +55,9 @@ Progress on the review fixes (branch names `fix/`, `feat/` or `refactor/` only; 
 | #44 | #63 | merged | AC-07 window size provenance (unit) | D-91 |
 | #45 | #64 | merged | AC-27 preview cache, heartbeats during a 40 MB preview, chunked read equals whole read | D-92 |
 | #46 | #66 | merged | AC-13 docs manifest examples match a fixture; removed keys rejected | D-93 |
-| #47 to #51 | | not started | | |
+| #47 | #67 | merged | AC-11 sub-agent summary uses the weakest tag of its rows | D-94 |
+| #48 | #68 | merged | AC-16 bind check on macOS (lsof); `verify-macos.yml` after merge, not on PRs | D-95 |
+| #49 to #51 | | not started | | |
 | #65 | | needs an owner decision (load-time limit) | found while fixing #45: quadratic load with no compaction | |
 
 The layout bugs #13 to #21 are fixed (table below) and released in v0.2.1.
@@ -122,6 +124,7 @@ Audit material (git-ignored, local only):
 
 - Before/after screenshots: `tmp/tools/shots.sh <tag>` builds and writes `tmp/shots/<tag>/`; `tmp/tools/diff.sh <a> <b>` prints a pixel diff per image. Both copy a `zz-*.spec.ts` into `tests/e2e/` and remove it. Two runs of one build differ in a relative time ("5 s ago") and a 13 px strip in 1920-f02; that is noise.
 - Do not run `git pull` before the PR merge has really happened: a failed CI skips the merge, and the stash then conflicts with main. Check the merge result first.
+- Hosted macOS runners were not acquired on 3 tries (24 December). The macOS gate runs after merge (`verify-macos.yml`) so it does not block PRs.
 - Gate the commit and PR steps on `npm run verify` exit 0. On PR #63 a tsc failure in a new test still opened the PR, because the chain did not check the exit code.
 - The AC-22 drill-down bench was near its 100 ms limit on the CI runner (up to 107.8 ms). CI now uses 130 ms (D-77). Locally it is 63 to 92 ms.
 
