@@ -1021,6 +1021,7 @@ export function view(st: LedgerState): LedgerView {
       index: t.index,
       credits: t.credits,
       requests: t.requests >= 0 ? t.requests : t.usageLines,
+      requestsProvenance: t.requests >= 0 ? "reported" : "derived",
       model,
       agent,
       approvalWaitMs: t.approvalWaitMs,

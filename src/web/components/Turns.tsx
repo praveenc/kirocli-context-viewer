@@ -41,7 +41,7 @@ function Row({ t, effort, switches }: { t: TurnSummary; effort: string; switches
         )}
       </td>
       <td className="num-cell" data-col="requests">
-        {t.requests} <Prov p="reported" compact />
+        {t.requests} <Prov p={t.requestsProvenance} compact />
       </td>
       <td className="num-cell" data-col="credits" title={t.credits === null ? "kiro-cli wrote no credit figure for this turn" : undefined}>
         <span className={t.credits === null ? "unknown" : undefined}>{fmtCredits(t.credits)}</span>

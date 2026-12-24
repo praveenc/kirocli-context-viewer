@@ -1,7 +1,7 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-24T19:21:03.893Z
-- Commit: a6b31b8f08a4129c442bb3d797cc855bd995e857
+- Date: 2026-12-24T19:26:39.660Z
+- Commit: 9c857d030b07ab9126d5e1f6520804923fffa251
 - Node: v24.18.0
 - Scope: all (30 criteria required)
 - Overall: PASS
@@ -10,11 +10,11 @@
 
 | Step | Result | Duration | Note |
 |---|---|---|---|
-| tsc | pass | 2.8 s |  |
-| eslint | pass | 1.9 s |  |
+| tsc | pass | 2.7 s |  |
+| eslint | pass | 1.8 s |  |
 | fixture lock | pass | 0.0 s |  |
-| vitest | pass | 8.1 s |  |
-| build | pass | 2.0 s |  |
+| vitest | pass | 8.0 s |  |
+| build | pass | 1.7 s |  |
 | playwright | pass | 78.6 s |  |
 
 ## Criteria
@@ -32,7 +32,7 @@
 | AC-09 | R-10 holds for generated event sequences | Property | M2 | passed | 3/3 | [vitest.json](vitest.json) |
 | AC-10 | Compaction evicts the right range and treats the placeholder 20 as unknown | Golden | M2 | passed | 5/5 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-11 | A sub-agent run builds its own ledger and the parent counts only the exchange | Golden | M2 | passed | 2/2 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
-| AC-12 | Credits, model, effort, request counts and switch markers match the golden files | Golden | M2 | passed | 17/17 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
+| AC-12 | Credits, model, effort, request counts and switch markers match the golden files | Golden | M2 | passed | 18/18 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-13 | A user manifest adds a block type and a bad manifest is rejected with a reason | Unit | M2 | passed | 17/17 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-14 | A stub estimator changes token values and no UI code | Unit | M2 | passed | 3/3 | [vitest.json](vitest.json) |
 | AC-15 | Every secret in the secrets fixture is masked, and reveal returns the original | Unit | M3 | passed | 16/16 | [vitest.json](vitest.json) |
@@ -54,6 +54,6 @@
 
 ## Counts
 
-- Tests total: 213
+- Tests total: 214
 - Tests failed: 0
 - Tests without a criterion id: 10

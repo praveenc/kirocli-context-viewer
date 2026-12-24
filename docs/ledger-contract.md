@@ -206,7 +206,7 @@ Evicted blocks show 0 tokens and 0 percent and keep their chars.
 - Turn model: the first normalized `reasoningModelId` in the turn (main scope), else the previous turn's, else the session model.
 - Turn agent: the first `_meta.kiro.agentMode` in the turn (main scope), else the previous turn's, else `session.json.agentMode`.
 - Markers: one marker each time the normalized `reasoningModelId` of a main `assistant` line differs from the previous one (`kind: model`), and each time a main line's `_meta.kiro.agentMode` differs from the previous one seen (`kind: agent`). Fields: `kind`, `from`, `to`, `turnIndex`, `line`.
-- Turn requests: `usage_summary.requestIds.length`; without a `usage_summary`, the count of `contextUsage` lines in the turn.
+- Turn requests: `usage_summary.requestIds.length` (reported); without a `usage_summary`, the count of `contextUsage` lines in the turn (derived, `requestsProvenance`).
 - Approval wait: for each `toolCallId`, `interaction_resolved.timestamp - pending_interaction.timestamp` in ms, summed per turn.
 - Turn `contextPct`: the last known `U` in the turn, else `null`.
 
