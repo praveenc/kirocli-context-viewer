@@ -1,6 +1,6 @@
 // The block filters (FR-6). All filter state lives in state.filters, so the window bar's legend
 // and the largest-consumers panel can set the same filters.
-import type { JSX } from "react";
+import { useEffect, useRef, type JSX } from "react";
 import { GROUP_LABEL, STATUS_LABEL } from "../lib/format.js";
 import { EMPTY_FILTERS, getState, setState, typeOf, useStore, type Filters as FilterState } from "../lib/store.js";
 
@@ -20,10 +20,13 @@ interface PickProps<T extends string | number> {
   onChange: (next: T[]) => void;
 }
 
-/** A multi-select: a native disclosure holding one checkbox per option. */
+/**
+ * A multi-select: a native disclosure holding one checkbox per option. The pickers share one
+ * `name`, so opening one closes the others, and the bar closes them on an outside click or Escape.
+ */
 function MultiPick<T extends string | number>({ name, label, options, selected, onChange }: PickProps<T>): JSX.Element {
   return (
-    <details className="pick" data-testid={`filter-${name}`}>
+    <details className="pick" name="block-filter" data-testid={`filter-${name}`}>
       <summary>
         {label}
         {selected.length > 0 && <span className="pick-n"> ({selected.length})</span>}
@@ -47,7 +50,38 @@ export function scopeLabel(agent: string, id: string): string {
   return `${agent} (…${id.slice(-4)})`;
 }
 
+/** Close every open picker in `root` except `keep`. Older browsers ignore the shared `name`. */
+function closePicks(root: HTMLElement, keep?: Element | null): void {
+  for (const d of root.querySelectorAll<HTMLDetailsElement>("details.pick[open]")) if (d !== keep) d.open = false;
+}
+
 export function Filters({ shown, total }: { shown: number; total: number }): JSX.Element {
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = bar.current;
+    if (!root) return;
+    const onDown = (e: PointerEvent): void => closePicks(root, (e.target as Element | null)?.closest("details.pick"));
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key !== "Escape") return;
+      const open = root.querySelector<HTMLDetailsElement>("details.pick[open]");
+      if (!open) return;
+      open.open = false;
+      open.querySelector("summary")?.focus();
+      e.stopPropagation();
+    };
+    const onToggle = (e: Event): void => {
+      const d = e.target as HTMLDetailsElement;
+      if (d.open) closePicks(root, d);
+    };
+    document.addEventListener("pointerdown", onDown);
+    root.addEventListener("keydown", onKey);
+    root.addEventListener("toggle", onToggle, true);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      root.removeEventListener("keydown", onKey);
+      root.removeEventListener("toggle", onToggle, true);
+    };
+  }, []);
   const f = useStore((s) => s.filters);
   const data = useStore((s) => s.data);
   const types = useStore((s) => s.types);
@@ -65,7 +99,7 @@ export function Filters({ shown, total }: { shown: number; total: number }): JSX
   const active = f.types.length + f.groups.length + f.statuses.length + f.turns.length + f.scopes.length > 0 || f.text !== "" || f.showEvicted;
 
   return (
-    <div className="filters" role="search" aria-label="Block filters">
+    <div className="filters" role="search" aria-label="Block filters" ref={bar}>
       <MultiPick name="type" label="Type" options={typeOptions} selected={f.types} onChange={(types) => patch({ types })} />
       <MultiPick name="group" label="Group" options={groupOptions} selected={f.groups} onChange={(groups) => patch({ groups })} />
       <MultiPick name="status" label="Status" options={statusOptions} selected={f.statuses} onChange={(statuses) => patch({ statuses })} />
