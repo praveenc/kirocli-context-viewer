@@ -93,7 +93,6 @@ interface Rec {
 
 interface CallRec {
   blockId: string;
-  resultId?: string;
   status: BlockStatus;
   reason?: string;
   tool: string;
@@ -122,7 +121,6 @@ interface TurnRec {
 
 interface SubRec {
   startId?: string;
-  completeId?: string;
   agent: string;
   status: BlockStatus;
   turnIndex: number;
@@ -183,7 +181,6 @@ export interface LedgerState {
   sessionStarts: number;
   anchorTs?: string;
   lastTs?: string;
-  maxLine: number;
   /** Set once, at the first anchor after the always-on split (FR-11). */
   startup: StartupSnapshot | null;
 }
@@ -236,7 +233,6 @@ export function createLedger(o: LedgerOptions): LedgerState {
     envLine: new Map(),
     lastNoteChars: 0,
     sessionStarts: 0,
-    maxLine: -1,
     startup: null,
   };
 }
@@ -510,7 +506,6 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
   for (const f of ev.missing ?? []) st.diag.missingFields[f] = (st.diag.missingFields[f] ?? 0) + 1;
   if (ev.pos.timestamp) st.lastTs = ev.pos.timestamp;
   if (!child) {
-    st.maxLine = Math.max(st.maxLine, ev.pos.line);
     if (ev.pos.envId !== undefined && !st.envLine.has(ev.pos.envId)) st.envLine.set(ev.pos.envId, ev.pos.line);
   }
 
@@ -595,7 +590,6 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
       if (ev.spillName) r.meta.spill = ev.spillName;
       if (call) {
         call.status = out.status;
-        call.resultId = r.id;
         if (out.reason) call.reason = out.reason;
         const cb = lines.recs.get(call.blockId);
         if (cb) {
@@ -830,11 +824,10 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
       if (sub) {
         sub.status = status;
         sub.completed = true;
-        sub.completeId = r.id;
         const sb = sub.startId ? lines.recs.get(sub.startId) : undefined;
         if (sb) sb.status = status;
       } else {
-        st.subs.set(ev.subId, { completeId: r.id, agent, status, turnIndex: r.turnIndex ?? 1, completed: true });
+        st.subs.set(ev.subId, { agent, status, turnIndex: r.turnIndex ?? 1, completed: true });
       }
       activity(st, ev, { kind: "subagent_end", agent, status, subExecutionId: ev.subId, blockId: r.id });
       break;

@@ -22,7 +22,7 @@ export const EMPTY_BROWSE: BrowseFilters = { q: "", agent: "", folder: "", state
 const SINCE_MS: Record<Since, number> = { any: Infinity, "1h": 3_600_000, "24h": 86_400_000, "7d": 7 * 86_400_000, "30d": 30 * 86_400_000 };
 
 /** A session with no model request recorded: no context figure and no credits. */
-export function isEmpty(s: SessionHeader): boolean {
+function isEmpty(s: SessionHeader): boolean {
   return s.contextPct === null && s.credits === null;
 }
 
@@ -72,7 +72,7 @@ function compare(a: SessionHeader, b: SessionHeader, f: BrowseFilters): number {
   }
 }
 
-export interface Browse {
+interface Browse {
   rows: SessionHeader[];
   /** Sessions after the empty-session rule, before any other filter. */
   total: number;

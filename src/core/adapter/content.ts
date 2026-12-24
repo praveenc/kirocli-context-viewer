@@ -5,7 +5,7 @@ import { textOf } from "./kiro3.js";
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 
-export interface RawContent {
+interface RawContent {
   /** The text that counts toward the window, or a JSON value. */
   value: string | unknown;
   /** True when value is a parsed JSON value rather than text. */
@@ -14,7 +14,7 @@ export interface RawContent {
   note?: string;
 }
 
-export interface ContentTarget {
+interface ContentTarget {
   type: string;
   meta: Record<string, string | number | boolean>;
 }

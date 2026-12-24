@@ -116,7 +116,6 @@ export type Event = EventBody & {
   missing?: string[];
 };
 
-export type EventKind = Event["kind"];
 
 /** Result of decoding one line. */
 export type Decoded = { ok: true; event: Event } | { ok: false; reason: "malformed" };

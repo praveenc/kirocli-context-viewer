@@ -21,7 +21,7 @@ import type {
   WindowState,
 } from "../../core/types.js";
 
-export type StreamState = "idle" | "connecting" | "loading" | "live" | "stale";
+type StreamState = "idle" | "connecting" | "loading" | "live" | "stale";
 
 export interface Filters {
   types: string[];
@@ -36,7 +36,7 @@ export interface Filters {
 
 export const EMPTY_FILTERS: Filters = { types: [], groups: [], statuses: [], turns: [], scopes: [], text: "", showEvicted: false };
 
-export interface SessionData {
+interface SessionData {
   id: string;
   header: SessionHeader;
   window: WindowState;
@@ -57,7 +57,7 @@ export interface SessionData {
   lastChangeAt: number;
 }
 
-export interface State {
+interface State {
   sessions: SessionHeader[];
   sessionsError?: string;
   currentId?: string;
@@ -128,7 +128,7 @@ export function setState(patch: Partial<State> | ((s: State) => Partial<State>))
   for (const l of listeners) l();
 }
 
-export function subscribe(l: () => void): () => void {
+function subscribe(l: () => void): () => void {
   listeners.add(l);
   return () => listeners.delete(l);
 }
@@ -180,7 +180,7 @@ function mergeBy<T, K>(list: T[], items: T[] | undefined, key: (t: T) => K): T[]
   return out;
 }
 
-export function applyDelta(d: SessionData, delta: Delta): SessionData {
+function applyDelta(d: SessionData, delta: Delta): SessionData {
   const next: SessionData = { ...d, seq: delta.seq };
   if (delta.added.length || delta.updated.length || delta.removed.length) {
     const byId = new Map(d.byId);
@@ -224,7 +224,7 @@ export function enqueue(e: StreamEvent): void {
   if (!frame) frame = requestAnimationFrame(flushQueue);
 }
 
-export function flushQueue(): void {
+function flushQueue(): void {
   frame = 0;
   const events = queue;
   queue = [];
@@ -254,7 +254,7 @@ export function flushQueue(): void {
 
 // ---------- derived data ----------
 
-export function scopeKey(b: Block): string {
+function scopeKey(b: Block): string {
   return b.scope === "main" ? "main" : b.scope.subExecutionId;
 }
 

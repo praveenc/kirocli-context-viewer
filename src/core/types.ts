@@ -6,7 +6,7 @@ export type Provenance = "reported" | "derived" | "estimated";
 export type GroupId = "always-on" | "on-demand" | "conversation" | "tool-io" | "other";
 
 /** Block type id from the manifest, for example "tool.result". */
-export type BlockTypeId = string;
+type BlockTypeId = string;
 
 /** Breakdown category names written by kiro-cli 3.14 in usage_summary.contextBreakdown. */
 export type CategoryId =
@@ -43,15 +43,15 @@ export const CATEGORY_IDS: readonly CategoryId[] = [
 ];
 
 /** "m" for messages.jsonl, "s/<subExecutionId>" for a child file. */
-export type FileKey = string;
+type FileKey = string;
 
 export type BlockStatus = "ok" | "failed" | "denied" | "cancelled" | "missing" | "pending";
 
-export type Scope = "main" | { subExecutionId: string; agent: string };
+type Scope = "main" | { subExecutionId: string; agent: string };
 
-export type MetaValue = string | number | boolean;
+type MetaValue = string | number | boolean;
 
-export interface ContentRef {
+interface ContentRef {
   file: FileKey;
   byteOffset: number;
   byteLength: number;
@@ -123,7 +123,7 @@ export interface Credits {
   total: number;
 }
 
-export interface ToolCounts {
+interface ToolCounts {
   total: number;
   ok: number;
   failed: number;

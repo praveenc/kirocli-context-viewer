@@ -2,7 +2,7 @@
 // kcv: the command line. `kcv [serve]` starts the viewer; `kcv doctor` checks the store.
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { formatDoctor, runDoctor } from "./doctor.js";
+import { formatDoctor } from "./doctor.js";
 
 export interface Args {
   command: "serve" | "doctor" | "help" | "version";
@@ -137,8 +137,6 @@ async function version(): Promise<string> {
   }
   return "0.0.0";
 }
-
-export { runDoctor };
 
 const isMain = process.argv[1] && /kcv(\.[jt]s)?$/.test(process.argv[1]);
 if (isMain) {

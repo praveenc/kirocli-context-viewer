@@ -47,7 +47,6 @@ export function addReconciliation(home: string, o: { fs?: FsPort; limit?: number
   const WATCHED = new Set(["disclose_context", "tool_load", "tool_call", "invoke_sub_agent", "fetch_cloud_config"]);
   let breakdowns = 0;
   let turns = 0;
-  let withBreakdown = 0;
   const opts: Parameters<typeof runDoctor>[1] = {
     fs,
     onSession(dir: string, events: Event[]) {
@@ -73,7 +72,6 @@ export function addReconciliation(home: string, o: { fs?: FsPort; limit?: number
         }
         if (ev.kind === "user" && ev.opensTurn) turns += 1;
         if (ev.kind === "usage_summary" && ev.breakdown) {
-          withBreakdown += 1;
           lastKiro = ev.breakdown.categories.kiroInstructions?.chars;
         }
         if (ev.kind === "session_start" && lastKiro !== undefined) {
@@ -134,7 +132,7 @@ export function addReconciliation(home: string, o: { fs?: FsPort; limit?: number
   const rec: Reconciliation = {
     breakdowns,
     turns,
-    turnsWithoutBreakdown: Math.max(0, turns - withBreakdown),
+    turnsWithoutBreakdown: Math.max(0, turns - breakdowns),
     categories,
     r4: {
       checks: r4.length,

@@ -10,7 +10,7 @@ import { loadSessionDir } from "./load.js";
 const MAX_CANDIDATES = 5;
 const MAX_BYTES = 64 * 1024 * 1024;
 
-export interface Preview {
+interface Preview {
   sourceSessionId: string;
   sourceTitle: string;
   blocks: Block[];

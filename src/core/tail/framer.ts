@@ -43,13 +43,6 @@ export class LineFramer {
     return this.nextLine;
   }
 
-  reset(): void {
-    this.consumed = this.startOffset;
-    this.nextLine = this.startLine;
-    this.parts = [];
-    this.partLen = 0;
-  }
-
   push(chunk: Buffer): FramedLine[] {
     const out: FramedLine[] = [];
     let from = 0;

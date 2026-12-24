@@ -1,12 +1,12 @@
 // Tails an append-only file by byte offset. Read-only: the watched file is only ever opened "r".
 import { EventEmitter } from "node:events";
-import { closeSync, fstatSync, openSync, readSync, readdirSync, statSync, watch } from "node:fs";
+import { closeSync, fstatSync, openSync, readSync, readdirSync, watch } from "node:fs";
 import type { FSWatcher } from "node:fs";
 import { basename, dirname } from "node:path";
 import { LineFramer } from "./framer.js";
 import type { FramedLine } from "./framer.js";
 
-export interface TailerOptions {
+interface TailerOptions {
   pollMs?: number;
   chunkBytes?: number;
   /** Resume after content that was already read: the byte offset and line index of the next line. */
@@ -16,7 +16,7 @@ export interface TailerOptions {
   ino?: number;
 }
 
-export type ResetReason = "truncated" | "replaced";
+type ResetReason = "truncated" | "replaced";
 
 const COALESCE_MS = 10;
 
@@ -197,7 +197,7 @@ export class Tailer extends Watched {
   }
 }
 
-export type NameFilter = (name: string) => boolean;
+type NameFilter = (name: string) => boolean;
 
 /** Emits `added(name)` once per file in a directory that matches the filter. Existing files count on first scan. */
 export class DirWatcher extends Watched {
@@ -221,7 +221,6 @@ export class DirWatcher extends Watched {
     let names: string[];
     try {
       names = readdirSync(this.dir);
-      statSync(this.dir);
     } catch (e) {
       const code = (e as NodeJS.ErrnoException).code;
       if (code === "ENOENT" || code === "ENOTDIR") return;

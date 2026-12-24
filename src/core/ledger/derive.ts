@@ -7,7 +7,7 @@ type ToolCall = Extract<Event, { kind: "tool_call" }>;
 type ToolResult = Extract<Event, { kind: "tool_result" }>;
 
 /** Failure phrases, in order. The first one found in the lower-cased first 600 characters wins. */
-export const OUTCOMES: readonly (readonly [string, BlockStatus, string])[] = [
+const OUTCOMES: readonly (readonly [string, BlockStatus, string])[] = [
   ["the user rejected", "denied", "rejected by the user"],
   ["user denied tool execution", "denied", "rejected by the user"],
   ["blocked by a permission rule", "denied", "permission rule"],

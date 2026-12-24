@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { findSession, listSessions } from "../../src/core/store/discovery.js";
+import { findSession, listSessions, listToolOutputs } from "../../src/core/store/discovery.js";
 import { RECENT_MS, liveState, pidAlive, readLeasePid } from "../../src/core/store/liveness.js";
 import { nodeFs } from "../../src/core/store/fsport.js";
 import { listing, makeLive, removeHome, tempHome } from "../helpers/live-writer.js";
@@ -25,7 +25,7 @@ describe("store discovery", () => {
     expect(list.map((e) => e.id).sort()).toEqual(Object.values(fx).map((f) => f.sessionId).sort());
     expect(list).toHaveLength(9);
     // header-only folder and the legacy cli folder are skipped
-    expect(list.some((e) => e.workspaceHash === "0a00000000000000")).toBe(false);
+    expect(list.some((e) => e.dir.includes("0a00000000000000"))).toBe(false);
     expect(list.some((e) => e.dir.includes("/cli"))).toBe(false);
     expect(list[0]!.id).toBe(fx["f06-first-turn"]!.sessionId);
     expect(list[0]!.live).toBe("live");
@@ -34,7 +34,7 @@ describe("store discovery", () => {
     const f03 = list.find((e) => e.id === fx["f03-subagent"]!.sessionId)!;
     expect(f03.subExecutions).toEqual([...fx["f03-subagent"]!.children].sort());
     const f02 = list.find((e) => e.id === fx["f02-tools"]!.sessionId)!;
-    expect(f02.toolOutputs).toEqual(fx["f02-tools"]!.toolOutputs);
+    expect(listToolOutputs(f02.dir)).toEqual(fx["f02-tools"]!.toolOutputs);
 
     for (const e of list) {
       expect(e.meta.id).toBe(e.id);
@@ -83,7 +83,7 @@ describe("store discovery", () => {
     expect(list).toHaveLength(9);
     const e = list.find((x) => x.id === fx.sessionId)!;
     expect(e.subExecutions).toEqual([...fx.children].sort());
-    expect(e.toolOutputs).toEqual(["ok-1.txt"]);
+    expect(listToolOutputs(e.dir)).toEqual(["ok-1.txt"]);
   });
 
   it("AC-01 fs port never throws on missing paths", () => {

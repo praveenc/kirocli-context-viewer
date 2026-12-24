@@ -40,7 +40,7 @@ export function readLockPid(sessionDir: string, fs: FsPort): number | null {
   return pidFromJson(fs.readFile(join(sessionDir, ".lock")));
 }
 
-export interface LiveStateOptions {
+interface LiveStateOptions {
   leasePid?: number | null;
   lockPid?: number | null;
   mtimeMs: number;

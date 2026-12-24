@@ -29,7 +29,7 @@ export interface RankRow {
 const STEERING_TYPES = new Set(["steering.global", "steering.workspace", "resource.agent_file"]);
 
 /** In-window blocks of the main session: the only blocks that take space in the window. */
-export function consumers(blocks: Block[]): Block[] {
+function consumers(blocks: Block[]): Block[] {
   return blocks.filter((b) => b.inWindow && b.scope === "main");
 }
 
@@ -38,7 +38,7 @@ function str(v: unknown): string | undefined {
 }
 
 /** The group name of a block for one kind, or undefined when the block does not belong to it. */
-export function groupKey(b: Block, kind: RankKind): string | undefined {
+function groupKey(b: Block, kind: RankKind): string | undefined {
   switch (kind) {
     case "block":
       return b.id;
@@ -56,14 +56,14 @@ export function groupKey(b: Block, kind: RankKind): string | undefined {
 }
 
 /** Provenance of a sum: the weakest member decides. */
-export function sumProvenance(blocks: Block[]): Provenance {
+function sumProvenance(blocks: Block[]): Provenance {
   if (blocks.every((b) => b.provenance.tokens === "reported")) return "reported";
   if (blocks.every((b) => b.provenance.tokens !== "estimated")) return "derived";
   return "estimated";
 }
 
 /** Tokens descending, then the tie key ascending (plain code-unit order), then the key. */
-export function compareRows(a: RankRow & { tie: string }, b: RankRow & { tie: string }): number {
+function compareRows(a: RankRow & { tie: string }, b: RankRow & { tie: string }): number {
   if (a.tokens !== b.tokens) return b.tokens - a.tokens;
   if (a.tie !== b.tie) return a.tie < b.tie ? -1 : 1;
   return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
