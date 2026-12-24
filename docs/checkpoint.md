@@ -15,8 +15,9 @@ Updated: 2026-12-24 17:10 UTC. Read this first when you resume. Then read `docs/
 | #16 | #24 | merged | AC-26 legend names do not overlap counts (adds 1320, 1760 px) | D-70 |
 | #17 | #25 | merged | AC-26 type icons keep their width | D-71 |
 | #18 | #26 | merged | AC-20 Open run button does not cover the title | D-72 |
-| #19 | #27 | open | AC-20 every picker option can be seen and clicked | D-73 |
-| #20, #21 | | not started | | |
+| #19 | #27 | merged | AC-20 every picker option can be seen and clicked | D-73 |
+| #20 | #28 | open | AC-12 every turn label is complete | D-74 |
+| #21 | | not started | | |
 - `npm run verify` exits 0 with all 30 criteria, 197 tests.
 - `main` is the only branch. Rebase merges only, and head branches are deleted after merge (D-55). The ruleset `main-only` blocks deletion and force pushes to `main`.
 
