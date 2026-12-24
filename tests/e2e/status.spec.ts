@@ -90,7 +90,7 @@ test("AC-26 filters and the drill-down work from the keyboard", async ({ page, k
   await expect(page.getByTestId("drilldown")).toHaveCount(0);
   // Clear the filter with the keyboard.
   await search.focus();
-  await page.keyboard.press("Control+A");
+  await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.press("Backspace");
   await expect(page.getByTestId("filter-summary")).toHaveText(/^35 of 35 blocks/);
 });
