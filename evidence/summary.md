@@ -1,21 +1,21 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-24T19:58:37.204Z
-- Commit: 5830cd2d67dd2c9662d1596f2a7179a2f08add2b
+- Date: 2026-12-24T20:06:32.261Z
+- Commit: c52d6751b5d041d27ef83f0bb2a0c172a0110385
 - Node: v24.18.0
 - Scope: all (30 criteria required)
-- Overall: FAIL
+- Overall: PASS
 
 ## Steps
 
 | Step | Result | Duration | Note |
 |---|---|---|---|
-| tsc | fail | 2.7 s | exit 2 |
-| eslint | pass | 1.9 s |  |
+| tsc | pass | 2.8 s |  |
+| eslint | pass | 2.1 s |  |
 | fixture lock | pass | 0.0 s |  |
-| vitest | pass | 8.1 s |  |
-| build | pass | 1.6 s |  |
-| playwright | pass | 78.0 s |  |
+| vitest | pass | 8.4 s |  |
+| build | pass | 2.0 s |  |
+| playwright | pass | 79.0 s |  |
 
 ## Criteria
 
@@ -50,7 +50,7 @@
 | AC-27 | The startup budget lists every always-on block of the golden session with the right sizes | End-to-end | M4 | passed | 12/12 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-28 | kcv doctor reports unknown types and missing fields for the drift fixture and prints no content | Integration | M1 | passed | 4/4 | [vitest.json](vitest.json) |
 | AC-29 | The activity feed shows pass, fail and denied tool calls, a skill load, a steering inclusion and a sub-agent run for the golden session | End-to-end | M4 | passed | 1/1 | [playwright.json](playwright.json) |
-| AC-30 | Type check, lint and the dependency rule (src/core imports neither src/server nor src/web) pass | Static | M0 | failed | 13/13 | [vitest.json](vitest.json) |
+| AC-30 | Type check, lint and the dependency rule (src/core imports neither src/server nor src/web) pass | Static | M0 | passed | 13/13 | [vitest.json](vitest.json) |
 
 ## Counts
 

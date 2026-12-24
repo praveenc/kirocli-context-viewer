@@ -6,7 +6,7 @@ import { compileManifest } from "../../src/core/manifest/index.js";
 
 const manifest = compileManifest({ ...BUILTIN_MANIFEST, windowSizes: { "model-a": 200_000 } });
 const size = (model: string, windowTokens?: number) => {
-  const session = { title: "", agent: "", model, effort: "", workspace: "", ...(windowTokens ? { windowTokens } : {}) };
+  const session = { id: "sess_00000000-0000-4000-8000-000000000000", title: "", agent: "", model, effort: "", workspace: "", ...(windowTokens ? { windowTokens } : {}) };
   const w = view(createLedger({ manifest, session })).window;
   return [w.sizeTokens, w.sizeProvenance];
 };
