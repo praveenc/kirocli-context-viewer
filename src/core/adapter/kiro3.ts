@@ -9,7 +9,7 @@ type Obj = Record<string, unknown>;
 export const ADAPTER_ID = "kiro-cli-3.x";
 
 /** Event types the adapter knows. Anything else becomes an `unknown` event. */
-export const KNOWN_TYPES = [
+const KNOWN_TYPES = [
   "agent_note",
   "user",
   "turn_start",
@@ -33,7 +33,7 @@ export const KNOWN_TYPES = [
 const KNOWN = new Set<string>(KNOWN_TYPES);
 
 /** Required payload fields per type (ledger contract section 3). */
-export const REQUIRED: Record<string, readonly string[]> = {
+const REQUIRED: Record<string, readonly string[]> = {
   user: ["content"],
   assistant: ["content"],
   tool_call: ["toolCallId", "toolName"],

@@ -41,9 +41,6 @@ const P: Record<string, string> = {
   // controls
   x: "M18 6 6 18M6 6l12 12",
   home: "M3 10.5 12 3l9 7.5M5 9v12h14V9M10 21v-6h4v6",
-  chevron: "M9 18l6-6-6-6",
-  eye: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6",
-  filter: "M22 3H2l8 9.5V19l4 2v-8.5z",
   refresh: "M23 4v6h-6M1 20v-6h6M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15",
 };
 
@@ -55,5 +52,3 @@ export function Icon({ name, size = 16, title }: { name: string; size?: number; 
     </svg>
   );
 }
-
-export const ICON_NAMES = Object.keys(P);

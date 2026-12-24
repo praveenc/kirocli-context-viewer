@@ -11,7 +11,7 @@ import { BUILTIN_MANIFEST } from "../core/manifest/builtin.js";
 const MAX_LINE = 8 * 1024 * 1024;
 const MAX_SPILL = 4 * 1024 * 1024;
 
-export interface ContentResponse {
+interface ContentResponse {
   id: string;
   type: string;
   title: string;
@@ -25,7 +25,7 @@ export interface ContentResponse {
   spill?: { name: string; url: string };
 }
 
-export type ContentResult = { ok: true; body: ContentResponse } | { ok: false; status: number; reason: string };
+type ContentResult = { ok: true; body: ContentResponse } | { ok: false; status: number; reason: string };
 
 function describe(b: Block): string {
   const t = BUILTIN_MANIFEST.types.find((x) => x.id === b.type);

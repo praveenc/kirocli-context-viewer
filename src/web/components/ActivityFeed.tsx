@@ -22,7 +22,7 @@ const KINDS: Record<ActivityKind, { icon: string; label: string }> = {
   revert: { icon: "refresh", label: "Revert" },
 };
 
-export function activityName(a: ActivityItem): string {
+function activityName(a: ActivityItem): string {
   switch (a.kind) {
     case "tool":
       return a.tool ?? "tool";

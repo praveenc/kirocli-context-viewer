@@ -1,7 +1,7 @@
 // Token estimation (spec section 5, NFR-M2). kiro-cli writes no token counts, so per-block tokens
 // are estimated from characters. A real tokenizer can register for a model id later.
 
-export interface EstimateContext {
+interface EstimateContext {
   /** Characters per token implied by the latest breakdown, or the default before one exists. */
   ratio: number;
   model: string;

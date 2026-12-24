@@ -44,9 +44,9 @@ function MultiPick<T extends string | number>({ name, label, options, selected, 
   );
 }
 
-export const STATUS_OPTIONS = ["ok", "failed", "denied", "cancelled", "missing", "pending", "none"];
+const STATUS_OPTIONS = ["ok", "failed", "denied", "cancelled", "missing", "pending", "none"];
 
-export function scopeLabel(agent: string, id: string): string {
+function scopeLabel(agent: string, id: string): string {
   return `${agent} (…${id.slice(-4)})`;
 }
 

@@ -9,7 +9,7 @@ import { listSessions } from "../core/store/discovery.js";
 import { nodeFs, type FsPort } from "../core/store/fsport.js";
 import { LineFramer } from "../core/tail/framer.js";
 
-export interface KeyDrift {
+interface KeyDrift {
   type: string;
   key: string;
   jsonType: string;
@@ -62,7 +62,7 @@ export interface Reconciliation {
   duplicateIds?: Record<string, number>;
 }
 
-export interface DoctorOptions {
+interface DoctorOptions {
   fs?: FsPort;
   limit?: number;
   now?: number;

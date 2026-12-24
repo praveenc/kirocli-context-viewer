@@ -17,7 +17,7 @@ import type { Block, SessionHeader } from "../core/types.js";
 import { diff, remember, snapshotOf, type Sent } from "./delta.js";
 import { SECURITY_HEADERS } from "./guards.js";
 
-export const HEARTBEAT_MS = 500;
+const HEARTBEAT_MS = 500;
 const RING = 512;
 const GRACE_MS = 10_000;
 const LOAD_CHUNK = 4 * 1024 * 1024;
@@ -43,7 +43,7 @@ export function openStream(res: ServerResponse): void {
   res.write("retry: 1000\n\n");
 }
 
-export class Follower extends EventEmitter {
+class Follower extends EventEmitter {
   st!: LedgerState;
   private sent!: Sent;
   private last!: LedgerView;
@@ -222,10 +222,6 @@ export class Follower extends EventEmitter {
 
   currentView(): LedgerView {
     return this.last;
-  }
-
-  manifestVersion(): string {
-    return this.manifest.version;
   }
 
   private headerCache: HeaderCache | undefined;
