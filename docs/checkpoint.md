@@ -1,23 +1,19 @@
 # Checkpoint
 
-Updated: 2026-12-24 00:20 UTC. Read this first when you resume. Then read `docs/tasks.md` and `docs/decisions.md`, and run `npm run verify`.
+Updated: 2026-12-24 00:40 UTC. Read this first when you resume. Then read `docs/tasks.md` and `docs/decisions.md`, and run `npm run verify`.
 
 ## State
 
-- M0 to M5 are done. Every task in `docs/tasks.md` is ticked except T5.6, which the owner does.
-- `npm run verify` exits 0. All 30 acceptance criteria pass, with 164 tests and 0 failures. `evidence/summary.md` has one row per criterion.
-- Branches are stacked in order and pushed: `main`, then `feat/m0-foundations`, `feat/m1-read-path`, `feat/m2-context-model`, `feat/m3-server`, `feat/m4-ui`, `feat/m5-release`. The current branch is `feat/m5-release`. Tag `v0.1.0` is local only (D-54).
-- There is one Conventional Commit per task. All git commands run in the `my-git-workspace` container at `/workspace/repos/kirocli-context-viewer`.
+Released. M0 to M5 are merged into `main` (PRs #1 to #6), and tag `v0.1.0` is on the merged M5 commit (49d5f5c).
+
+- Every task in `docs/tasks.md` is ticked. T5.6 is the owner's review: 3 blocking findings and 1 note were fixed (D-57, D-58 and the reset fix), and the 2 non-blocking notes were fixed after it (D-59, D-60).
+- `npm run verify` exits 0 with all 30 criteria, 180 tests.
+- `main` is the only branch. The repository allows rebase merges only and deletes a head branch after its merge (D-55).
+- The review report is at `/home/pchamart/shared/kiroom/reports/kirocli-context-viewer-review-2026-12-24.md`.
 
 ## Next step
 
-PRs #1 to #5 are merged. The T5.6 review (`/home/pchamart/shared/kiroom/reports/kirocli-context-viewer-review-2026-12-24.md`) found 3 blocking problems. All 3 are fixed on `feat/m5-release`, plus the nested-redaction note:
-
-1. Reset applied the trace twice: fixed in the tailer and the follower, with new AC-04 tests.
-2. Startup budget showed the latest anchor: the ledger now keeps a first-anchor copy (D-57).
-3. Missing provenance on the headline and other numbers: fixed (D-58).
-
-`npm run verify` passes, 178 tests. Remaining: CI on PR #6, the owner's go-ahead, rebase-merge PR #6, then tag `v0.1.0` on the merged commit and push it.
+None in scope. M6 (findings rules, FR-17) is not approved. A later change goes on a new `(feat|fix|refactor)/<name>` branch with a PR to `main`.
 
 ## Where things are
 
