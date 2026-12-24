@@ -1,6 +1,6 @@
 # Checkpoint
 
-Updated: 2026-12-24 20:45 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
+Updated: 2026-12-24 21:10 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
 
 ## State
 
@@ -51,7 +51,9 @@ Progress on the review fixes (branch names `fix/`, `feat/` or `refactor/` only; 
 | #40 | #59 | merged | AC-30 static: no unused exports, no unused CSS classes | D-87 |
 | #41 | #60 | merged | AC-30 static: one session id pattern, one provenance helper | D-88 |
 | #42 | #61 | merged | AC-01 heartbeat lists nothing; AC-12 one-pass tool counts | D-89 |
-| #43 to #51 | | not started | | |
+| #43 | #62 | merged | AC-30 static: spec routes, AC ids in test names, stale wording | D-90 |
+| #44 | #63 | merged | AC-07 window size provenance (unit) | D-91 |
+| #45 to #51 | | not started | | |
 
 The layout bugs #13 to #21 are fixed (table below) and released in v0.2.1.
 
@@ -117,6 +119,7 @@ Audit material (git-ignored, local only):
 
 - Before/after screenshots: `tmp/tools/shots.sh <tag>` builds and writes `tmp/shots/<tag>/`; `tmp/tools/diff.sh <a> <b>` prints a pixel diff per image. Both copy a `zz-*.spec.ts` into `tests/e2e/` and remove it. Two runs of one build differ in a relative time ("5 s ago") and a 13 px strip in 1920-f02; that is noise.
 - Do not run `git pull` before the PR merge has really happened: a failed CI skips the merge, and the stash then conflicts with main. Check the merge result first.
+- Gate the commit and PR steps on `npm run verify` exit 0. On PR #63 a tsc failure in a new test still opened the PR, because the chain did not check the exit code.
 - The AC-22 drill-down bench was near its 100 ms limit on the CI runner (up to 107.8 ms). CI now uses 130 ms (D-77). Locally it is 63 to 92 ms.
 
 - fast-check 5 returns a promise from `fc.assert`. An unawaited assert passes every test. A lint rule now requires `await` (D-35).
