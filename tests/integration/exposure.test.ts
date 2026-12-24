@@ -35,7 +35,17 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+/** Listening addresses of this process on `port`: /proc on Linux, lsof on macOS (#48). */
 function listeners(port: number): string[] {
+  if (process.platform === "darwin") {
+    const r = spawnSync("lsof", ["-nP", "-a", `-iTCP:${port}`, "-sTCP:LISTEN", "-p", String(process.pid), "-F", "n"], { encoding: "utf8" });
+    if (r.error) throw new Error(`lsof is needed for the bind check on macOS: ${r.error.message}`);
+    return r.stdout
+      .split("\n")
+      .filter((l) => l.startsWith("n"))
+      .map((l) => l.slice(1, l.lastIndexOf(":")).replace(/^\[(.*)\]$/, "ipv6:$1"));
+  }
+  if (process.platform !== "linux") throw new Error(`the bind check supports Linux and macOS, not ${process.platform}`);
   const out: string[] = [];
   for (const f of ["/proc/net/tcp", "/proc/net/tcp6"]) {
     let text: string;
@@ -84,7 +94,7 @@ describe("exposure sweep", () => {
       "",
       "## Listening sockets of a running server",
       "",
-      `From /proc/net/tcp and tcp6 for the server's port: ${procListeners.join(", ") || "none found"}.`,
+      `From the socket table (/proc/net/tcp and tcp6 on Linux, lsof on macOS) for the server's port: ${procListeners.join(", ") || "none found"}.`,
       "",
       "```",
       ss.status === 0 ? ss.stdout.trim().replace(/users:\(.*\)/, "") : "ss is not available on this host",
@@ -95,9 +105,7 @@ describe("exposure sweep", () => {
     ].join("\n");
     writeEvidence("exposure.md", md);
     expect(bad).toEqual([]);
-    if (process.platform === "linux") {
-      expect(procListeners.length).toBeGreaterThan(0);
-      expect(procListeners.every((a) => a === "127.0.0.1")).toBe(true);
-    }
+    expect(procListeners.length).toBeGreaterThan(0);
+    expect(procListeners.every((a) => a === "127.0.0.1")).toBe(true);
   });
 });

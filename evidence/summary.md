@@ -1,7 +1,7 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-24T20:33:01.230Z
-- Commit: aad1bdf9ac58f9ffb672d1ca2a44895ea23f0110
+- Date: 2026-12-24T20:38:31.840Z
+- Commit: e0fa50901c5b297bbff99d8036d9eaacf510ca6b
 - Node: v24.18.0
 - Scope: all (30 criteria required)
 - Overall: PASS
@@ -10,12 +10,12 @@
 
 | Step | Result | Duration | Note |
 |---|---|---|---|
-| tsc | pass | 2.7 s |  |
-| eslint | pass | 1.9 s |  |
+| tsc | pass | 3.1 s |  |
+| eslint | pass | 2.1 s |  |
 | fixture lock | pass | 0.0 s |  |
-| vitest | pass | 11.7 s |  |
+| vitest | pass | 13.0 s |  |
 | build | pass | 1.6 s |  |
-| playwright | pass | 77.1 s |  |
+| playwright | pass | 81.3 s |  |
 
 ## Criteria
 
