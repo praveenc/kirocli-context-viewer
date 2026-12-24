@@ -15,8 +15,9 @@ export function TopConsumers(): JSX.Element | null {
   const [expanded, setExpanded] = useState(false);
   const blocks = data?.blocks;
   const limit = expanded ? 20 : 5;
-  const rows = useMemo(() => (blocks ? rank(blocks, kind, limit) : []), [blocks, kind, limit]);
-  const available = useMemo(() => (blocks ? rank(blocks, kind, 21).length : 0), [blocks, kind]);
+  const ranked = useMemo(() => (blocks ? rank(blocks, kind, 21) : []), [blocks, kind]);
+  const rows = useMemo(() => ranked.slice(0, limit), [ranked, limit]);
+  const available = ranked.length;
   if (!data) return null;
   const sessionId = data.id;
 

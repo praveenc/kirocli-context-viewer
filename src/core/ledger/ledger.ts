@@ -999,17 +999,22 @@ export function view(st: LedgerState): LedgerView {
   const turns: TurnSummary[] = [];
   let prevModel = st.session.model;
   let prevAgent = st.session.agent;
+  const toolsByTurn = new Map<number, TurnSummary["tools"]>();
+  for (const c of st.main.calls.values()) {
+    let n = toolsByTurn.get(c.turn);
+    if (!n) {
+      n = { total: 0, ok: 0, failed: 0, denied: 0, cancelled: 0, missing: 0, pending: 0 };
+      toolsByTurn.set(c.turn, n);
+    }
+    n.total += 1;
+    n[c.status] += 1;
+  }
   for (const t of st.turns) {
     const model = st.firstModel.get(t.index) ?? prevModel;
     const agent = st.firstAgent.get(t.index) ?? prevAgent;
     prevModel = model;
     prevAgent = agent;
-    const tools = { total: 0, ok: 0, failed: 0, denied: 0, cancelled: 0, missing: 0, pending: 0 };
-    for (const c of st.main.calls.values()) {
-      if (c.turn !== t.index) continue;
-      tools.total += 1;
-      tools[c.status] += 1;
-    }
+    const tools = { ...(toolsByTurn.get(t.index) ?? { total: 0, ok: 0, failed: 0, denied: 0, cancelled: 0, missing: 0, pending: 0 }) };
     const s: TurnSummary = {
       index: t.index,
       credits: t.credits,
