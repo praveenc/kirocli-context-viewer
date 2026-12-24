@@ -10,7 +10,12 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    # The viewer supports Linux and macOS, so the gate runs on both (#48).
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,6 +44,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: evidence
+          name: evidence-${{ matrix.os }}
           path: evidence/
           if-no-files-found: warn
