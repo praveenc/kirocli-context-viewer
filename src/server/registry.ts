@@ -89,8 +89,10 @@ export class Follower extends EventEmitter {
     const tailOpts: ConstructorParameters<typeof Tailer>[1] = { startOffset: offset, startLine: line };
     if (ino !== undefined) tailOpts.ino = ino;
     if (this.opts.pollMs !== undefined) tailOpts.pollMs = this.opts.pollMs;
-    this.main = new Tailer(this.entry.messagesPath, tailOpts);
-    this.main.on("lines", (ls) => {
+    const main = new Tailer(this.entry.messagesPath, tailOpts);
+    this.main = main;
+    main.on("lines", (ls) => {
+      if (this.main !== main) return; // a tailer replaced by a rebuild
       applyLines(this.st, ls);
       this.schedule();
     });
@@ -140,6 +142,7 @@ export class Follower extends EventEmitter {
     if (this.children.has(id) || !SUB_ID.test(id)) return;
     const t = new Tailer(join(this.entry.dir, "sub-executions", `${id}.jsonl`), this.opts.pollMs !== undefined ? { pollMs: this.opts.pollMs } : {});
     t.on("lines", (ls) => {
+      if (this.children.get(id) !== t) return; // a tailer replaced by a rebuild
       applyLines(this.st, ls, id);
       this.schedule();
     });
