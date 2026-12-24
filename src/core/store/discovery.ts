@@ -62,6 +62,43 @@ function readMeta(dir: string, id: string, fs: FsPort): SessionMeta {
 
 const RANK: Record<LiveState, number> = { live: 0, recent: 1, idle: 2 };
 
+/** Builds the entry of one session directory, or null when it is not a listable session. */
+function readEntry(
+  home: string,
+  dir: string,
+  id: string,
+  fs: FsPort,
+  now: number,
+  alive: ((pid: number) => boolean) | undefined,
+): SessionEntry | null {
+  if (!fs.stat(dir)?.isDirectory) return null;
+  const messagesPath = join(dir, "messages.jsonl");
+  const st = fs.stat(messagesPath);
+  if (!st || !st.isFile) return null; // D-21
+  const live = liveState({
+    leasePid: readLeasePid(home, id, fs),
+    lockPid: readLockPid(dir, fs),
+    mtimeMs: st.mtimeMs,
+    now,
+    ...(alive ? { alive } : {}),
+  });
+  return {
+    id,
+    dir,
+    messagesPath,
+    size: st.size,
+    mtimeMs: st.mtimeMs,
+    meta: readMeta(dir, id, fs),
+    live,
+    subExecutions: listSubExecutions(dir, fs),
+  };
+}
+
+/** Rebuilds the entry of a session whose directory is already known, without listing the store. */
+export function refreshSession(home: string, known: SessionEntry, opts: DiscoveryOptions = {}): SessionEntry | null {
+  return readEntry(home, known.dir, known.id, opts.fs ?? nodeFs, opts.now ?? Date.now(), opts.alive);
+}
+
 export function listSessions(home: string, opts: DiscoveryOptions = {}): SessionEntry[] {
   const fs = opts.fs ?? nodeFs;
   const now = opts.now ?? Date.now();
@@ -73,28 +110,8 @@ export function listSessions(home: string, opts: DiscoveryOptions = {}): Session
     if (!fs.stat(wsDir)?.isDirectory) continue;
     for (const id of fs.readdir(wsDir)) {
       if (!SESSION_ID_RE.test(id)) continue;
-      const dir = join(wsDir, id);
-      if (!fs.stat(dir)?.isDirectory) continue;
-      const messagesPath = join(dir, "messages.jsonl");
-      const st = fs.stat(messagesPath);
-      if (!st || !st.isFile) continue; // D-21
-      const live = liveState({
-        leasePid: readLeasePid(home, id, fs),
-        lockPid: readLockPid(dir, fs),
-        mtimeMs: st.mtimeMs,
-        now,
-        ...(opts.alive ? { alive: opts.alive } : {}),
-      });
-      entries.push({
-        id,
-        dir,
-        messagesPath,
-        size: st.size,
-        mtimeMs: st.mtimeMs,
-        meta: readMeta(dir, id, fs),
-        live,
-        subExecutions: listSubExecutions(dir, fs),
-      });
+      const entry = readEntry(home, join(wsDir, id), id, fs, now, opts.alive);
+      if (entry) entries.push(entry);
     }
   }
   return entries.sort((a, b) => RANK[a.live] - RANK[b.live] || b.mtimeMs - a.mtimeMs || a.id.localeCompare(b.id));
