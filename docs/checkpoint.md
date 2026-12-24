@@ -1,6 +1,6 @@
 # Checkpoint
 
-Updated: 2026-12-24 20:15 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
+Updated: 2026-12-24 20:45 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
 
 ## State
 
@@ -37,7 +37,7 @@ Updated: 2026-12-24 20:15 UTC. Read this first when you resume. Then read `docs/
 
 Fix issues #33 to #51, one branch and PR each, in issue order. Each fix adds its regression test, and the guard tests listed in the review report. The full review, the items that need an owner decision (S9, R1 to R9) and the guard test plan are in `/home/pchamart/shared/kiroom/reports/kirocli-context-viewer-project-review-2026-12-24.md`. The owner decided S9 and R1 to R9 (table in the report): they are issues #44 to #51. R2 and R5 need no change (D-79). Issue bodies are in `tmp/review-issues/`.
 
-Progress on the review fixes (one PR each, rebase merge, `tmp/tools/merge.sh <pr> <next-branch>` waits for CI, merges and starts the next branch):
+Progress on the review fixes (branch names `fix/`, `feat/` or `refactor/` only; one PR each, rebase merge, `tmp/tools/merge.sh <pr> <next-branch>` waits for CI, merges and starts the next branch):
 
 | Issue | PR | State | Test | Decision |
 |---|---|---|---|---|
@@ -49,7 +49,9 @@ Progress on the review fixes (one PR each, rebase merge, `tmp/tools/merge.sh <pr
 | #38 | #57 | merged | AC-30 static: tests write evidence only through writeEvidence | D-85 |
 | #39 | #58 | merged | AC-12 a counted request number is tagged derived | D-86 |
 | #40 | #59 | merged | AC-30 static: no unused exports, no unused CSS classes | D-87 |
-| #41 to #51 | | not started | | |
+| #41 | #60 | merged | AC-30 static: one session id pattern, one provenance helper | D-88 |
+| #42 | #61 | merged | AC-01 heartbeat lists nothing; AC-12 one-pass tool counts | D-89 |
+| #43 to #51 | | not started | | |
 
 The layout bugs #13 to #21 are fixed (table below) and released in v0.2.1.
 
