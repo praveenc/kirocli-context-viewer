@@ -1,6 +1,6 @@
 # Checkpoint
 
-Updated: 2026-12-24 22:30 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
+Updated: 2026-12-24 23:00 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
 
 ## State
 
@@ -57,7 +57,10 @@ Progress on the review fixes (branch names `fix/`, `feat/` or `refactor/` only; 
 | #46 | #66 | merged | AC-13 docs manifest examples match a fixture; removed keys rejected | D-93 |
 | #47 | #67 | merged | AC-11 sub-agent summary uses the weakest tag of its rows | D-94 |
 | #48 | #68 | merged | AC-16 bind check on macOS (lsof); `verify-macos.yml` after merge, not on PRs | D-95 |
-| #49 to #51 | | not started | | |
+| #49 | #69 | merged | AC-28 top bar shows kcv version and checked Kiro CLI version | D-96 |
+| #70 | #71 | merged | AC-30 static: no Control+A, no case-only twins of fixture paths | D-97 |
+| #50, #51 | | not started | | |
+| macOS AC-22 | | needs an owner decision | the macOS runner measured 133.9 ms (CI limit 130 ms) | |
 | #65 | | needs an owner decision (load-time limit) | found while fixing #45: quadratic load with no compaction | |
 
 The layout bugs #13 to #21 are fixed (table below) and released in v0.2.1.
