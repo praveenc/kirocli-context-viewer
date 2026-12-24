@@ -120,7 +120,7 @@ You can add or change block types without changing the code. Write a file at `~/
 }
 ```
 
-The viewer loads the file again when you save it. A new type is checked before the built-in types. An entry with a built-in id changes only the fields it names, for example the color. If the file is not valid, the viewer keeps the built-in types and shows the reason in the top bar. [`src/core/manifest/builtin.ts`](../src/core/manifest/builtin.ts) lists the built-in types, the match keys and the icon names.
+The viewer loads the file again when you save it. A new type is checked before the built-in types. An entry with a built-in id changes only the fields it names, for example the color. If the file is not valid, the viewer keeps the built-in types and shows the reason in the top bar. [`src/core/manifest/builtin.ts`](../src/core/manifest/builtin.ts) lists the built-in types, the match keys and the icon names. The `where` keys are the fields that file lists for each event, for example `tool`, `toolName`, `server`, `skillLoad` and `success` for `tool_result`. A key that is not in the list for the event never matches. You cannot set the size or the title of a block: the keys `charsFrom` and `titleFrom` are not valid.
 
 ## Limits
 

@@ -22,6 +22,11 @@ export interface CompiledManifest {
 const GROUPS: readonly GroupId[] = ["always-on", "on-demand", "conversation", "tool-io", "other"];
 const ID_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+/** Keys that earlier versions accepted but never used (issue #46). A manifest with one is rejected. */
+const REMOVED_KEYS: Record<string, string> = {
+  charsFrom: "is not supported: the size of a block is always the character count of its event content",
+  titleFrom: "is not supported: the viewer makes each title from the event (the tool and its main argument)",
+};
 const KEY_RE = /^[A-Za-z][A-Za-z0-9_.]{0,63}$/;
 const MAX_TYPES = 200;
 const MAX_BYTES = 256 * 1024;
@@ -57,8 +62,8 @@ function validMatch(m: unknown, path: string): ManifestMatch {
 /** Validate one type. `partial` allows an override of a built-in type that names only some fields. */
 function validType(t: unknown, path: string, base?: BlockTypeDef): BlockTypeDef {
   if (!isObj(t)) fail(path, "must be an object");
-  const allowed = new Set(["id", "group", "label", "icon", "color", "category", "match", "charsFrom", "titleFrom", "description"]);
-  for (const k of Object.keys(t)) if (!allowed.has(k)) fail(`${path}.${k}`, "unknown key");
+  const allowed = new Set(["id", "group", "label", "icon", "color", "category", "match", "description"]);
+  for (const k of Object.keys(t)) if (!allowed.has(k)) fail(`${path}.${k}`, Object.hasOwn(REMOVED_KEYS, k) ? REMOVED_KEYS[k]! : "unknown key");
   const merged: Record<string, unknown> = { ...(base ?? {}), ...t };
   if (typeof merged.id !== "string" || !ID_RE.test(merged.id)) fail(`${path}.id`, "must match ^[a-z0-9][a-z0-9._-]{0,63}$");
   if (!(GROUPS as readonly unknown[]).includes(merged.group)) fail(`${path}.group`, `must be one of ${GROUPS.join(", ")}`);
@@ -79,11 +84,10 @@ function validType(t: unknown, path: string, base?: BlockTypeDef): BlockTypeDef 
       ? merged.match.map((m, i) => validMatch(m, `${path}.match[${i}]`))
       : validMatch(merged.match, `${path}.match`);
   }
-  for (const k of ["charsFrom", "titleFrom", "description"] as const) {
-    const v = merged[k];
-    if (v === undefined) continue;
-    if (typeof v !== "string" || v.length > 200) fail(`${path}.${k}`, "must be a string of at most 200 characters");
-    def[k] = v;
+  const d = merged.description;
+  if (d !== undefined) {
+    if (typeof d !== "string" || d.length > 200) fail(`${path}.description`, "must be a string of at most 200 characters");
+    def.description = d;
   }
   return def;
 }
