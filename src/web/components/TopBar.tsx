@@ -1,8 +1,7 @@
 // Top bar: the current session, the stream state and the session credits (D-02: credits are in
 // the main live view). The session picker (FR-1) opens from here.
-import { useEffect, type JSX } from "react";
-import { fmtAgo, fmtCredits, fmtPct } from "../lib/format.js";
-import { follow, go, loadSessions } from "../lib/api.js";
+import type { JSX } from "react";
+import { fmtCredits } from "../lib/format.js";
 import { setState, useStore } from "../lib/store.js";
 import { Icon } from "./Icon.js";
 import { Prov } from "./common.js";
@@ -66,98 +65,26 @@ export function Credits(): JSX.Element | null {
   );
 }
 
-export function Picker(): JSX.Element | null {
-  const open = useStore((s) => s.pickerOpen);
-  const sessions = useStore((s) => s.sessions);
-  const err = useStore((s) => s.sessionsError);
-  const current = useStore((s) => s.currentId);
-  useEffect(() => {
-    if (!open) return;
-    void loadSessions();
-    const t = window.setInterval(() => void loadSessions(), 3000);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setState({ pickerOpen: false });
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.clearInterval(t);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-  if (!open) return null;
-  const pick = (id: string) => {
-    setState({ pickerOpen: false });
-    go(id);
-    follow(id);
-  };
-  return (
-    <div className="picker" role="dialog" aria-label="Sessions" data-testid="picker">
-      <div className="panel-head">
-        <h2>Sessions on this host</h2>
-        <button type="button" className="btn small" onClick={() => setState({ pickerOpen: false })} aria-label="Close">
-          <Icon name="x" />
-        </button>
-      </div>
-      {err && <p className="note warn-note">{err}</p>}
-      {!sessions.length && !err && <p className="empty">No Kiro CLI sessions with a trace were found.</p>}
-      {sessions.length > 0 && (
-        <table>
-          <thead>
-            <tr>
-              <th>State</th>
-              <th>Session</th>
-              <th>Agent</th>
-              <th>Model</th>
-              <th>Workspace</th>
-              <th>Last activity</th>
-              <th className="r">Context</th>
-              <th className="r">Credits</th>
-            </tr>
-          </thead>
-          <tbody>
-            {sessions.map((s) => (
-              <tr key={s.id} className={s.id === current ? "sel" : undefined} data-session={s.id}>
-                <td>
-                  <span className={`badge ${s.live === "live" ? "ok" : ""}`}>{s.live}</span>
-                </td>
-                <td>
-                  <button type="button" className="linklike" onClick={() => pick(s.id)}>
-                    {s.title || s.id}
-                  </button>
-                </td>
-                <td>{s.agent}</td>
-                <td>
-                  {s.model}
-                  {s.effort && <span className="muted"> · {s.effort}</span>}
-                </td>
-                <td className="mono">{s.workspace}</td>
-                <td>{fmtAgo(s.lastActivity)}</td>
-                <td className="r">{s.contextPct === null ? "—" : <>{fmtPct(s.contextPct)} <Prov p="reported" compact /></>}</td>
-                <td className="r">{s.credits ? <>{fmtCredits(s.credits.total)} <Prov p="reported" compact /></> : fmtCredits(null)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </div>
-  );
-}
-
 export function TopBar(): JSX.Element {
   const header = useStore((s) => s.data?.header);
   const manifestError = useStore((s) => s.manifestError);
+  const current = useStore((s) => s.currentId);
   return (
     <header className="topbar">
       <h1>Kiro CLI context viewer</h1>
-      <button type="button" className="btn" onClick={() => setState((s) => ({ pickerOpen: !s.pickerOpen }))} aria-haspopup="dialog" data-testid="open-picker">
-        <Icon name="list" />
-        {header ? header.title || header.id : "Choose a session"}
-      </button>
+      {current && (
+        <button type="button" className="btn" onClick={() => setState((s) => ({ pickerOpen: !s.pickerOpen }))} aria-haspopup="dialog" data-testid="open-picker" title="Choose another session">
+          <Icon name="list" />
+          {header ? header.title || header.id : "Sessions"}
+        </button>
+      )}
       {header && (
         <span className="muted" data-testid="session-meta">
           {header.agent} · {header.model}
           {header.effort && ` · effort ${header.effort}`}
         </span>
       )}
-      <StreamStatus />
+      {current && <StreamStatus />}
       <span className="spacer" />
       {manifestError && (
         <span className="badge failed" title={manifestError}>
