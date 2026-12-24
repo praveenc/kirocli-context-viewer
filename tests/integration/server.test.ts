@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync, truncateSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync, statSync, truncateSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Block, Delta, Snapshot } from "../../src/core/types.js";
@@ -150,6 +150,18 @@ describe("content and redaction", () => {
   it("AC-15 titles in the stream are redacted", async () => {
     const text = JSON.stringify(await blocks(sid()));
     for (const x of secrets()) expect(text).not.toContain(x.value);
+  });
+
+  it("AC-15 a spill file written after the session opens gets its link (#34)", async () => {
+    const out = join(home, listing().fixtures["f02-tools"]!.path, "tool-outputs");
+    const files = readdirSync(out).map((n) => [n, readFileSync(join(out, n))] as const);
+    for (const [n] of files) rmSync(join(out, n));
+    expect((await blocks(id("f02-tools"))).length).toBeGreaterThan(0);
+    for (const [n, body] of files) writeFileSync(join(out, n), body);
+    const b = (await blocks(id("f02-tools"))).find((x) => x.meta.spill);
+    expect(b, "the result names its spill file").toBeTruthy();
+    const r = JSON.parse((await get(s.port, `/api/sessions/${id("f02-tools")}/blocks/${encodeURIComponent(b!.id)}`)).body) as { spill?: { url: string } };
+    expect(r.spill?.url).toMatch(/\/spill\//);
   });
 
   it("AC-15 a spill file is linked, redacted and readable only by its listed name", async () => {
