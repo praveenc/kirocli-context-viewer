@@ -3,6 +3,8 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from "node:net";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { viewerVersion } from "../core/version.js";
+import { CHECKED_KIRO_CLI } from "../core/adapter/kiro3.js";
 import { ManifestWatcher } from "../core/manifest/watch.js";
 import { listSessions } from "../core/store/discovery.js";
 import { nodeFs, type FsPort } from "../core/store/fsport.js";
@@ -81,7 +83,7 @@ export function createApp(o: AppOptions): App {
     }
     if (path === "/api/manifest") {
       const m = registry.currentManifest();
-      const body: Record<string, unknown> = { version: m.version, manifest: m.manifest };
+      const body: Record<string, unknown> = { version: m.version, manifest: m.manifest, viewerVersion: viewerVersion(), checkedKiroCli: CHECKED_KIRO_CLI };
       if (m.userError) body.userError = m.userError;
       send(res, 200, body);
       return "/api/manifest";

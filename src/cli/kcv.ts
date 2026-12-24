@@ -4,6 +4,7 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { SESSION_ID_RE } from "../core/store/ids.js";
 import { formatDoctor } from "./doctor.js";
+import { viewerVersion } from "../core/version.js";
 
 export interface Args {
   command: "serve" | "doctor" | "help" | "version";
@@ -112,7 +113,7 @@ export async function main(argv: string[]): Promise<number> {
     return 0;
   }
   if (args.command === "version") {
-    process.stdout.write(`${await version()}\n`);
+    process.stdout.write(`${viewerVersion()}\n`);
     return 0;
   }
   if (args.command === "doctor") {
@@ -123,20 +124,6 @@ export async function main(argv: string[]): Promise<number> {
   }
   const { serve } = await import("../server/serve.js");
   return serve(args);
-}
-
-async function version(): Promise<string> {
-  const { readFileSync } = await import("node:fs");
-  const { fileURLToPath } = await import("node:url");
-  for (const p of ["../../package.json", "../../../package.json"]) {
-    try {
-      const pkg = JSON.parse(readFileSync(fileURLToPath(new URL(p, import.meta.url)), "utf8")) as { name?: string; version?: string };
-      if (pkg.name === "kirocli-context-viewer") return pkg.version ?? "0.0.0";
-    } catch {
-      /* try the next location */
-    }
-  }
-  return "0.0.0";
 }
 
 const isMain = process.argv[1] && /kcv(\.[jt]s)?$/.test(process.argv[1]);

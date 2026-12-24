@@ -1,13 +1,13 @@
 # Exposure sweep
 
-Date: 2026-12-24T20:36:57.433Z. Pattern: `0\.0\.0\.0|\[::\]|listen\(|--host`, over the project except dependencies, build output and fixtures.
+Date: 2026-12-24T21:32:29.129Z. Pattern: `0\.0\.0\.0|\[::\]|listen\(|--host`, over the project except dependencies, build output and fixtures.
 
 | File | Line | Text | Why it is safe |
 |---|---|---|---|
 | docs/tasks.md | 83 | `- [x] **T5.3 Exposure sweep.** Search the project for '0.0.0.0', '[::]', 'listen(' and '--host'. Prove with 'ss' that the running server lis` | documentation |
-| src/server/app.ts | 43 | `listen(port: number): Promise<{ address: string; port: number; url: string }>;` | App.listen, the wrapper that calls server.listen with BIND_ADDRESS |
-| src/server/app.ts | 201 | `listen(p: number) {` | App.listen, the wrapper that calls server.listen with BIND_ADDRESS |
-| src/server/app.ts | 204 | `server.listen({ host: BIND_ADDRESS, port: p, exclusive: true }, () => {` | binds BIND_ADDRESS (127.0.0.1) |
+| src/server/app.ts | 45 | `listen(port: number): Promise<{ address: string; port: number; url: string }>;` | App.listen, the wrapper that calls server.listen with BIND_ADDRESS |
+| src/server/app.ts | 203 | `listen(p: number) {` | App.listen, the wrapper that calls server.listen with BIND_ADDRESS |
+| src/server/app.ts | 206 | `server.listen({ host: BIND_ADDRESS, port: p, exclusive: true }, () => {` | binds BIND_ADDRESS (127.0.0.1) |
 | src/server/serve.ts | 43 | `info = await app.listen(o.port);` | calls App.listen, which binds 127.0.0.1 |
 | src/web/lib/api.ts | 52 | `function listen(es: EventSource, kind: StreamEvent["kind"]): void {` | an EventSource listener helper in the browser, not a socket |
 | src/web/lib/api.ts | 72 | `for (const k of ["snapshot", "delta", "progress", "heartbeat"] as const) listen(es, k);` | an EventSource listener helper in the browser, not a socket |
@@ -27,7 +27,7 @@ Date: 2026-12-24T20:36:57.433Z. Pattern: `0\.0\.0\.0|\[::\]|listen\(|--host`, ov
 From the socket table (/proc/net/tcp and tcp6 on Linux, lsof on macOS) for the server's port: 127.0.0.1.
 
 ```
-LISTEN 0      511    127.0.0.1:36147 0.0.0.0:*
+LISTEN 0      511    127.0.0.1:39253 0.0.0.0:*
 ```
 
 Result: pass.
