@@ -194,3 +194,26 @@ test("AC-20 ui every option of each filter picker can be seen and clicked (#19)"
     }
   }
 });
+
+test("AC-12 ui every turn label under Context over time is complete (#20)", async ({ page, kcv }) => {
+  for (const w of [1024, 1440, 1920]) {
+    await page.setViewportSize({ width: w, height: 1000 });
+    for (const f of ["f01-single-turn", "f04-compaction", "f08-switch"]) {
+      await page.goto("about:blank");
+      await kcv.open(page, kcv.id(f));
+      const r = await page.getByTestId("timeline").locator("svg").evaluate((svg) => {
+        const box = svg.getBoundingClientRect();
+        const labels = [...svg.querySelectorAll("text")].filter((t) => /^T\d+$/.test(t.textContent ?? ""));
+        return {
+          n: labels.length,
+          cut: labels.flatMap((t) => {
+            const b = t.getBoundingClientRect();
+            return b.left < box.left - 0.5 || b.right > box.right + 0.5 ? [`${t.textContent} ${Math.round(b.right - box.right)} px`] : [];
+          }),
+        };
+      });
+      expect(r.n, `${f} at ${w} px: turn labels`).toBeGreaterThan(0);
+      expect(r.cut, `${f} at ${w} px`).toEqual([]);
+    }
+  }
+});
