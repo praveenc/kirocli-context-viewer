@@ -69,7 +69,7 @@ The bars under the line show the credits of each model request. Kiro CLI records
 
 #### Startup budget
 
-Startup budget lists everything that loads before the first prompt: the agent prompt, the steering files, the agent's file resources, and the tool and skill indexes. The sizes are those at the first model request, even if later turns change them. A new session has no split until its first turn ends. Until then the panel shows the split of an earlier session with the same agent and folder, labeled as a preview.
+Startup budget lists everything that loads before the first prompt: the agent prompt, the steering files, the agent's file resources, and the tool and skill indexes. The sizes are those at the first anchor after the always-on split, even if later turns change them. The panel says which turn the sizes are from. A new session has no split until its first turn ends. Until then the panel shows the split of an earlier session with the same agent and folder, labeled as a preview.
 
 #### Activity
 

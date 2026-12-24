@@ -108,7 +108,14 @@ Fixtures are synthetic. No real session content enters the repository.
 
 ### 4.4 Save evidence
 
-`npm run verify` writes `evidence/`: JUnit and JSON test reports, coverage, bench results with thresholds, Playwright traces and screenshots for the end-to-end criteria, and `evidence/summary.md` with one row per acceptance criterion: id, check, result, link. The summary is the artifact a reviewer reads.
+`npm run verify` writes `evidence/`:
+
+- `summary.md` and `summary.json`, with one row per acceptance criterion: id, check, result, link. The summary is the artifact a reviewer reads.
+- `bench/*.json`, the bench results with p50, p95 and the threshold.
+- `exposure.md`, the report of the exposure test.
+- `vitest.json`, `junit.xml` and `playwright.json`, the raw test reports. They hold absolute local paths, so they stay local (`.gitignore`) and go to the CI artifact (D-27).
+
+`summary.md`, `summary.json`, `bench/*.json` and `exposure.md` are committed. `verify` writes no coverage report. Playwright writes traces and failure screenshots to `test-results/`, which is git-ignored.
 
 ### 4.5 Gate the work
 

@@ -57,7 +57,7 @@ The layout bugs #13 to #21 are fixed (table below) and released in v0.2.1.
 
 AC-22 on CI: the bench limit is 130 ms on GitHub Actions and 100 ms elsewhere (D-77, PR #31). The spec and `scripts/criteria.json` state both limits (D-78, PR #32).
 
-### Layout bugs (issues #13 to #21)
+### Layout bugs (issues #13 to #21): fixed and released in v0.2.1
 
 Found by a scripted audit plus a screenshot review, at 1024, 1280, 1440 and 1920 px on the fixture sessions. Each issue has steps, expected and actual results, the likely cause with file and line, and acceptance checks.
 
@@ -72,8 +72,6 @@ Found by a scripted audit plus a screenshot review, at 1024, 1280, 1440 and 1920
 | #19 | Filter picker lists cut off by the Blocks panel | `overflow: hidden` on `.panel.grow .panel-body` and `.col-main` |
 | #20 | Last turn label cut off in Context over time | label anchored `start` at the right edge (`Timeline.tsx:116`) |
 | #21 | Turns and Startup budget hide columns with no visible cue | tables wider than the right column; overlay scrollbars hide the cue |
-
-Suggested order: #13 and #14 first (they change page width, which affects the others), then #15, then #16 to #20, then #21.
 
 Audit material (git-ignored, local only):
 - `tmp/audit/layout-audit.spec.ts`: the audit spec. Copy it to `tests/e2e/zz-audit.spec.ts` to run it. It writes `tmp/audit/findings.json` and screenshots `tmp/audit/<width>-<state>.png`. Its "float-offscreen" findings for virtual rows and closed pickers are noise.

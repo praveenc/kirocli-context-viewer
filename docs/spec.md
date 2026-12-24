@@ -254,7 +254,9 @@ kcv doctor [--kiro-home ~/.kiro] [--limit 150] [--json]
 | `GET /api/sessions/:id/blocks/:blockId` | Block content, redacted, with `contentType` of `json`, `markdown` or `text` |
 | `GET /api/sessions/:id/blocks/:blockId?reveal=1` | Unredacted content. Requires the header `X-KCV-Reveal: 1` on a same-origin request |
 | `GET /api/sessions/:id/sub/:subExecutionId/stream` | Same stream shape for one sub-agent run |
-| `GET /api/manifest` | The merged manifest |
+| `GET /api/sessions/:id/preview` | The always-on split of the newest earlier session with the same agent and workspace (rule R-6). Every value is estimated |
+| `GET /api/sessions/:id/spill/:name` | A spilled tool output from the `tool-outputs/` folder of the session, redacted, at most 4 MB. `?reveal=1` needs the same header as a block |
+| `GET /api/manifest` | The merged manifest and the reason when the user manifest is rejected: `{version, manifest, userError?}` |
 | `GET /healthz` | `{ok: true}` |
 
 Session and sub-execution ids are matched against the directory listing. Block ids are looked up in the in-memory ledger.
@@ -262,9 +264,27 @@ Session and sub-execution ids are matched against the directory listing. Block i
 ### 11.3 Stream payloads
 
 ```ts
-type Snapshot = { session: SessionHeader; window: WindowState; blocks: Block[]; turns: TurnSummary[]; credits: Credits; manifestVersion: string };
-type Delta = { seq: number; added: Block[]; updated: Partial<Block>[]; evicted: string[]; window?: WindowState; turns?: TurnSummary[]; credits?: Credits; activity?: ActivityItem[] };
-type WindowState = { sizeTokens: number; usedTokens: number; usagePercentage: number; anchorAgeMs: number; epoch: number; categories: CategoryState[]; residuals: Residual[] };
+type Snapshot = {
+  session: SessionHeader; window: WindowState; blocks: Block[]; turns: TurnSummary[]; credits: Credits | null;
+  markers: Marker[]; usage: UsagePoint[]; activity: ActivityItem[]; subLedgers: SubLedgerSummary[];
+  diagnostics: Diagnostics; startup: StartupSnapshot | null; manifestVersion: string; seq: number;
+};
+type Delta = {
+  seq: number; added: Block[]; updated: (Partial<Block> & { id: string })[]; evicted: string[]; removed: string[];
+  window?: WindowState; turns?: TurnSummary[]; credits?: Credits | null; activity?: ActivityItem[];
+  markers?: Marker[]; usage?: UsagePoint[]; subLedgers?: SubLedgerSummary[]; diagnostics?: Diagnostics;
+  startup?: StartupSnapshot | null;
+};
+type WindowState = {
+  sizeTokens: number; sizeProvenance: Provenance; usedTokens: number; usagePercentage: number; usageKnown: boolean;
+  usedProvenance: Provenance; anchorAgeMs: number; epoch: number; hasBreakdown: boolean;
+  categories: CategoryState[]; residuals: Residual[]; media?: MediaState;
+};
+type TurnSummary = {
+  index: number; turnId?: string; startedAt?: string; endedAt?: string; stopReason?: string; status?: string;
+  credits: number | null; requests: number; requestsProvenance: Provenance; elapsedMs?: number; model: string;
+  agent: string; approvalWaitMs: number; contextPct: number | null; tools: ToolCounts; live: boolean;
+};
 ```
 
 ### 11.4 Module boundaries
@@ -282,7 +302,7 @@ src/web             the UI
 src/cli             argument parsing, doctor
 ```
 
-`src/core` has no dependency on Node HTTP or on the DOM. The reducer is a pure function `(state, event) => state`.
+`src/core` has no dependency on Node HTTP or on the DOM. The reducer `reduce(state, event)` updates the state in place and returns it (D-28). `view(state)` is a pure function of that state.
 
 ## 12. Redaction
 
