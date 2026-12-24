@@ -6,7 +6,7 @@ import { weakestProvenance } from "../../core/provenance.js";
 import type { Block, Preview } from "../../core/types.js";
 import { fetchPreview } from "../lib/api.js";
 import { fmtInt, fmtPct, fmtTokens } from "../lib/format.js";
-import { typeOf, useStore } from "../lib/store.js";
+import { typeOf, useNumberStyle, useStore } from "../lib/store.js";
 import { Num, Panel, Prov, TypeBadge } from "./common.js";
 import "./feed.css";
 
@@ -19,6 +19,7 @@ function byTokens(a: Block, b: Block): number {
 }
 
 export function StartupBudget(): JSX.Element | null {
+  useNumberStyle();
   const data = useStore((s) => s.data);
   const types = useStore((s) => s.types);
   const sessionId = data?.id;

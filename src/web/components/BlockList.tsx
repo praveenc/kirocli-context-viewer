@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type JSX, type KeyboardEvent } fr
 import type { Block } from "../../core/types.js";
 import { closeSub, go, openSub } from "../lib/api.js";
 import { fmtPct, fmtTokens, STATUS_LABEL } from "../lib/format.js";
-import { filterBlocks, getState, typeOf, useStore } from "../lib/store.js";
+import { filterBlocks, getState, typeOf, useNumberStyle, useStore } from "../lib/store.js";
 import { Num, Panel, Prov, TypeBadge } from "./common.js";
 import { Filters } from "./Filters.js";
 import "./list.css";
@@ -18,6 +18,7 @@ function subIdOf(b: Block): string | undefined {
 }
 
 export function BlockList(): JSX.Element | null {
+  useNumberStyle();
   const data = useStore((s) => s.data);
   const sub = useStore((s) => s.sub);
   const types = useStore((s) => s.types);

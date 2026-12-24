@@ -4,11 +4,12 @@ import { useMemo, useState, type JSX } from "react";
 import { go } from "../lib/api.js";
 import { fmtPct, fmtTokens } from "../lib/format.js";
 import { RANK_KINDS, rank, type RankKind, type RankRow } from "../lib/rank.js";
-import { getState, setState, typeOf, useStore } from "../lib/store.js";
+import { getState, setState, typeOf, useNumberStyle, useStore } from "../lib/store.js";
 import { Num, Panel, Prov, TypeBadge } from "./common.js";
 import "./list.css";
 
 export function TopConsumers(): JSX.Element | null {
+  useNumberStyle();
   const data = useStore((s) => s.data);
   const types = useStore((s) => s.types);
   const [kind, setKind] = useState<RankKind>("block");

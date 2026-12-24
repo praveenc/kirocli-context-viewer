@@ -1,7 +1,7 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-24T21:39:42.712Z
-- Commit: 16f4c85b58ac29c9610b51893cd2daed7a6de4cd
+- Date: 2026-12-24T21:48:37.324Z
+- Commit: 4d503caedaef018d16acf1b3be9f5cf8b1ae44af
 - Node: v24.18.0
 - Scope: all (30 criteria required)
 - Overall: PASS
@@ -13,9 +13,9 @@
 | tsc | pass | 2.8 s |  |
 | eslint | pass | 1.9 s |  |
 | fixture lock | pass | 0.0 s |  |
-| vitest | pass | 12.5 s |  |
-| build | pass | 1.5 s |  |
-| playwright | pass | 77.1 s |  |
+| vitest | pass | 12.3 s |  |
+| build | pass | 1.6 s |  |
+| playwright | pass | 77.6 s |  |
 
 ## Criteria
 
@@ -41,7 +41,7 @@
 | AC-18 | An appended line reaches a stream client in 200 ms or less at p95 | Bench | M3 | passed | 6/6 | [vitest.json](vitest.json), [bench/AC-18-stream-latency.json](bench/AC-18-stream-latency.json) |
 | AC-19 | The live view shows a new block after an append with no reload | End-to-end | M4 | passed | 1/1 | [playwright.json](playwright.json) |
 | AC-20 | Filters by type, status, turn and scope show the right rows and leave the totals unchanged | End-to-end | M4 | passed | 8/8 | [playwright.json](playwright.json) |
-| AC-21 | Largest consumers shows 5, then 20, in the right order | End-to-end | M4 | passed | 1/1 | [playwright.json](playwright.json) |
+| AC-21 | Largest consumers shows 5, then 20, in the right order | End-to-end | M4 | passed | 2/2 | [playwright.json](playwright.json) |
 | AC-22 | Drill-down shows content, percentages and provenance, and renders 256 KB of JSON in 100 ms or less at p95 (130 ms or less on the GitHub Actions runner) | End-to-end, Bench | M4 | passed | 4/4 | [playwright.json](playwright.json), [bench/AC-22-drilldown-256k.json](bench/AC-22-drilldown-256k.json) |
 | AC-23 | The JSON view highlights, collapses and wraps at 120 | Component | M4 | passed | 6/6 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-24 | The stale indicator appears between 2 s and 3 s after the stream stops, and clears on recovery | End-to-end | M4 | passed | 2/2 | [playwright.json](playwright.json) |
@@ -54,6 +54,6 @@
 
 ## Counts
 
-- Tests total: 246
+- Tests total: 247
 - Tests failed: 0
 - Tests without a criterion id: 10
