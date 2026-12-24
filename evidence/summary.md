@@ -1,7 +1,7 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-24T17:31:54.091Z
-- Commit: 1e84f7eae575379ea56d2d6c1087e8c6b1739d1c
+- Date: 2026-12-24T18:51:20.192Z
+- Commit: 785d3eee38584700a379a378c07d6965173edaf2
 - Node: v24.18.0
 - Scope: all (30 criteria required)
 - Overall: PASS
@@ -10,12 +10,12 @@
 
 | Step | Result | Duration | Note |
 |---|---|---|---|
-| tsc | pass | 2.6 s |  |
-| eslint | pass | 1.8 s |  |
+| tsc | pass | 3.2 s |  |
+| eslint | pass | 2.0 s |  |
 | fixture lock | pass | 0.0 s |  |
-| vitest | pass | 8.0 s |  |
-| build | pass | 1.6 s |  |
-| playwright | pass | 76.1 s |  |
+| vitest | pass | 8.3 s |  |
+| build | pass | 2.1 s |  |
+| playwright | pass | 81.5 s |  |
 
 ## Criteria
 
@@ -33,7 +33,7 @@
 | AC-10 | Compaction evicts the right range and treats the placeholder 20 as unknown | Golden | M2 | passed | 4/4 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-11 | A sub-agent run builds its own ledger and the parent counts only the exchange | Golden | M2 | passed | 2/2 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-12 | Credits, model, effort, request counts and switch markers match the golden files | Golden | M2 | passed | 17/17 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
-| AC-13 | A user manifest adds a block type and a bad manifest is rejected with a reason | Unit | M2 | passed | 16/16 | [vitest.json](vitest.json) |
+| AC-13 | A user manifest adds a block type and a bad manifest is rejected with a reason | Unit | M2 | passed | 17/17 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-14 | A stub estimator changes token values and no UI code | Unit | M2 | passed | 3/3 | [vitest.json](vitest.json) |
 | AC-15 | Every secret in the secrets fixture is masked, and reveal returns the original | Unit | M3 | passed | 15/15 | [vitest.json](vitest.json) |
 | AC-16 | The server refuses a foreign Host, a cross-site request and a traversal path, and binds only 127.0.0.1 | Integration | M3 | passed | 10/10 | [vitest.json](vitest.json) |
@@ -54,6 +54,6 @@
 
 ## Counts
 
-- Tests total: 207
+- Tests total: 208
 - Tests failed: 0
 - Tests without a criterion id: 10

@@ -1,6 +1,6 @@
 # Exposure sweep
 
-Date: 2026-12-24T17:30:29.222Z. Pattern: `0\.0\.0\.0|\[::\]|listen\(|--host`, over the project except dependencies, build output and fixtures.
+Date: 2026-12-24T18:49:49.165Z. Pattern: `0\.0\.0\.0|\[::\]|listen\(|--host`, over the project except dependencies, build output and fixtures.
 
 | File | Line | Text | Why it is safe |
 |---|---|---|---|
@@ -10,9 +10,10 @@ Date: 2026-12-24T17:30:29.222Z. Pattern: `0\.0\.0\.0|\[::\]|listen\(|--host`, ov
 | src/server/app.ts | 195 | `server.listen({ host: BIND_ADDRESS, port: p, exclusive: true }, () => {` | binds BIND_ADDRESS (127.0.0.1) |
 | src/server/serve.ts | 43 | `info = await app.listen(o.port);` | calls App.listen, which binds 127.0.0.1 |
 | src/web/lib/api.ts | 65 | `function listen(es: EventSource, kind: StreamEvent["kind"]): void {` | an EventSource listener helper in the browser, not a socket |
-| src/web/lib/api.ts | 82 | `for (const k of ["snapshot", "delta", "progress", "heartbeat"] as const) listen(es, k);` | an EventSource listener helper in the browser, not a socket |
+| src/web/lib/api.ts | 85 | `for (const k of ["snapshot", "delta", "progress", "heartbeat"] as const) listen(es, k);` | an EventSource listener helper in the browser, not a socket |
 | tests/e2e/bench.spec.ts | 22 | `url = (await app.listen(0)).url;` | test code |
 | tests/e2e/harness.ts | 23 | `const { url } = await app.listen(0);` | test code |
+| tests/e2e/manifest.spec.ts | 13 | `const { url } = await app.listen(0);` | test code |
 | tests/helpers/http.ts | 13 | `const { port } = await app.listen(0);` | test code |
 | tests/integration/cli.test.ts | 14 | `for (const f of [["--host", "0.0.0.0"], ["--bind", "0.0.0.0"], ["--address", "::"], ["--listen", "0.0.0.0:4680"]]) {` | a test input that must be refused, or a test assertion |
 | tests/integration/doctor.test.ts | 66 | `const r = spawnSync(process.execPath, ["--import", "tsx", join(REPO, "src", "cli", "kcv.ts"), "doctor", "--bind", "0.0.0.0"], { encoding: "u` | a test input that must be refused, or a test assertion |
@@ -26,7 +27,7 @@ Date: 2026-12-24T17:30:29.222Z. Pattern: `0\.0\.0\.0|\[::\]|listen\(|--host`, ov
 From /proc/net/tcp and tcp6 for the server's port: 127.0.0.1.
 
 ```
-LISTEN 0      511    127.0.0.1:41591 0.0.0.0:*
+LISTEN 0      511    127.0.0.1:38135 0.0.0.0:*
 ```
 
 Result: pass.
