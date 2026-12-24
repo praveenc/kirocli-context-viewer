@@ -1,7 +1,7 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-24T16:53:30.463Z
-- Commit: ab1e07db6e626a2bcacd29c92f9efd5e0ea75b25
+- Date: 2026-12-24T17:07:36.200Z
+- Commit: aba327f2b2d63cf81a2303d42be58a628c68a700
 - Node: v24.18.0
 - Scope: all (30 criteria required)
 - Overall: PASS
@@ -11,11 +11,11 @@
 | Step | Result | Duration | Note |
 |---|---|---|---|
 | tsc | pass | 2.7 s |  |
-| eslint | pass | 1.9 s |  |
+| eslint | pass | 1.8 s |  |
 | fixture lock | pass | 0.0 s |  |
-| vitest | pass | 8.1 s |  |
-| build | pass | 1.9 s |  |
-| playwright | pass | 67.1 s |  |
+| vitest | pass | 8.0 s |  |
+| build | pass | 1.8 s |  |
+| playwright | pass | 75.8 s |  |
 
 ## Criteria
 
@@ -46,7 +46,7 @@
 | AC-23 | The JSON view highlights, collapses and wraps at 120 | Component | M4 | passed | 6/6 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-24 | The stale indicator appears between 2 s and 3 s after the stream stops, and clears on recovery | End-to-end | M4 | passed | 2/2 | [playwright.json](playwright.json) |
 | AC-25 | With 10,000 blocks at 95 percent, no long task exceeds 1 s and a filter responds in 100 ms or less | Bench | M5 | passed | 2/2 | [playwright.json](playwright.json), [bench/AC-25-10k-blocks.json](bench/AC-25-10k-blocks.json), [bench/AC-25-50k-blocks.json](bench/AC-25-50k-blocks.json) |
-| AC-26 | Each block type renders with a distinct color and an icon with label, and the page has no critical accessibility violation | End-to-end | M4 | passed | 5/5 | [playwright.json](playwright.json) |
+| AC-26 | Each block type renders with a distinct color and an icon with label, and the page has no critical accessibility violation | End-to-end | M4 | passed | 6/6 | [playwright.json](playwright.json) |
 | AC-27 | The startup budget lists every always-on block of the golden session with the right sizes | End-to-end | M4 | passed | 12/12 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-28 | kcv doctor reports unknown types and missing fields for the drift fixture and prints no content | Integration | M1 | passed | 4/4 | [vitest.json](vitest.json) |
 | AC-29 | The activity feed shows pass, fail and denied tool calls, a skill load, a steering inclusion and a sub-agent run for the golden session | End-to-end | M4 | passed | 1/1 | [playwright.json](playwright.json) |
@@ -54,6 +54,6 @@
 
 ## Counts
 
-- Tests total: 206
+- Tests total: 207
 - Tests failed: 0
 - Tests without a criterion id: 10
