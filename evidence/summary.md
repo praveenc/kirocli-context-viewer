@@ -1,7 +1,7 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-24T20:38:31.840Z
-- Commit: e0fa50901c5b297bbff99d8036d9eaacf510ca6b
+- Date: 2026-12-24T21:33:58.867Z
+- Commit: ac5f16dcfbb27c898daa9e75384e95a70930f349
 - Node: v24.18.0
 - Scope: all (30 criteria required)
 - Overall: PASS
@@ -10,12 +10,12 @@
 
 | Step | Result | Duration | Note |
 |---|---|---|---|
-| tsc | pass | 3.1 s |  |
-| eslint | pass | 2.1 s |  |
+| tsc | pass | 2.8 s |  |
+| eslint | pass | 1.9 s |  |
 | fixture lock | pass | 0.0 s |  |
-| vitest | pass | 13.0 s |  |
+| vitest | pass | 11.7 s |  |
 | build | pass | 1.6 s |  |
-| playwright | pass | 81.3 s |  |
+| playwright | pass | 77.6 s |  |
 
 ## Criteria
 
@@ -48,12 +48,12 @@
 | AC-25 | With 10,000 blocks at 95 percent, no long task exceeds 1 s and a filter responds in 100 ms or less | Bench | M5 | passed | 2/2 | [playwright.json](playwright.json), [bench/AC-25-10k-blocks.json](bench/AC-25-10k-blocks.json), [bench/AC-25-50k-blocks.json](bench/AC-25-50k-blocks.json) |
 | AC-26 | Each block type renders with a distinct color and an icon with label, and the page has no critical accessibility violation | End-to-end | M4 | passed | 6/6 | [playwright.json](playwright.json) |
 | AC-27 | The startup budget lists every always-on block of the golden session with the right sizes | End-to-end | M4 | passed | 16/16 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
-| AC-28 | kcv doctor reports unknown types and missing fields for the drift fixture and prints no content | Integration | M1 | passed | 4/4 | [vitest.json](vitest.json) |
+| AC-28 | kcv doctor reports unknown types and missing fields for the drift fixture and prints no content | Integration | M1 | passed | 5/5 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-29 | The activity feed shows pass, fail and denied tool calls, a skill load, a steering inclusion and a sub-agent run for the golden session | End-to-end | M4 | passed | 1/1 | [playwright.json](playwright.json) |
 | AC-30 | Type check, lint and the dependency rule (src/core imports neither src/server nor src/web) pass | Static | M0 | passed | 13/13 | [vitest.json](vitest.json) |
 
 ## Counts
 
-- Tests total: 243
+- Tests total: 244
 - Tests failed: 0
 - Tests without a criterion id: 10

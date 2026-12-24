@@ -68,6 +68,9 @@ interface State {
   manifest?: Manifest;
   types: Map<string, BlockTypeDef>;
   manifestError?: string;
+  /** Viewer version and the kiro-cli version it was checked against, from /api/manifest. */
+  viewerVersion?: string;
+  checkedKiroCli?: string;
   selectedId?: string;
   /** Open sub-agent run, by subExecutionId. */
   subId?: string;
