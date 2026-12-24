@@ -1,6 +1,7 @@
 // The UI state: one session's ledger as the stream delivers it, plus view settings.
 // Stream events are queued and applied once per animation frame (T4.1).
 import { useSyncExternalStore } from "react";
+import { EMPTY_BROWSE, type BrowseFilters } from "./sessions.js";
 import type {
   ActivityItem,
   Block,
@@ -73,6 +74,8 @@ export interface State {
   sub?: { id: string; blocks: Block[]; summary: SubLedgerSummary | null };
   filters: Filters;
   pickerOpen: boolean;
+  /** Filters of the session list (FR-1). Kept in memory only. */
+  browse: BrowseFilters;
 }
 
 let state: State = {
@@ -82,6 +85,7 @@ let state: State = {
   types: new Map(),
   filters: EMPTY_FILTERS,
   pickerOpen: false,
+  browse: EMPTY_BROWSE,
 };
 
 const listeners = new Set<() => void>();

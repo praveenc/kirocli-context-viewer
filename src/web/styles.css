@@ -115,10 +115,6 @@ tr.sel td { background: #eef0fd; }
 .badge.pending { color: var(--warn); border-color: #f3d19e; background: #fff8eb; }
 .badge.evicted { color: var(--ink-3); border-style: dashed; }
 
-/* picker */
-.picker { position: fixed; inset: 56px 16px auto auto; width: min(900px, calc(100vw - 32px)); max-height: 70vh; overflow: auto; background: var(--panel); border: 1px solid var(--line-2); border-radius: 8px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); z-index: 20; }
-.picker table td { cursor: pointer; }
-.picker tr:hover td { background: #f5f6fb; }
 .empty { padding: 30px; text-align: center; color: var(--ink-2); }
 
 /* drawer */
