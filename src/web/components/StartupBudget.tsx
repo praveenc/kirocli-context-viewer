@@ -2,16 +2,13 @@
 // always-on split, largest first. Before that anchor, the current always-on blocks are shown, and an
 // earlier session's split is offered as a labeled preview.
 import { useEffect, useRef, useState, type JSX } from "react";
-import type { Block, Provenance } from "../../core/types.js";
-import { fetchPreview, type Preview } from "../lib/api.js";
+import { weakestProvenance } from "../../core/provenance.js";
+import type { Block, Preview } from "../../core/types.js";
+import { fetchPreview } from "../lib/api.js";
 import { fmtInt, fmtPct, fmtTokens } from "../lib/format.js";
 import { typeOf, useStore } from "../lib/store.js";
 import { Num, Panel, Prov, TypeBadge } from "./common.js";
 import "./feed.css";
-
-function worst(ps: Provenance[]): Provenance {
-  return ps.includes("estimated") ? "estimated" : ps.includes("derived") ? "derived" : "reported";
-}
 
 function hasSplit(blocks: Block[]): boolean {
   return blocks.some((b) => b.id === "kiroInstructions:system" && b.provenance.chars === "derived");
@@ -87,12 +84,12 @@ export function StartupBudget(): JSX.Element | null {
               <tr className="fd-total" data-testid="startup-total">
                 <td>Total</td>
                 <td className="r">
-                  <Num value={fmtInt(chars)} p={worst(rows.map((b) => b.provenance.chars))} />
+                  <Num value={fmtInt(chars)} p={weakestProvenance(rows.map((b) => b.provenance.chars))} />
                 </td>
                 <td className="r">
-                  <Num value={fmtTokens(tokens)} p={worst(rows.map((b) => b.provenance.tokens))} />
+                  <Num value={fmtTokens(tokens)} p={weakestProvenance(rows.map((b) => b.provenance.tokens))} />
                 </td>
-                <td className="r">{fmtPct(pct)} <Prov p={worst(rows.map((b) => b.provenance.tokens))} compact /></td>
+                <td className="r">{fmtPct(pct)} <Prov p={weakestProvenance(rows.map((b) => b.provenance.tokens))} compact /></td>
               </tr>
             </tfoot>
           </table>

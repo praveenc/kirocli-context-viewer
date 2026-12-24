@@ -1,22 +1,9 @@
 // HTTP and stream access. Same origin only; content is inserted as text by React, never as HTML.
-import type { Block, BlockTypeDef, Manifest, SessionHeader, SubLedgerSummary } from "../../core/types.js";
+import { SESSION_ID_RE } from "../../core/store/ids.js";
+import type { Block, BlockContent, BlockTypeDef, Manifest, Preview, SessionHeader, SubLedgerSummary } from "../../core/types.js";
 import { enqueue, getState, setState, type StreamEvent } from "./store.js";
 
 const STALE_MS = 2000;
-
-export interface BlockContent {
-  id: string;
-  type: string;
-  title: string;
-  contentType: "json" | "markdown" | "text";
-  content: string;
-  redacted: boolean;
-  findings: { kind: string; length: number }[];
-  revealed: boolean;
-  chars: number;
-  note?: string;
-  spill?: { name: string; url: string };
-}
 
 async function json<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, { credentials: "same-origin", cache: "no-store", ...init });
@@ -106,7 +93,7 @@ function unfollow(): void {
 
 // ---------- routing ----------
 
-const ROUTE = /^#\/s\/(sess_[0-9a-fA-F-]{36})(?:\/b\/(.+))?$/;
+const ROUTE = new RegExp(`^#/s/(${SESSION_ID_RE.source.slice(1, -1)})(?:/b/(.+))?$`, SESSION_ID_RE.flags);
 
 export function readRoute(): { session?: string; block?: string } {
   const m = ROUTE.exec(location.hash);
@@ -162,12 +149,6 @@ export function closeSub(): void {
   subSource?.close();
   subSource = undefined;
   setState({ subId: undefined, sub: undefined });
-}
-
-export interface Preview {
-  sourceSessionId: string;
-  sourceTitle: string;
-  blocks: Block[];
 }
 
 /** The always-on split of an earlier session with the same agent and workspace (rule R-6), or null. */

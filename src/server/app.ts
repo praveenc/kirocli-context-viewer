@@ -7,6 +7,7 @@ import { ManifestWatcher } from "../core/manifest/watch.js";
 import { listSessions } from "../core/store/discovery.js";
 import { previewFor } from "../core/ledger/preview.js";
 import { nodeFs, type FsPort } from "../core/store/fsport.js";
+import { SESSION_ID_RE, SUB_ID_RE } from "../core/store/ids.js";
 import { readContent, readSpill } from "./content.js";
 import { BIND_ADDRESS, checkRequest, revealAllowed, send, sendError } from "./guards.js";
 import { openStream, Registry } from "./registry.js";
@@ -33,8 +34,6 @@ function defaultManifestPath(): string {
   return join(base, "kirocli-context-viewer", "block-types.json");
 }
 
-const SESSION_ID = /^sess_[0-9a-fA-F-]{36}$/;
-const SUB_ID = /^[A-Za-z0-9_-]{1,128}$/;
 const SPILL_NAME = /^[\w.-]{1,255}$/;
 
 export interface App {
@@ -94,7 +93,7 @@ export function createApp(o: AppOptions): App {
     const parts = path.split("/");
     if (parts[1] === "api" && parts[2] === "sessions" && parts.length >= 5) {
       const id = decode(parts[3] ?? "");
-      if (!id || !SESSION_ID.test(id)) {
+      if (!id || !SESSION_ID_RE.test(id)) {
         sendError(res, 404, "no such session");
         return "/api/sessions/:id";
       }
@@ -111,7 +110,7 @@ export function createApp(o: AppOptions): App {
       }
       if (parts[4] === "sub" && parts[6] === "stream" && parts.length === 7) {
         const sub = decode(parts[5] ?? "");
-        if (!sub || !SUB_ID.test(sub) || !f.entry.subExecutions.concat([...f.st.children.keys(), ...f.st.subs.keys()]).includes(sub)) {
+        if (!sub || !SUB_ID_RE.test(sub) || !f.entry.subExecutions.concat([...f.st.children.keys(), ...f.st.subs.keys()]).includes(sub)) {
           sendError(res, 404, "no such sub-agent run");
           return "/api/sessions/:id/sub/:sub/stream";
         }

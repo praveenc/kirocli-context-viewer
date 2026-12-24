@@ -3,18 +3,12 @@
 import type { SessionEntry } from "../store/discovery.js";
 import type { FsPort } from "../store/fsport.js";
 import type { CompiledManifest } from "../manifest/index.js";
-import type { Block } from "../types.js";
+import type { Preview } from "../types.js";
 import { view } from "./ledger.js";
 import { loadSessionDir } from "./load.js";
 
 const MAX_CANDIDATES = 5;
 const MAX_BYTES = 64 * 1024 * 1024;
-
-interface Preview {
-  sourceSessionId: string;
-  sourceTitle: string;
-  blocks: Block[];
-}
 
 export function previewFor(target: SessionEntry, all: SessionEntry[], manifest: CompiledManifest, fs: FsPort): Preview | null {
   const created = (e: SessionEntry) => Date.parse(e.meta.createdAt ?? "") || e.mtimeMs;
