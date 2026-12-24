@@ -41,9 +41,11 @@ export function parseArgs(argv: string[]): Args {
     if (v === undefined || v.startsWith("--")) throw new UsageError(`${flag} needs a value`);
     return v;
   };
+  const seen = new Set<string>();
   while (rest.length) {
     const f = rest.shift()!;
     const [name, inline] = f.includes("=") ? [f.slice(0, f.indexOf("=")), f.slice(f.indexOf("=") + 1)] : [f, undefined];
+    seen.add(name);
     const v = () => inline ?? value(name);
     switch (name) {
       case "--help":
@@ -84,7 +86,12 @@ export function parseArgs(argv: string[]): Args {
         throw new UsageError(`unknown option: ${name}`);
     }
   }
-  if (a.command === "serve" && (argv.includes("--limit") || argv.includes("--json"))) throw new UsageError("--limit and --json apply to kcv doctor");
+  // Each command takes only its own flags, in both the "--flag value" and "--flag=value" forms.
+  const only = { serve: ["--port", "--session", "--open"], doctor: ["--limit", "--json"] } as const;
+  for (const [cmd, flags] of Object.entries(only)) {
+    const wrong = a.command !== cmd && (a.command === "serve" || a.command === "doctor") ? flags.filter((x) => seen.has(x)) : [];
+    if (wrong.length) throw new UsageError(`${wrong.join(" and ")} ${wrong.length > 1 ? "apply" : "applies"} to kcv${cmd === "serve" ? "" : ` ${cmd}`} only`);
+  }
   return a;
 }
 
