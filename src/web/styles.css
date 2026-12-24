@@ -43,7 +43,9 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; }
 .col-main { overflow: hidden; }
 @media (max-width: 1100px) {
   .main { grid-template-columns: minmax(0, 1fr); overflow: auto; }
-  .col, .col-main { overflow: visible; }
+  .col, .col-main { overflow: visible; min-height: auto; }
+  /* The block rows scroll inside the panel, so the virtual list stays short. */
+  #blocks { flex: none; height: max(480px, 70vh); }
 }
 
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; display: flex; flex-direction: column; min-height: 0; }
