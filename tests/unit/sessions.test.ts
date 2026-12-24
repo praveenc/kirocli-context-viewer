@@ -18,22 +18,25 @@ const h = (id: string, p: Partial<SessionHeader>): SessionHeader => ({
   ...p,
 });
 const ago = (ms: number) => new Date(NOW - ms).toISOString();
+// createdAt is the launch time. "c" was launched last but written before "b"; "e" has no createdAt.
 const ALL = [
-  h("a", { agent: "demo-builder", lastActivity: ago(5 * 86_400_000), credits: { main: 3, delegated: 0, auxiliary: 0, total: 3 } }),
-  h("b", { live: "live", lastActivity: ago(10_000) }),
-  h("c", { title: "Write meeting notes", workspace: "/home/u/notes/2026", lastActivity: ago(2 * 3_600_000) }),
-  h("d", { contextPct: null, credits: null, lastActivity: ago(1000) }),
+  h("a", { agent: "demo-builder", createdAt: ago(6 * 86_400_000), lastActivity: ago(5 * 86_400_000), credits: { main: 3, delegated: 0, auxiliary: 0, total: 3 } }),
+  h("b", { live: "live", createdAt: ago(3 * 86_400_000), lastActivity: ago(10_000) }),
+  h("c", { title: "Write meeting notes", workspace: "/home/u/notes/2026", createdAt: ago(3 * 3_600_000), lastActivity: ago(2 * 3_600_000) }),
+  h("d", { contextPct: null, credits: null, createdAt: ago(2000), lastActivity: ago(1000) }),
   h("e", { live: "recent", lastActivity: ago(40 * 86_400_000) }),
 ];
 const ids = (f = {}) => browse(ALL, { ...EMPTY_BROWSE, ...f }, NOW).rows.map((s) => s.id);
 
 describe("session list", () => {
-  it("AC-01 lists live sessions first, then the most recent, and hides sessions with no model request", () => {
-    expect(ids()).toEqual(["b", "e", "c", "a"]);
+  it("AC-01 lists the session launched last first, and hides sessions with no model request", () => {
+    // A session with no createdAt sorts by its last activity.
+    expect(ids()).toEqual(["c", "b", "a", "e"]);
     const b = browse(ALL, EMPTY_BROWSE, NOW);
     expect(b.total).toBe(4);
     expect(b.hiddenEmpty).toBe(1);
-    expect(ids({ showEmpty: true })).toEqual(["b", "e", "d", "c", "a"]);
+    expect(ids({ showEmpty: true })).toEqual(["d", "c", "b", "a", "e"]);
+    expect(ids({ sort: "started", desc: false })).toEqual(["e", "a", "b", "c"]);
   });
 
   it("AC-01 filters by search words, agent, folder, state and last activity", () => {
@@ -42,8 +45,8 @@ describe("session list", () => {
     expect(ids({ agent: "demo-builder" })).toEqual(["a"]);
     expect(ids({ folder: "/home/u/notes/2026" })).toEqual(["c"]);
     expect(ids({ state: "live" })).toEqual(["b"]);
-    expect(ids({ since: "24h" })).toEqual(["b", "c"]);
-    expect(ids({ since: "7d" })).toEqual(["b", "c", "a"]);
+    expect(ids({ since: "24h" })).toEqual(["c", "b"]);
+    expect(ids({ since: "7d" })).toEqual(["c", "b", "a"]);
   });
 
   it("AC-01 counts each facet against the other filters", () => {

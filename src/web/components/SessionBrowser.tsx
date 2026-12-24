@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, type JSX, type KeyboardEvent, type MouseEve
 import type { SessionHeader } from "../../core/types.js";
 import { follow, go, loadSessions } from "../lib/api.js";
 import { fmtAgo, fmtCredits, fmtPct } from "../lib/format.js";
-import { EMPTY_BROWSE, browse, isFiltered, shortPath, type BrowseFilters, type Since, type SortKey, type StateFilter } from "../lib/sessions.js";
+import { EMPTY_BROWSE, browse, isFiltered, shortPath, startedAt, type BrowseFilters, type Since, type SortKey, type StateFilter } from "../lib/sessions.js";
 import { setState, useStore } from "../lib/store.js";
 import { Icon } from "./Icon.js";
 import { Prov } from "./common.js";
@@ -55,9 +55,11 @@ function Row({ s, current, pick }: { s: SessionHeader; current?: string; pick: (
           {STATE_LABEL[s.live]}
         </span>
       </td>
+      <td className="when" title={new Date(startedAt(s)).toLocaleString()} data-testid="session-started">
+        {fmtWhen(new Date(startedAt(s)).toISOString())}
+      </td>
       <td className="when" title={new Date(s.lastActivity).toLocaleString()}>
-        <span>{fmtAgo(s.lastActivity)}</span>
-        <span className="sub">{fmtWhen(s.lastActivity)}</span>
+        {fmtAgo(s.lastActivity)}
       </td>
       <td className="title-cell">
         <button type="button" className="session-link" onClick={(e) => (stop(e), pick(s.id))} title={s.title || s.id}>
@@ -205,6 +207,7 @@ export function SessionBrowser({ mode }: { mode: "page" | "dialog" }): JSX.Eleme
             <thead>
               <tr>
                 <th>State</th>
+                <SortHead k="started" label="Started" f={f} />
                 <SortHead k="updated" label="Updated" f={f} />
                 <SortHead k="title" label="Session" f={f} />
                 <SortHead k="agent" label="Agent" f={f} />
