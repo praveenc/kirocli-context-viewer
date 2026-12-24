@@ -140,6 +140,11 @@ export function useStore<T>(sel: (s: State) => T): T {
   return useSyncExternalStore(subscribe, () => sel(state), () => sel(state));
 }
 
+/** Subscribes the caller to number-style changes, so formatted counts redraw. Call it in each panel that formats counts. */
+export function useNumberStyle(): NumberStyle {
+  return useStore((s) => s.numberStyle);
+}
+
 // ---------- applying stream events ----------
 
 export type StreamEvent =

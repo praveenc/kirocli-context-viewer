@@ -27,8 +27,6 @@ export function App(): JSX.Element {
   const current = useStore((s) => s.currentId);
   const hasData = useStore((s) => Boolean(s.data));
   const pickerOpen = useStore((s) => s.pickerOpen);
-  // A new number style re-renders every panel that shows counts.
-  const numberStyle = useStore((s) => s.numberStyle);
   useEffect(() => {
     void loadManifest();
     void loadSessions();
@@ -44,7 +42,7 @@ export function App(): JSX.Element {
       {current && pickerOpen && <SessionBrowser mode="dialog" />}
       {current && !hasData && <p className="empty" data-testid="loading">Loading the session…</p>}
       {current && hasData && (
-        <main className="main" key={numberStyle}>
+        <main className="main">
           <div className="col col-main" tabIndex={0} role="region" aria-label="Window and blocks">
             <WindowBar />
             <Timeline />
@@ -58,8 +56,8 @@ export function App(): JSX.Element {
           </div>
         </main>
       )}
-      <DrillDown key={`d-${numberStyle}`} />
-      <SubAgentView key={`s-${numberStyle}`} />
+      <DrillDown />
+      <SubAgentView />
     </div>
   );
 }
