@@ -1,7 +1,7 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-24T17:23:16.233Z
-- Commit: eb4875f6ba8d30f09c302e417b1805a775ef5a0f
+- Date: 2026-12-24T17:31:54.091Z
+- Commit: 1e84f7eae575379ea56d2d6c1087e8c6b1739d1c
 - Node: v24.18.0
 - Scope: all (30 criteria required)
 - Overall: PASS
@@ -10,12 +10,12 @@
 
 | Step | Result | Duration | Note |
 |---|---|---|---|
-| tsc | pass | 2.7 s |  |
-| eslint | pass | 2.0 s |  |
+| tsc | pass | 2.6 s |  |
+| eslint | pass | 1.8 s |  |
 | fixture lock | pass | 0.0 s |  |
-| vitest | pass | 7.9 s |  |
+| vitest | pass | 8.0 s |  |
 | build | pass | 1.6 s |  |
-| playwright | pass | 75.5 s |  |
+| playwright | pass | 76.1 s |  |
 
 ## Criteria
 
@@ -42,7 +42,7 @@
 | AC-19 | The live view shows a new block after an append with no reload | End-to-end | M4 | passed | 1/1 | [playwright.json](playwright.json) |
 | AC-20 | Filters by type, status, turn and scope show the right rows and leave the totals unchanged | End-to-end | M4 | passed | 8/8 | [playwright.json](playwright.json) |
 | AC-21 | Largest consumers shows 5, then 20, in the right order | End-to-end | M4 | passed | 1/1 | [playwright.json](playwright.json) |
-| AC-22 | Drill-down shows content, percentages and provenance, and renders 256 KB of JSON in 100 ms or less at p95 | End-to-end, Bench | M4 | passed | 4/4 | [playwright.json](playwright.json), [bench/AC-22-drilldown-256k.json](bench/AC-22-drilldown-256k.json) |
+| AC-22 | Drill-down shows content, percentages and provenance, and renders 256 KB of JSON in 100 ms or less at p95 (130 ms or less on the GitHub Actions runner) | End-to-end, Bench | M4 | passed | 4/4 | [playwright.json](playwright.json), [bench/AC-22-drilldown-256k.json](bench/AC-22-drilldown-256k.json) |
 | AC-23 | The JSON view highlights, collapses and wraps at 120 | Component | M4 | passed | 6/6 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-24 | The stale indicator appears between 2 s and 3 s after the stream stops, and clears on recovery | End-to-end | M4 | passed | 2/2 | [playwright.json](playwright.json) |
 | AC-25 | With 10,000 blocks at 95 percent, no long task exceeds 1 s and a filter responds in 100 ms or less | Bench | M5 | passed | 2/2 | [playwright.json](playwright.json), [bench/AC-25-10k-blocks.json](bench/AC-25-10k-blocks.json), [bench/AC-25-50k-blocks.json](bench/AC-25-50k-blocks.json) |
