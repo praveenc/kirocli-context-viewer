@@ -1,12 +1,13 @@
 // Browser benches (T5.1): AC-22 drill-down at 256 KB, AC-25 10,000 and 50,000 blocks at 95 percent,
 // NFR-P4 a 50 MB trace. Each writes JSON with p50, p95 and the threshold to evidence/bench/.
 import { test as base, expect, type Page } from "@playwright/test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createApp, type App } from "../../src/server/app.js";
 import { generateLarge, LARGE } from "../../scripts/gen-large.js";
 import { REPO } from "../helpers/live-writer.js";
+import { writeEvidence } from "../helpers/evidence.js";
 
 let home = "";
 let app: App;
@@ -35,8 +36,7 @@ function stats(xs: number[]) {
 }
 
 function save(name: string, body: Record<string, unknown>): void {
-  mkdirSync(join(REPO, "evidence", "bench"), { recursive: true });
-  writeFileSync(join(REPO, "evidence", "bench", `${name}.json`), JSON.stringify({ ...body, date: new Date().toISOString() }, null, 2) + "\n");
+  writeEvidence(`bench/${name}.json`, JSON.stringify({ ...body, date: new Date().toISOString() }, null, 2) + "\n");
 }
 
 /** Record every long task from page start. */
