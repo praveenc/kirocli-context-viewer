@@ -186,15 +186,21 @@ describe("stream", () => {
     for (let i = 0; i < 5; i++) await w.next();
     const a = sse(`/api/sessions/${w.sessionId}/stream`);
     const snap = await a.first((e) => e.event === "snapshot");
-    const seq = Number(snap.id);
+    const [inc, seqText] = String(snap.id).split(".");
+    const seq = Number(seqText);
     for (let i = 0; i < 3; i++) {
       await w.next();
       await a.next((e) => e.event === "delta");
     }
-    const b = sse(`/api/sessions/${w.sessionId}/stream`, { "last-event-id": String(seq) });
+    const b = sse(`/api/sessions/${w.sessionId}/stream`, { "last-event-id": `${inc}.${seq}` });
     const first = await b.first((e) => e.event === "delta" || e.event === "snapshot");
     expect(first.event).toBe("delta");
-    expect(Number(first.id)).toBe(seq + 1);
+    expect(first.id).toBe(`${inc}.${seq + 1}`);
+    // An id from another incarnation (a rebuild or a server restart) gets a snapshot, not deltas.
+    const c2 = sse(`/api/sessions/${w.sessionId}/stream`, { "last-event-id": `000000000000.${seq}` });
+    expect((await c2.first((e) => e.event === "delta" || e.event === "snapshot")).event).toBe("snapshot");
+    const c3 = sse(`/api/sessions/${w.sessionId}/stream`, { "last-event-id": String(seq) });
+    expect((await c3.first((e) => e.event === "delta" || e.event === "snapshot")).event).toBe("snapshot");
   });
 
   it("AC-18 a truncated trace sends a fresh snapshot with no duplicate block", async () => {

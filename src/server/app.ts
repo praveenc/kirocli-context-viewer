@@ -99,8 +99,8 @@ export function createApp(o: AppOptions): App {
       }
       if (parts[4] === "stream" && parts.length === 5) {
         openStream(res);
-        const last = Number(req.headers["last-event-id"]);
-        f.attach(res, Number.isInteger(last) && last >= 0 ? { lastEventId: last } : {});
+        const last = req.headers["last-event-id"];
+        f.attach(res, typeof last === "string" && last.length <= 64 ? { lastEventId: last } : {});
         return "/api/sessions/:id/stream";
       }
       if (parts[4] === "sub" && parts[6] === "stream" && parts.length === 7) {
