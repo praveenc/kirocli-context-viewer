@@ -36,7 +36,8 @@ export interface BreakdownCategory {
 export interface Breakdown {
   totalChars: number;
   sizeTokens: number;
-  usagePercentage: number;
+  /** null when the breakdown has no window.usagePercentage. */
+  usagePercentage: number | null;
   compacted: boolean;
   modelCalls: number;
   categories: Record<string, BreakdownCategory>;

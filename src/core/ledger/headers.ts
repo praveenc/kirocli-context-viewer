@@ -38,7 +38,7 @@ export class HeaderCache {
       const d = decodeLine(l.bytes, { line: 0, offset: l.offset, length: l.length });
       if (!d.ok) continue;
       if (d.event.kind === "context_usage") contextPct = d.event.usagePercentage;
-      if (d.event.kind === "usage_summary" && d.event.breakdown) contextPct = d.event.breakdown.usagePercentage;
+      if (d.event.kind === "usage_summary" && d.event.breakdown) contextPct = d.event.breakdown.usagePercentage ?? contextPct;
       if (d.event.kind === "tombstone" && d.event.tombstone === "summarization") contextPct = null;
       if (d.event.kind === "credit_split") {
         const { main, delegated, auxiliary } = d.event;
