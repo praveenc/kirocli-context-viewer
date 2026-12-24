@@ -1,0 +1,7 @@
+# Opens pull requests that move the SHA pins of the GitHub Actions to new releases (#51).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
