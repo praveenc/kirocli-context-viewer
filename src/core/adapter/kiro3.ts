@@ -8,6 +8,9 @@ type Obj = Record<string, unknown>;
 
 export const ADAPTER_ID = "kiro-cli-3.x";
 
+/** The kiro-cli major.minor this viewer was checked against (README, fixtures). */
+export const CHECKED_KIRO_CLI = "3.14";
+
 /** Event types the adapter knows. Anything else becomes an `unknown` event. */
 const KNOWN_TYPES = [
   "agent_note",

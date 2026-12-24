@@ -254,7 +254,7 @@ kcv doctor [--kiro-home ~/.kiro] [--limit 150] [--json]
 | `GET /api/sessions/:id/sub/:subExecutionId/stream` | Same stream shape for one sub-agent run |
 | `GET /api/sessions/:id/preview` | The always-on split of the newest earlier session with the same agent and workspace (rule R-6). Every value is estimated |
 | `GET /api/sessions/:id/spill/:name` | A spilled tool output from the `tool-outputs/` folder of the session, redacted, at most 4 MB. `?reveal=1` needs the same header as a block |
-| `GET /api/manifest` | The merged manifest and the reason when the user manifest is rejected: `{version, manifest, userError?}` |
+| `GET /api/manifest` | The merged manifest and the reason when the user manifest is rejected: `{version, manifest, userError?, viewerVersion, checkedKiroCli}` |
 | `GET /healthz` | `{ok: true}` |
 
 Session and sub-execution ids are matched against the directory listing. Block ids are looked up in the in-memory ledger.

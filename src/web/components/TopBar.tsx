@@ -66,6 +66,19 @@ function Credits(): JSX.Element | null {
   );
 }
 
+/** The viewer version and the Kiro CLI version it was checked with (plan.md risk table, #49). */
+function VersionNote(): JSX.Element | null {
+  const viewer = useStore((s) => s.viewerVersion);
+  const checked = useStore((s) => s.checkedKiroCli);
+  if (!viewer) return null;
+  return (
+    <span className="muted version-note" data-testid="viewer-version" title="After a Kiro CLI upgrade, run `kcv doctor` to check the session format.">
+      kcv {viewer}
+      {checked && <> · checked with Kiro CLI {checked}</>}
+    </span>
+  );
+}
+
 export function TopBar(): JSX.Element {
   const header = useStore((s) => s.data?.header);
   const manifestError = useStore((s) => s.manifestError);
@@ -85,6 +98,7 @@ export function TopBar(): JSX.Element {
           </span>
         )}
       </h1>
+      <VersionNote />
       {current && (
         <button type="button" className="btn" onClick={() => setState((s) => ({ pickerOpen: !s.pickerOpen }))} aria-haspopup="dialog" data-testid="open-picker" title="Choose another session">
           <Icon name="list" />

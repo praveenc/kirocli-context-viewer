@@ -23,9 +23,9 @@ export async function loadSessions(): Promise<void> {
 
 export async function loadManifest(): Promise<void> {
   try {
-    const r = await json<{ version: string; manifest: Manifest; userError?: string }>("/api/manifest");
+    const r = await json<{ version: string; manifest: Manifest; userError?: string; viewerVersion?: string; checkedKiroCli?: string }>("/api/manifest");
     const types = new Map<string, BlockTypeDef>(r.manifest.types.map((t) => [t.id, t]));
-    setState({ manifest: r.manifest, types, manifestError: r.userError });
+    setState({ manifest: r.manifest, types, manifestError: r.userError, viewerVersion: r.viewerVersion, checkedKiroCli: r.checkedKiroCli });
   } catch (e) {
     setState({ manifestError: (e as Error).message });
   }
