@@ -1,7 +1,7 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-24T18:51:20.192Z
-- Commit: 785d3eee38584700a379a378c07d6965173edaf2
+- Date: 2026-12-24T18:57:24.421Z
+- Commit: 2b68b78963a65aa6a30001d504ce358486485559
 - Node: v24.18.0
 - Scope: all (30 criteria required)
 - Overall: PASS
@@ -10,12 +10,12 @@
 
 | Step | Result | Duration | Note |
 |---|---|---|---|
-| tsc | pass | 3.2 s |  |
-| eslint | pass | 2.0 s |  |
+| tsc | pass | 2.7 s |  |
+| eslint | pass | 1.9 s |  |
 | fixture lock | pass | 0.0 s |  |
-| vitest | pass | 8.3 s |  |
-| build | pass | 2.1 s |  |
-| playwright | pass | 81.5 s |  |
+| vitest | pass | 8.1 s |  |
+| build | pass | 1.9 s |  |
+| playwright | pass | 78.2 s |  |
 
 ## Criteria
 
@@ -35,7 +35,7 @@
 | AC-12 | Credits, model, effort, request counts and switch markers match the golden files | Golden | M2 | passed | 17/17 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-13 | A user manifest adds a block type and a bad manifest is rejected with a reason | Unit | M2 | passed | 17/17 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-14 | A stub estimator changes token values and no UI code | Unit | M2 | passed | 3/3 | [vitest.json](vitest.json) |
-| AC-15 | Every secret in the secrets fixture is masked, and reveal returns the original | Unit | M3 | passed | 15/15 | [vitest.json](vitest.json) |
+| AC-15 | Every secret in the secrets fixture is masked, and reveal returns the original | Unit | M3 | passed | 16/16 | [vitest.json](vitest.json) |
 | AC-16 | The server refuses a foreign Host, a cross-site request and a traversal path, and binds only 127.0.0.1 | Integration | M3 | passed | 10/10 | [vitest.json](vitest.json) |
 | AC-17 | A run over a fixture store changes no byte and no mtime in it, and the tool writes no file that holds fixture content | Integration | M3 | passed | 2/2 | [vitest.json](vitest.json) |
 | AC-18 | An appended line reaches a stream client in 200 ms or less at p95 | Bench | M3 | passed | 6/6 | [vitest.json](vitest.json), [bench/AC-18-stream-latency.json](bench/AC-18-stream-latency.json) |
@@ -54,6 +54,6 @@
 
 ## Counts
 
-- Tests total: 208
+- Tests total: 209
 - Tests failed: 0
 - Tests without a criterion id: 10

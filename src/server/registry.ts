@@ -9,7 +9,7 @@ import { createLedger, view, type LedgerState, type LedgerView } from "../core/l
 import { applyLines, readSessionMeta } from "../core/ledger/load.js";
 import { HeaderCache } from "../core/ledger/headers.js";
 import type { CompiledManifest } from "../core/manifest/index.js";
-import { findSession, listSubExecutions, listToolOutputs, type SessionEntry } from "../core/store/discovery.js";
+import { findSession, listSubExecutions, type SessionEntry } from "../core/store/discovery.js";
 import type { FsPort } from "../core/store/fsport.js";
 import { LineFramer } from "../core/tail/framer.js";
 import { DirWatcher, Tailer } from "../core/tail/tailer.js";
@@ -76,7 +76,7 @@ export class Follower extends EventEmitter {
   }
 
   private fresh(): void {
-    this.st = createLedger({ manifest: this.manifest, session: readSessionMeta(this.entry.dir, this.fs), toolOutputs: listToolOutputs(this.entry.dir, this.fs) });
+    this.st = createLedger({ manifest: this.manifest, session: readSessionMeta(this.entry.dir, this.fs) });
     this.last = view(this.st);
     this.sent = remember(this.last);
     this.incarnation = randomBytes(6).toString("hex");

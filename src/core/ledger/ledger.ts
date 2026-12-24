@@ -148,7 +148,6 @@ export interface LedgerState {
   manifest: CompiledManifest;
   estimator: TokenEstimator;
   session: SessionMeta;
-  toolOutputs: Set<string>;
   main: Lines;
   children: Map<string, Lines>;
   S: number;
@@ -199,7 +198,6 @@ export interface LedgerOptions {
   manifest: CompiledManifest;
   session: SessionMeta;
   estimator?: TokenEstimator;
-  toolOutputs?: Iterable<string>;
 }
 
 export function createLedger(o: LedgerOptions): LedgerState {
@@ -209,7 +207,6 @@ export function createLedger(o: LedgerOptions): LedgerState {
     manifest: o.manifest,
     estimator: o.estimator ?? estimatorFor(o.session.model),
     session: o.session,
-    toolOutputs: new Set(o.toolOutputs ?? []),
     main: emptyLines(),
     children: new Map(),
     S: o.session.windowTokens ?? fromTable ?? 1_000_000,
@@ -594,7 +591,8 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
       if (ev.exitCode !== undefined) r.meta.exitCode = ev.exitCode;
       if (ev.durationMs !== undefined) r.meta.durationMs = ev.durationMs;
       if (ev.images) r.meta.images = ev.images;
-      if (ev.spillName && st.toolOutputs.has(ev.spillName)) r.meta.spill = ev.spillName;
+      // The content route links the spill file only when it exists, so a file written later still links.
+      if (ev.spillName) r.meta.spill = ev.spillName;
       if (call) {
         call.status = out.status;
         call.resultId = r.id;

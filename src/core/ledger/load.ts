@@ -5,7 +5,7 @@ import type { Event, LinePos, SessionMeta } from "../adapter/events.js";
 import { decodeLine } from "../adapter/kiro3.js";
 import { decodeSessionJson } from "../adapter/session.js";
 import type { CompiledManifest } from "../manifest/index.js";
-import { listSubExecutions, listToolOutputs } from "../store/discovery.js";
+import { listSubExecutions } from "../store/discovery.js";
 import { nodeFs, type FsPort } from "../store/fsport.js";
 import { LineFramer, type FramedLine } from "../tail/framer.js";
 import type { TokenEstimator } from "../tokens/index.js";
@@ -60,7 +60,6 @@ export function loadSessionDir(dir: string, o: LoadOptions): LedgerState {
   const ledgerOpts: Parameters<typeof createLedger>[0] = {
     manifest: o.manifest,
     session: readSessionMeta(dir, fs),
-    toolOutputs: listToolOutputs(dir, fs),
   };
   if (o.estimator) ledgerOpts.estimator = o.estimator;
   const st = createLedger(ledgerOpts);
