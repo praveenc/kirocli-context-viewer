@@ -1,0 +1,48 @@
+name: verify-macos
+
+# The viewer supports macOS (#48). Hosted macOS runners are often busy, so this job does not gate
+# pull requests. It runs on each push to main, every Monday, and on demand.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Each milestone branch requires the criteria of its milestone and the ones before it.
+      # main, the release branch and any other branch require all 30.
+      - name: Choose the criteria scope
+        id: scope
+        env:
+          HEAD_REF: ${{ github.head_ref || github.ref_name }}
+        run: |
+          case "$HEAD_REF" in
+            feat/m0-*) scope="--through M0" ;;
+            feat/m1-*) scope="--through M1" ;;
+            feat/m2-*) scope="--through M2" ;;
+            feat/m3-*) scope="--through M3" ;;
+            feat/m4-*) scope="--through M4" ;;
+            *) scope="" ;;
+          esac
+          echo "args=$scope" >> "$GITHUB_OUTPUT"
+      - run: npm run verify -- ${{ steps.scope.outputs.args }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-macos
+          path: evidence/
+          if-no-files-found: warn
