@@ -1,7 +1,7 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-24T14:47:54.518Z
-- Commit: 2caeeb3483d4b8405f7023fcf6c6eb9d635ff123
+- Date: 2026-12-24T15:14:55.707Z
+- Commit: e17aa00c7fb58805386bbd85b41901ab156b0b15
 - Node: v24.18.0
 - Scope: all (30 criteria required)
 - Overall: PASS
@@ -10,18 +10,18 @@
 
 | Step | Result | Duration | Note |
 |---|---|---|---|
-| tsc | pass | 2.5 s |  |
+| tsc | pass | 2.7 s |  |
 | eslint | pass | 1.8 s |  |
 | fixture lock | pass | 0.0 s |  |
-| vitest | pass | 7.9 s |  |
-| build | pass | 1.5 s |  |
-| playwright | pass | 35.1 s |  |
+| vitest | pass | 8.1 s |  |
+| build | pass | 1.8 s |  |
+| playwright | pass | 37.9 s |  |
 
 ## Criteria
 
 | Id | Criterion | Check | Milestone | Result | Tests | Evidence |
 |---|---|---|---|---|---|---|
-| AC-01 | Discovery lists every fixture session and marks the live one | Unit | M1 | passed | 10/10 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
+| AC-01 | Discovery lists every fixture session and marks the live one | Unit | M1 | passed | 11/11 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-02 | A lease that names a dead pid does not mark a session live | Unit | M1 | passed | 6/6 | [vitest.json](vitest.json) |
 | AC-03 | The tailer yields the same events for every chunking of the same bytes | Property | M1 | passed | 3/3 | [vitest.json](vitest.json) |
 | AC-04 | A truncated file resets the tailer without a crash or a duplicate | Unit | M1 | passed | 4/4 | [vitest.json](vitest.json) |
@@ -32,7 +32,7 @@
 | AC-09 | R-10 holds for generated event sequences | Property | M2 | passed | 3/3 | [vitest.json](vitest.json) |
 | AC-10 | Compaction evicts the right range and treats the placeholder 20 as unknown | Golden | M2 | passed | 4/4 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-11 | A sub-agent run builds its own ledger and the parent counts only the exchange | Golden | M2 | passed | 2/2 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
-| AC-12 | Credits, model, effort, request counts and switch markers match the golden files | Golden | M2 | passed | 10/10 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
+| AC-12 | Credits, model, effort, request counts and switch markers match the golden files | Golden | M2 | passed | 11/11 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-13 | A user manifest adds a block type and a bad manifest is rejected with a reason | Unit | M2 | passed | 16/16 | [vitest.json](vitest.json) |
 | AC-14 | A stub estimator changes token values and no UI code | Unit | M2 | passed | 3/3 | [vitest.json](vitest.json) |
 | AC-15 | Every secret in the secrets fixture is masked, and reveal returns the original | Unit | M3 | passed | 15/15 | [vitest.json](vitest.json) |
@@ -54,6 +54,6 @@
 
 ## Counts
 
-- Tests total: 187
+- Tests total: 192
 - Tests failed: 0
-- Tests without a criterion id: 7
+- Tests without a criterion id: 10
