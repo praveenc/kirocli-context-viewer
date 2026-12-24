@@ -1,7 +1,7 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-24T00:18:44.026Z
-- Commit: b5845a6de5427e4f282c2f2f4348384ab5aeff10
+- Date: 2026-12-24T14:42:51.538Z
+- Commit: 6af1410c919a6b84f4f8128fc48a2aa4803a1f21
 - Node: v24.18.0
 - Scope: all (30 criteria required)
 - Overall: PASS
@@ -15,13 +15,13 @@
 | fixture lock | pass | 0.0 s |  |
 | vitest | pass | 7.9 s |  |
 | build | pass | 1.5 s |  |
-| playwright | pass | 34.4 s |  |
+| playwright | pass | 35.2 s |  |
 
 ## Criteria
 
 | Id | Criterion | Check | Milestone | Result | Tests | Evidence |
 |---|---|---|---|---|---|---|
-| AC-01 | Discovery lists every fixture session and marks the live one | Unit | M1 | passed | 4/4 | [vitest.json](vitest.json) |
+| AC-01 | Discovery lists every fixture session and marks the live one | Unit | M1 | passed | 10/10 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-02 | A lease that names a dead pid does not mark a session live | Unit | M1 | passed | 6/6 | [vitest.json](vitest.json) |
 | AC-03 | The tailer yields the same events for every chunking of the same bytes | Property | M1 | passed | 3/3 | [vitest.json](vitest.json) |
 | AC-04 | A truncated file resets the tailer without a crash or a duplicate | Unit | M1 | passed | 4/4 | [vitest.json](vitest.json) |
@@ -54,6 +54,6 @@
 
 ## Counts
 
-- Tests total: 180
+- Tests total: 187
 - Tests failed: 0
-- Tests without a criterion id: 6
+- Tests without a criterion id: 7
