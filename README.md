@@ -39,28 +39,14 @@ You need:
    npm install
    ```
 
-3. Put the `kcv` command on your path:
-
-   ```sh
-   npm link
-   ```
-
-4. Check the install. The command prints the version, for example `0.1.0`.
-
-   ```sh
-   kcv --version
-   ```
-
-If you do not want to run `npm link`, skip step 3. Then use `npm start --` in place of `kcv` in all the commands below, for example `npm start -- --port 4700`.
-
 To update later, run `git pull` and then `npm install` in the same folder.
 
 ## Start
 
-1. Start the viewer:
+1. In the repository folder, start the viewer:
 
    ```sh
-   kcv
+   npm start
    ```
 
    The command prints the address it listens on and a URL:
@@ -76,13 +62,43 @@ To update later, run `git pull` and then `npm install` in the same folder.
    - To narrow the list, choose an agent, a folder, a time range or a state. Click an agent name in the list to show only that agent's sessions.
    - Click a column heading to sort by it.
 4. Use Kiro CLI as usual. The view updates as Kiro CLI writes to the session. You do not need to reload the page.
-5. To stop the viewer, press Ctrl+C.
+5. To go back to the session list, click **Kiro CLI context viewer** with the home icon, at the top left.
+6. To stop the viewer, press Ctrl+C.
 
-To open another session, click the session name in the top bar. The list opens over the view and keeps your filters. Press Escape to close it.
+To give an option to `npm start`, put `--` before it, for example `npm start -- --port 4600`.
+
+To open another session without going back to the list, click the session name in the top bar. The list opens over the view and keeps your filters. Press Escape to close it.
 
 ![The session list with its search box and filters](docs/sessions.png)
 
 Sessions with no model request yet are hidden. Select *Show sessions with no model request* to see them.
+
+### Optional: run it as `kcv` from any folder
+
+`npm start` works only in the repository folder. To start the viewer from any folder with the short command `kcv`:
+
+1. In the repository folder, run:
+
+   ```sh
+   npm link
+   ```
+
+   The command can finish with no output. That is normal.
+
+2. Open a new terminal window.
+3. Run `kcv --version`. The command prints the version, for example `0.1.0`.
+
+If step 3 prints `command not found`, the folder where npm puts commands is not on your `PATH`:
+
+1. Run `npm prefix -g`. The command prints a folder, for example `/opt/homebrew` or `~/.nvm/versions/node/v22.12.0`.
+2. If you installed Node.js with mise, run `mise reshim`. If you installed it with asdf, run `asdf reshim nodejs`. Then do step 3 again.
+3. Otherwise, add the `bin` folder of that folder to your `PATH`. For zsh, the default shell on macOS, run this command and open a new terminal window:
+
+   ```sh
+   echo 'export PATH="$(npm prefix -g)/bin:$PATH"' >> ~/.zshrc
+   ```
+
+You can always use `npm start --` in place of `kcv`. In the rest of this README, `kcv` and `npm start --` do the same thing.
 
 ### Options
 
@@ -104,16 +120,16 @@ The viewer listens on 127.0.0.1 only. To see it from your laptop while it runs o
    ssh -L 4680:127.0.0.1:4680 you@devbox
    ```
 
-2. On the remote host, in that SSH session, run `kcv`.
+2. On the remote host, in that SSH session, go to the repository folder and run `npm start`.
 3. On your laptop, open `http://127.0.0.1:4680/`.
 
 ### If something goes wrong
 
 | Message or symptom | What to do |
 |---|---|
-| `kcv: port 4680 is in use` | Another program uses the port. Run `kcv --port 4700`, or `kcv --port 0` for any free port. |
+| `kcv: port 4680 is in use` | Another program uses the port. Run `npm start -- --port 4700`, or `npm start -- --port 0` for any free port. |
 | `kcv: no session store at …/sessions` | Kiro CLI has not written a session yet. Run `kiro-cli` once. If your Kiro CLI home is in another folder, pass `--kiro-home`. |
-| `kcv: command not found` | Run `npm link` again in the repository folder, or use `npm start --` in place of `kcv`. |
+| `kcv: command not found` | Use `npm start --` in the repository folder, or see [Optional: run it as `kcv` from any folder](#optional-run-it-as-kcv-from-any-folder). |
 | The session list is empty | The viewer shows V3 sessions only. Check that `~/.kiro/sessions/` has files. |
 | Numbers look wrong after a Kiro CLI upgrade | Run `kcv doctor`. See [After a Kiro CLI upgrade](#after-a-kiro-cli-upgrade). |
 
@@ -122,6 +138,10 @@ The viewer listens on 127.0.0.1 only. To see it from your laptop while it runs o
 ### The window
 
 The large percentage is the share of the window in use. Kiro CLI records that figure after each model request, and the viewer labels it *reported*. After a compaction, Kiro CLI has no figure until the next model request, so the viewer shows its own estimate and labels it *estimated*. The bar below it splits the used part by block type, and the grey part is free. Each block type has its own color and its own icon with a label. Click a type in the legend to show only that type in the block list.
+
+The panel also shows *Credits so far*: the credits the session has used up to now, as Kiro CLI recorded them.
+
+To change how counts are shown, use the switch at the top right of the panel. **1,234** shows every digit. **1.2k** shows thousands as k and millions as M, for example 192.9k or 1M. The choice applies to every panel, and the browser keeps it for your next visit.
 
 ### Where the numbers come from
 
