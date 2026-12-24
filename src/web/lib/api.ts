@@ -66,6 +66,9 @@ function listen(es: EventSource, kind: StreamEvent["kind"]): void {
   es.addEventListener(kind, (ev) => {
     try {
       enqueue({ kind, data: JSON.parse((ev as MessageEvent<string>).data) } as StreamEvent);
+      // The server sends a new snapshot after a manifest change, so get the manifest again.
+      // A snapshot is rare (connect, reconnect, rebuild), and this also picks up a new manifest error.
+      if (kind === "snapshot") void loadManifest();
     } catch {
       /* a broken event is dropped; the next snapshot repairs the state */
     }
