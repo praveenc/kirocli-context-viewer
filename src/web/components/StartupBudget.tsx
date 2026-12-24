@@ -6,7 +6,7 @@ import type { Block, Provenance } from "../../core/types.js";
 import { fetchPreview, type Preview } from "../lib/api.js";
 import { fmtInt, fmtPct, fmtTokens } from "../lib/format.js";
 import { typeOf, useStore } from "../lib/store.js";
-import { Num, Panel, TypeBadge } from "./common.js";
+import { Num, Panel, Prov, TypeBadge } from "./common.js";
 import "./feed.css";
 
 function worst(ps: Provenance[]): Provenance {
@@ -79,7 +79,7 @@ export function StartupBudget(): JSX.Element | null {
                   <td className="r">
                     <Num value={fmtTokens(b.tokens)} p={b.provenance.tokens} />
                   </td>
-                  <td className="r">{fmtPct(b.pctOfWindow)}</td>
+                  <td className="r">{fmtPct(b.pctOfWindow)} <Prov p={b.provenance.tokens} compact /></td>
                 </tr>
               ))}
             </tbody>
@@ -92,7 +92,7 @@ export function StartupBudget(): JSX.Element | null {
                 <td className="r">
                   <Num value={fmtTokens(tokens)} p={worst(rows.map((b) => b.provenance.tokens))} />
                 </td>
-                <td className="r">{fmtPct(pct)}</td>
+                <td className="r">{fmtPct(pct)} <Prov p={worst(rows.map((b) => b.provenance.tokens))} compact /></td>
               </tr>
             </tfoot>
           </table>
