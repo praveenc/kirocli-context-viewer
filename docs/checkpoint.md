@@ -1,15 +1,16 @@
 # Checkpoint
 
-Updated: 2026-12-24 17:10 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
+Updated: 2026-12-24 17:30 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
 
 ## State
 
-- **Released:** `v0.2.0` (tag on ad48507, GitHub release published). `v0.1.0` is on 49d5f5c (M0 to M5, PRs #1 to #6).
-- **On `main` after v0.2.0:** PR #12, one filter picker open at a time (D-67). It is not in a release yet.
+- **Released:** `v0.2.1` (tag on bce02f1, GitHub release published): PR #12 and the layout fixes, PRs #22 to #30. `v0.2.0` is on ad48507. `v0.1.0` is on 49d5f5c (M0 to M5, PRs #1 to #6).
+- **On `main` after v0.2.1:** nothing.
 - **Layout bugs #13 to #21:** all fixed and closed, one PR per issue (one pair), merged in order:
 
 | Issue | PR | State | Test (tests/e2e/layout.spec.ts) | Decision |
 |---|---|---|---|---|
+| Release 0.2.1 | #30 | merged | AC-26 no sideways page scroll, overlapping boxes or spilled text | D-76 |
 | #13, #14 | #22 | merged | AC-07 page does not scroll sideways; AC-20 panels fit at 1024 | D-68 |
 | #15 | #23 | merged | AC-20 no two panels overlap at 1024 | D-69 |
 | #16 | #24 | merged | AC-26 legend names do not overlap counts (adds 1320, 1760 px) | D-70 |
@@ -34,9 +35,7 @@ Updated: 2026-12-24 17:10 UTC. Read this first when you resume. Then read `docs/
 
 ## Next step
 
-Release `v0.2.1` (PR #30: permanent layout test, refreshed screenshots, version 0.2.1). It ships PRs #12 and #22 to #29. After it merges: tag `v0.2.1` on the merged commit and publish the release (notes in `tmp/release-notes-0.2.1.md`).
-
-After the fixes, the layout audit (`tmp/audit/`) reports no page-hscroll, sibling-overlap or text-spill findings. Only the known float-offscreen noise remains (virtual rows, and open pickers below the fold at 1024 px where the page scrolls).
+No open work. The layout audit (`tmp/audit/`) reports no page-hscroll, sibling-overlap or text-spill findings after the fixes. Only the known float-offscreen noise remains (virtual rows, and open pickers below the fold at 1024 px where the page scrolls).
 
 Open point: the AC-22 drill-down bench (100 ms limit) failed on the CI runner 6 times during this work (100.7 to 107.8 ms), and passed on re-run each time. Locally it is 63 to 92 ms. A/B runs found no cause in the layout changes. The owner decides whether to keep the limit for CI.
 
