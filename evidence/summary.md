@@ -1,7 +1,7 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-24T19:09:49.590Z
-- Commit: 34263ae090c86b408ee13e45b8458eeccc629cb7
+- Date: 2026-12-24T19:14:56.854Z
+- Commit: 623d04ea8142f02c7d2dc90a97def9388095b8f4
 - Node: v24.18.0
 - Scope: all (30 criteria required)
 - Overall: PASS
@@ -14,8 +14,8 @@
 | eslint | pass | 1.9 s |  |
 | fixture lock | pass | 0.0 s |  |
 | vitest | pass | 8.2 s |  |
-| build | pass | 1.9 s |  |
-| playwright | pass | 85.0 s |  |
+| build | pass | 1.8 s |  |
+| playwright | pass | 83.5 s |  |
 
 ## Criteria
 
@@ -36,7 +36,7 @@
 | AC-13 | A user manifest adds a block type and a bad manifest is rejected with a reason | Unit | M2 | passed | 17/17 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-14 | A stub estimator changes token values and no UI code | Unit | M2 | passed | 3/3 | [vitest.json](vitest.json) |
 | AC-15 | Every secret in the secrets fixture is masked, and reveal returns the original | Unit | M3 | passed | 16/16 | [vitest.json](vitest.json) |
-| AC-16 | The server refuses a foreign Host, a cross-site request and a traversal path, and binds only 127.0.0.1 | Integration | M3 | passed | 10/10 | [vitest.json](vitest.json) |
+| AC-16 | The server refuses a foreign Host, a cross-site request and a traversal path, and binds only 127.0.0.1 | Integration | M3 | passed | 11/11 | [vitest.json](vitest.json) |
 | AC-17 | A run over a fixture store changes no byte and no mtime in it, and the tool writes no file that holds fixture content | Integration | M3 | passed | 2/2 | [vitest.json](vitest.json) |
 | AC-18 | An appended line reaches a stream client in 200 ms or less at p95 | Bench | M3 | passed | 7/7 | [vitest.json](vitest.json), [bench/AC-18-stream-latency.json](bench/AC-18-stream-latency.json) |
 | AC-19 | The live view shows a new block after an append with no reload | End-to-end | M4 | passed | 1/1 | [playwright.json](playwright.json) |
@@ -54,6 +54,6 @@
 
 ## Counts
 
-- Tests total: 211
+- Tests total: 212
 - Tests failed: 0
 - Tests without a criterion id: 10

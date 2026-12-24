@@ -42,4 +42,13 @@ describe("command line", () => {
     expect(kcv(["--help"]).stdout).toMatch(/Usage:/);
     expect(kcv(["--version"]).stdout.trim()).toMatch(/^\d+\.\d+\.\d+$/);
   });
+
+  it("AC-16 each command rejects the flags of the other command in both forms (#37)", () => {
+    for (const bad of [["--limit", "5"], ["--limit=5"], ["--json"], ["--json=x"]]) expect(() => parseArgs(bad), bad.join(" ")).toThrow(/apply|applies to kcv doctor only/);
+    for (const bad of [["--port", "5000"], ["--port=5000"], ["--open"], ["--session=sess_01000000-0000-4000-8000-000000000001"]])
+      expect(() => parseArgs(["doctor", ...bad]), bad.join(" ")).toThrow(/appl(y|ies) to kcv only/);
+    expect(parseArgs(["serve", "--open", "--port=0"])).toMatchObject({ command: "serve", open: true, port: 0 });
+    expect(parseArgs(["doctor", "--kiro-home", "/tmp", "--limit=3"])).toMatchObject({ command: "doctor", limit: 3 });
+    expect(kcv(["--limit=5"]).status).toBe(2);
+  });
 });
