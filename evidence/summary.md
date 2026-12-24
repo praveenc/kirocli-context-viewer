@@ -1,7 +1,7 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-24T19:03:17.413Z
-- Commit: 76c629a474a99bc0476be34edd3d96b8da4a1d3d
+- Date: 2026-12-24T19:09:49.590Z
+- Commit: 34263ae090c86b408ee13e45b8458eeccc629cb7
 - Node: v24.18.0
 - Scope: all (30 criteria required)
 - Overall: PASS
@@ -10,12 +10,12 @@
 
 | Step | Result | Duration | Note |
 |---|---|---|---|
-| tsc | pass | 2.6 s |  |
-| eslint | pass | 1.8 s |  |
+| tsc | pass | 2.8 s |  |
+| eslint | pass | 1.9 s |  |
 | fixture lock | pass | 0.0 s |  |
-| vitest | pass | 8.0 s |  |
-| build | pass | 1.8 s |  |
-| playwright | pass | 78.2 s |  |
+| vitest | pass | 8.2 s |  |
+| build | pass | 1.9 s |  |
+| playwright | pass | 85.0 s |  |
 
 ## Criteria
 
@@ -30,7 +30,7 @@
 | AC-07 | R-1, R-2 and R-3 reproduce the golden tokens and percentages | Golden | M2 | passed | 12/12 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-08 | R-4 reproduces the always-on split of the golden session | Golden | M2 | passed | 4/4 | [vitest.json](vitest.json) |
 | AC-09 | R-10 holds for generated event sequences | Property | M2 | passed | 3/3 | [vitest.json](vitest.json) |
-| AC-10 | Compaction evicts the right range and treats the placeholder 20 as unknown | Golden | M2 | passed | 4/4 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
+| AC-10 | Compaction evicts the right range and treats the placeholder 20 as unknown | Golden | M2 | passed | 5/5 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-11 | A sub-agent run builds its own ledger and the parent counts only the exchange | Golden | M2 | passed | 2/2 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-12 | Credits, model, effort, request counts and switch markers match the golden files | Golden | M2 | passed | 17/17 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-13 | A user manifest adds a block type and a bad manifest is rejected with a reason | Unit | M2 | passed | 17/17 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
@@ -54,6 +54,6 @@
 
 ## Counts
 
-- Tests total: 210
+- Tests total: 211
 - Tests failed: 0
 - Tests without a criterion id: 10

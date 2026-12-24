@@ -22,6 +22,8 @@ export interface AppOptions {
   pollMs?: number;
   /** How long a session stays open with no stream client. Default 10 s. */
   graceMs?: number;
+  /** Bytes read per step of the first load. Default 4 MB. Tests use a small value to make many steps. */
+  loadChunkBytes?: number;
   /** Called for each request with method, route pattern and status. Never receives content. */
   onRequest?: (method: string, route: string, status: number) => void;
 }
@@ -54,9 +56,10 @@ function decode(s: string): string | null {
 export function createApp(o: AppOptions): App {
   const fs = o.fs ?? nodeFs;
   const manifest = new ManifestWatcher(o.manifestPath ?? defaultManifestPath(), { fs });
-  const registryOpts: { pollMs?: number; graceMs?: number } = {};
+  const registryOpts: { pollMs?: number; graceMs?: number; loadChunkBytes?: number } = {};
   if (o.pollMs !== undefined) registryOpts.pollMs = o.pollMs;
   if (o.graceMs !== undefined) registryOpts.graceMs = o.graceMs;
+  if (o.loadChunkBytes !== undefined) registryOpts.loadChunkBytes = o.loadChunkBytes;
   const registry = new Registry(o.kiroHome, manifest.current, fs, registryOpts);
   manifest.on("change", (m) => registry.setManifest(m));
   const files = loadStatic(o.webRoot);
