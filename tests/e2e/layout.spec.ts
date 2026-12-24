@@ -1,5 +1,5 @@
 // Layout checks at the window widths of the layout audit (issues #13 to #21).
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "./harness.js";
 
 const WIDTHS = [1024, 1280, 1440, 1920];
@@ -216,4 +216,71 @@ test("AC-12 ui every turn label under Context over time is complete (#20)", asyn
       expect(r.cut, `${f} at ${w} px`).toEqual([]);
     }
   }
+});
+
+/**
+ * How dark the inner edge of a scroll box is with its content hidden: 0 is the panel color.
+ * A shadow there is the cue that more columns are hidden on that side.
+ */
+async function edgeShade(page: Page, box: Locator, side: "left" | "right"): Promise<number> {
+  await box.evaluate((e) => {
+    for (const c of e.children) (c as HTMLElement).style.visibility = "hidden";
+  });
+  await box.scrollIntoViewIfNeeded();
+  const b = (await box.boundingBox())!;
+  const vh = page.viewportSize()!.height;
+  const mid = (Math.max(b.y, 0) + Math.min(b.y + b.height, vh)) / 2;
+  const png = await page.screenshot({ clip: { x: side === "right" ? b.x + b.width - 6 : b.x + 1, y: mid - 10, width: 5, height: 20 } });
+  await box.evaluate((e) => {
+    for (const c of e.children) (c as HTMLElement).style.visibility = "";
+  });
+  return page.evaluate(async (data) => {
+    const img = new Image();
+    await new Promise((ok) => ((img.onload = ok), (img.src = `data:image/png;base64,${data}`)));
+    const c = document.createElement("canvas");
+    c.width = img.width;
+    c.height = img.height;
+    const x = c.getContext("2d")!;
+    x.drawImage(img, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height).data;
+    let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += 255 - (d[i]! + d[i + 1]! + d[i + 2]!) / 3;
+    return sum / (d.length / 4);
+  }, png.toString("base64"));
+}
+
+test("AC-12 ui a table that is wider than its panel shows a shadow at the hidden side (#21)", async ({ page, kcv }) => {
+  test.setTimeout(120_000);
+  for (const [w, h] of [[1280, 800], [1440, 900], [1920, 1080]] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const f of ["f02-tools", "f08-switch"]) {
+      await page.goto("about:blank");
+      await kcv.open(page, kcv.id(f));
+      for (const sel of ["#turns .fd-scroll-x", "#startup .fd-scroll-x", '[data-testid="block-rows"]']) {
+        const box = page.locator(sel).first();
+        await box.evaluate((e) => (e.scrollLeft = 0));
+        const wide = await box.evaluate((e) => e.scrollWidth > e.clientWidth + 1);
+        const right = await edgeShade(page, box, "right");
+        const left = await edgeShade(page, box, "left");
+        const where = `${f} ${sel} at ${w} px`;
+        expect(left, `${where}: no shadow at the left before a scroll`).toBeLessThan(2);
+        if (!wide) {
+          expect(right, `${where}: no shadow when the table fits`).toBeLessThan(2);
+          continue;
+        }
+        expect(right, `${where}: shadow at the right`).toBeGreaterThan(8);
+        // Scrolled to the end, the shadow moves to the left.
+        await box.evaluate((e) => (e.scrollLeft = e.scrollWidth));
+        expect(await edgeShade(page, box, "right"), `${where}: no shadow at the right at the end`).toBeLessThan(2);
+        expect(await edgeShade(page, box, "left"), `${where}: shadow at the left at the end`).toBeGreaterThan(8);
+      }
+    }
+  }
+  // The session list at 1024 px has the same cue.
+  await size(page, 1024);
+  await page.goto(kcv.url);
+  const list = page.locator(".sessions-scroll");
+  await expect(page.getByTestId("picker")).toBeVisible();
+  expect(await list.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
+  expect(await edgeShade(page, list, "right"), "session list at 1024 px").toBeGreaterThan(8);
 });

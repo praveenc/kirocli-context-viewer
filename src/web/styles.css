@@ -48,6 +48,18 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; }
   #blocks { flex: none; height: max(480px, 70vh); }
 }
 
+/* A shadow at the side of a box that scrolls sideways shows that columns are hidden there.
+   The shadows are fixed to the box; the panel-colored covers move with the content and hide a
+   shadow once that side is scrolled to its end. */
+.fd-scroll-x, .sessions-scroll, #blocks .rows {
+  background:
+    linear-gradient(to right, var(--panel) 30%, transparent) left center / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--panel) 30%, transparent) right center / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 18%), transparent) left center / 12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 18%), transparent) right center / 12px 100% no-repeat scroll,
+    var(--panel);
+}
+
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; display: flex; flex-direction: column; min-height: 0; }
 .panel-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
 .panel-head h2 { flex: 1; }
@@ -163,7 +175,7 @@ tr.sel td { background: #eef0fd; }
 
 /* block list */
 .rows { flex: 1; overflow: auto; position: relative; border-top: 1px solid var(--line); min-height: 240px; }
-.row { display: grid; grid-template-columns: 190px minmax(0, 1fr) 80px 120px 72px 72px 90px 44px; align-items: center; gap: 8px; padding: 0 8px; height: 32px; border-bottom: 1px solid var(--line); background: var(--panel); width: 100%; text-align: left; border-left: 0; border-right: 0; border-top: 0; font-size: 13px; }
+.row { display: grid; grid-template-columns: 190px minmax(0, 1fr) 80px 120px 72px 72px 90px 44px; align-items: center; gap: 8px; padding: 0 8px; height: 32px; border-bottom: 1px solid var(--line); background: transparent; width: 100%; text-align: left; border-left: 0; border-right: 0; border-top: 0; font-size: 13px; }
 .row:hover { background: #f5f6fb; }
 .row.sel { background: #eef0fd; }
 .row.evicted { color: var(--ink-3); background: repeating-linear-gradient(135deg, #fafafa, #fafafa 6px, #f2f2f2 6px, #f2f2f2 12px); }

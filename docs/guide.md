@@ -39,6 +39,8 @@ Some parts of the window have no record on disk. For example, Kiro CLI records t
 
 ### The panels
 
+A table that is wider than its panel scrolls sideways inside the panel. A shadow at its left or right edge shows that more columns are on that side.
+
 #### Blocks
 
 Blocks lists every block in window order. Filter by type, group, status, turn, sub-agent run or title. Filters change the list only. The totals stay the same.
