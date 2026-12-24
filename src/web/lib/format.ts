@@ -4,12 +4,31 @@ import type { Provenance } from "../../core/types.js";
 const nf0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 
+/** "full" shows every digit (12,345). "compact" shows thousands as k and millions as M (12.3k). */
+export type NumberStyle = "full" | "compact";
+let style: NumberStyle = "full";
+
+export function setNumberStyle(s: NumberStyle): void {
+  style = s;
+}
+
+/** 999 stays 999; 12,345 becomes 12.3k; 1,000,000 becomes 1M. One decimal, with a trailing .0 dropped. */
+export function fmtCompact(n: number): string {
+  const a = Math.abs(n);
+  const one = (x: number) => nf1.format(Math.round(x * 10) / 10);
+  if (a < 1000) return nf0.format(Math.round(n));
+  if (a < 999_950) return `${one(n / 1000)}k`;
+  return `${one(n / 1_000_000)}M`;
+}
+
 export function fmtInt(n: number): string {
+  if (style === "compact") return fmtCompact(n);
   return nf0.format(Math.round(n));
 }
 
 /** Tokens: whole numbers above 10, one decimal below. */
 export function fmtTokens(n: number): string {
+  if (style === "compact" && Math.abs(n) >= 1000) return fmtCompact(n);
   return n >= 10 ? nf0.format(Math.round(n)) : nf1.format(n);
 }
 
