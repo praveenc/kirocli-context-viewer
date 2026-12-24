@@ -1,6 +1,6 @@
 # Checkpoint
 
-Updated: 2026-12-24 19:20 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
+Updated: 2026-12-24 19:45 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
 
 ## State
 
@@ -44,7 +44,10 @@ Progress on the review fixes (one PR each, rebase merge, `tmp/tools/merge.sh <pr
 | #33 | #52 | merged | AC-13 manifest change reaches an open view (tests/e2e/manifest.spec.ts) | D-80 |
 | #34 | #53 | merged | AC-15 spill file written after the session opens gets its link | D-81 |
 | #35 | #54 | merged | AC-18 a session with no stream client closes after the grace period | D-82 |
-| #36 to #51 | | not started | | |
+| #36 | #55 | merged | AC-10 manifest change during the first load equals a fresh load | D-83 |
+| #37 | #56 | merged | AC-16 each command rejects the other command's flags | D-84 |
+| #38 | #57 | merged | AC-30 static: tests write evidence only through writeEvidence | D-85 |
+| #39 to #51 | | not started | | |
 
 The layout bugs #13 to #21 are fixed (table below) and released in v0.2.1.
 
