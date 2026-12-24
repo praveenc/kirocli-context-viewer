@@ -1,11 +1,11 @@
 # Checkpoint
 
-Updated: 2026-12-24 17:45 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
+Updated: 2026-12-24 18:40 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
 
 ## State
 
 - **Released:** `v0.2.2` (PRs #31 and #32: the AC-22 limit is 130 ms on the CI runner, and the spec says so). `v0.2.1` is on bce02f1: PR #12 and the layout fixes, PRs #22 to #30. `v0.2.0` is on ad48507. `v0.1.0` is on 49d5f5c (M0 to M5, PRs #1 to #6).
-- **On `main` after v0.2.2:** nothing. No open issues, PRs or branches. T6.1 (M6 findings rules) waits for owner approval.
+- **On `main` after v0.2.2:** nothing yet. Open work: issues #33 to #43 (label `code-review`) from a project review. T6.1 (M6 findings rules) waits for owner approval.
 - **Layout bugs #13 to #21:** all fixed and closed, one PR per issue (one pair), merged in order:
 
 | Issue | PR | State | Test (tests/e2e/layout.spec.ts) | Decision |
@@ -35,7 +35,9 @@ Updated: 2026-12-24 17:45 UTC. Read this first when you resume. Then read `docs/
 
 ## Next step
 
-No open work. The layout audit (`tmp/audit/`) reports no page-hscroll, sibling-overlap or text-spill findings after the fixes. Only the known float-offscreen noise remains (virtual rows, and open pickers below the fold at 1024 px where the page scrolls).
+Fix issues #33 to #43, one branch and PR each, in issue order. Each fix adds its regression test, and the guard tests listed in the review report. The full review, the items that need an owner decision (S9, R1 to R9) and the guard test plan are in `/home/pchamart/shared/kiroom/reports/kirocli-context-viewer-project-review-2026-12-24.md`. Do not start on S9 or R1 to R9 before the owner decides. Issue bodies are in `tmp/review-issues/`.
+
+The layout bugs #13 to #21 are fixed (table below) and released in v0.2.1.
 
 AC-22 on CI: the bench limit is 130 ms on GitHub Actions and 100 ms elsewhere (D-77, PR #31). The spec and `scripts/criteria.json` state both limits (D-78, PR #32).
 
