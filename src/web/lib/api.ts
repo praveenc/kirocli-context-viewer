@@ -2,7 +2,7 @@
 import type { Block, BlockTypeDef, Manifest, SessionHeader, SubLedgerSummary } from "../../core/types.js";
 import { enqueue, getState, setState, type StreamEvent } from "./store.js";
 
-export const STALE_MS = 2000;
+const STALE_MS = 2000;
 
 export interface BlockContent {
   id: string;
@@ -44,7 +44,7 @@ export async function loadManifest(): Promise<void> {
   }
 }
 
-export function blockUrl(sessionId: string, blockId: string): string {
+function blockUrl(sessionId: string, blockId: string): string {
   return `/api/sessions/${encodeURIComponent(sessionId)}/blocks/${encodeURIComponent(blockId)}`;
 }
 
@@ -97,7 +97,7 @@ export function goHome(): void {
   if (location.hash && location.hash !== "#/") location.hash = "/";
 }
 
-export function unfollow(): void {
+function unfollow(): void {
   source?.close();
   source = undefined;
   if (staleTimer) window.clearInterval(staleTimer);

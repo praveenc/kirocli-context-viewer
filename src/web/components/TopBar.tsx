@@ -15,7 +15,7 @@ const STREAM_LABEL: Record<string, string> = {
   stale: "Stale: no data for 2 s",
 };
 
-export function StreamStatus(): JSX.Element {
+function StreamStatus(): JSX.Element {
   const stream = useStore((s) => s.stream);
   const progress = useStore((s) => s.progress);
   const live = useStore((s) => s.data?.header.live);
@@ -31,7 +31,7 @@ export function StreamStatus(): JSX.Element {
   );
 }
 
-export function Credits(): JSX.Element | null {
+function Credits(): JSX.Element | null {
   const c = useStore((s) => s.data?.credits);
   const data = useStore((s) => s.data);
   if (!data) return null;

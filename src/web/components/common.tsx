@@ -5,7 +5,7 @@ import type { BlockTypeDef, Provenance } from "../../core/types.js";
 import { PROVENANCE_HELP, PROVENANCE_LABEL } from "../lib/format.js";
 import { Icon } from "./Icon.js";
 
-export function Swatch({ color }: { color: string }): JSX.Element {
+function Swatch({ color }: { color: string }): JSX.Element {
   return <span className="swatch" data-color={color} ref={(el) => el?.style.setProperty("--c", color)} aria-hidden="true" />;
 }
 

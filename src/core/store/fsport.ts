@@ -1,7 +1,7 @@
 // Read-only file-system port. Every method returns [] or null on any error and never throws.
 import { closeSync, fstatSync, openSync, readFileSync, readSync, readdirSync, statSync } from "node:fs";
 
-export interface FsStat {
+interface FsStat {
   size: number;
   mtimeMs: number;
   isFile: boolean;

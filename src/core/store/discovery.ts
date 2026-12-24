@@ -8,7 +8,6 @@ import { liveState, readLeasePid, readLockPid } from "./liveness.js";
 
 export interface SessionEntry {
   id: string;
-  workspaceHash: string;
   dir: string;
   messagesPath: string;
   size: number;
@@ -16,10 +15,9 @@ export interface SessionEntry {
   meta: SessionMeta;
   live: LiveState;
   subExecutions: string[];
-  toolOutputs: string[];
 }
 
-export interface DiscoveryOptions {
+interface DiscoveryOptions {
   fs?: FsPort;
   now?: number;
   alive?: (pid: number) => boolean;
@@ -90,7 +88,6 @@ export function listSessions(home: string, opts: DiscoveryOptions = {}): Session
       });
       entries.push({
         id,
-        workspaceHash: ws,
         dir,
         messagesPath,
         size: st.size,
@@ -98,7 +95,6 @@ export function listSessions(home: string, opts: DiscoveryOptions = {}): Session
         meta: readMeta(dir, id, fs),
         live,
         subExecutions: listSubExecutions(dir, fs),
-        toolOutputs: listToolOutputs(dir, fs),
       });
     }
   }

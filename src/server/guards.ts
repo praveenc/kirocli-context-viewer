@@ -5,7 +5,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 
 export const BIND_ADDRESS = "127.0.0.1";
 
-export const CSP =
+const CSP =
   "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; " +
   "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
@@ -20,19 +20,15 @@ export const SECURITY_HEADERS: Record<string, string> = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), clipboard-read=()",
 };
 
-export interface GuardConfig {
-  port: number;
-}
-
-export function allowedHosts(port: number): Set<string> {
+function allowedHosts(port: number): Set<string> {
   return new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
 }
 
-export function allowedOrigins(port: number): Set<string> {
+function allowedOrigins(port: number): Set<string> {
   return new Set([`http://127.0.0.1:${port}`, `http://localhost:${port}`]);
 }
 
-export type GuardResult = { ok: true } | { ok: false; status: number; reason: string };
+type GuardResult = { ok: true } | { ok: false; status: number; reason: string };
 
 /** Decide whether a request may be served at all. */
 export function checkRequest(req: IncomingMessage, port: number): GuardResult {

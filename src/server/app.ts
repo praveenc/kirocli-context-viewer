@@ -12,7 +12,7 @@ import { BIND_ADDRESS, checkRequest, revealAllowed, send, sendError } from "./gu
 import { openStream, Registry } from "./registry.js";
 import { loadStatic, PLACEHOLDER_PAGE } from "./static.js";
 
-export interface AppOptions {
+interface AppOptions {
   kiroHome: string;
   /** User manifest path. Defaults to $XDG_CONFIG_HOME or ~/.config, then kirocli-context-viewer/block-types.json. */
   manifestPath?: string;
@@ -28,7 +28,7 @@ export interface AppOptions {
   onRequest?: (method: string, route: string, status: number) => void;
 }
 
-export function defaultManifestPath(): string {
+function defaultManifestPath(): string {
   const base = process.env.XDG_CONFIG_HOME || join(homedir(), ".config");
   return join(base, "kirocli-context-viewer", "block-types.json");
 }
@@ -164,12 +164,12 @@ export function createApp(o: AppOptions): App {
       sendError(res, 404, "not found");
       return "/api/*";
     }
-    const file = files.get(path) ?? (path.startsWith("/s/") || path === "/" ? files.get("/") : undefined);
+    const file = files.get(path) ?? (path === "/" ? files.get("/") : undefined);
     if (file) {
       send(res, 200, file.body, file.type);
       return "static";
     }
-    if (path === "/" || path.startsWith("/s/")) {
+    if (path === "/") {
       send(res, 200, PLACEHOLDER_PAGE, "text/html; charset=utf-8");
       return "placeholder";
     }

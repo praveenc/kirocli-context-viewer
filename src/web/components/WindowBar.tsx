@@ -15,7 +15,7 @@ interface Seg {
   prov: Provenance;
 }
 
-export function segments(blocks: Block[], overCounted: Set<string>): Seg[] {
+function segments(blocks: Block[], overCounted: Set<string>): Seg[] {
   const by = new Map<string, Seg>();
   for (const b of blocks) {
     if (!b.inWindow || b.scope !== "main") continue;
@@ -36,7 +36,7 @@ function toggleType(type: string): void {
   setState({ filters: { ...f, types: on ? [] : [type] } });
 }
 
-export function NumberStyleToggle(): JSX.Element {
+function NumberStyleToggle(): JSX.Element {
   const style = useStore((s) => s.numberStyle);
   return (
     <div className="seg" role="group" aria-label="Number format" data-testid="number-style">
