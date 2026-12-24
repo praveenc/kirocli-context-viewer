@@ -3,6 +3,9 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Block, Delta, Snapshot } from "../../src/core/types.js";
 import { BIND_ADDRESS } from "../../src/server/guards.js";
+import { BUILTIN } from "../../src/core/manifest/index.js";
+import { loadSessionDir } from "../../src/core/ledger/load.js";
+import { view } from "../../src/core/ledger/ledger.js";
 import { get, SseClient, start, type Started } from "../helpers/http.js";
 import { LiveWriter, REPO, listing, removeHome, sleep, tempHome } from "../helpers/live-writer.js";
 
@@ -202,9 +205,14 @@ describe("stream", () => {
     truncateSync(w.file, 0);
     writeFileSync(w.file, readFileSync(join(home, listing().fixtures["f01-single-turn"]!.path, "messages.jsonl")));
     const snap = await c.next((e) => e.event === "snapshot", 3000);
-    const ids = (snap.data as Snapshot).blocks.map((b) => b.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toContain("kiroInstructions:system");
+    const data = snap.data as Snapshot;
+    expect(data.blocks.map((b) => b.id)).toContain("kiroInstructions:system");
+    // Block ids are map keys and cannot repeat, so compare the per-event lists with a fresh load.
+    await sleep(500);
+    const live = view(s.app.registry.get(w.sessionId)!.st);
+    const fresh = view(loadSessionDir(w.dir, { manifest: BUILTIN }));
+    expect([live.turns.length, live.activity.length, live.usage.length, live.diagnostics.lines]).toEqual([fresh.turns.length, fresh.activity.length, fresh.usage.length, fresh.diagnostics.lines]);
+    expect(data.turns.length).toBe(fresh.turns.length);
   });
 
   it("AC-18 a sub-agent stream carries only that run's blocks", async () => {
