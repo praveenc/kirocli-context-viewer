@@ -120,6 +120,8 @@ abstract class Watched extends EventEmitter {
 
 export class Tailer extends Watched {
   private framer: LineFramer;
+  /** Set by stop(). A stopped tailer emits nothing, even from inside a read it is running. */
+  private closed = false;
   private readonly chunkBytes: number;
   private ino: number | undefined;
   private reading = false;
@@ -137,6 +139,11 @@ export class Tailer extends Watched {
 
   protected override tick(): void {
     this.readNow();
+  }
+
+  override stop(): void {
+    this.closed = true;
+    super.stop();
   }
 
   /** Synchronous read to EOF. Emits `lines`, and `reset` first when the file shrank or was replaced. */
@@ -166,6 +173,8 @@ export class Tailer extends Watched {
       } else if (st.size < pos) {
         this.doReset("truncated");
       }
+      // A reset listener may stop this tailer and start another one; then this read must end.
+      if (this.closed) return;
       this.ino = st.ino;
       const buf = Buffer.allocUnsafe(this.chunkBytes);
       let at = this.framer.offset + this.framer.pending;
@@ -174,6 +183,7 @@ export class Tailer extends Watched {
         if (n <= 0) break;
         at += n;
         const lines: FramedLine[] = this.framer.push(buf.subarray(0, n));
+        if (this.closed) return;
         if (lines.length > 0) this.emit("lines", lines);
       }
     } finally {
