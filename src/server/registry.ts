@@ -61,6 +61,8 @@ export class Follower extends EventEmitter {
   private heartbeat: NodeJS.Timeout | undefined;
   private flushTimer: NodeJS.Immediate | undefined;
   private graceTimer: NodeJS.Timeout | undefined;
+  /** Changes on each rebuild. A load of an older generation stops and writes nothing more. */
+  private gen = 0;
   private loading: Promise<void> | undefined;
   loaded = false;
   private stopped = false;
@@ -69,7 +71,7 @@ export class Follower extends EventEmitter {
     public entry: SessionEntry,
     private manifest: CompiledManifest,
     private readonly fs: FsPort,
-    private readonly opts: { pollMs?: number; graceMs?: number; home?: string } = {},
+    private readonly opts: { pollMs?: number; graceMs?: number; loadChunkBytes?: number; home?: string } = {},
   ) {
     super();
     this.fresh();
@@ -94,9 +96,10 @@ export class Follower extends EventEmitter {
 
   private async load(): Promise<void> {
     this.heartbeat ??= setInterval(() => this.beat(), HEARTBEAT_MS);
+    const gen = this.gen;
     for (const id of listSubExecutions(this.entry.dir, this.fs)) this.addChild(id, true);
-    const { offset, line, ino } = await this.loadMain();
-    if (this.stopped) return;
+    const { offset, line, ino } = await this.loadMain(gen);
+    if (this.stopped || gen !== this.gen) return; // a rebuild started a new load (#36)
     const tailOpts: ConstructorParameters<typeof Tailer>[1] = { startOffset: offset, startLine: line };
     if (ino !== undefined) tailOpts.ino = ino;
     if (this.opts.pollMs !== undefined) tailOpts.pollMs = this.opts.pollMs;
@@ -122,7 +125,8 @@ export class Follower extends EventEmitter {
   }
 
   /** Read the main trace in chunks, yielding between chunks so progress reaches the clients. */
-  private async loadMain(): Promise<{ offset: number; line: number; ino?: number }> {
+  private async loadMain(gen: number): Promise<{ offset: number; line: number; ino?: number }> {
+    const ledger = this.st;
     let fd: number;
     try {
       fd = openSync(this.entry.messagesPath, "r");
@@ -133,13 +137,13 @@ export class Follower extends EventEmitter {
     try {
       const st = fstatSync(fd);
       const total = st.size;
-      const buf = Buffer.allocUnsafe(Math.min(LOAD_CHUNK, Math.max(1, total)));
+      const buf = Buffer.allocUnsafe(Math.min(this.opts.loadChunkBytes ?? LOAD_CHUNK, Math.max(1, total)));
       let at = 0;
-      while (at < total && !this.stopped) {
+      while (at < total && !this.stopped && gen === this.gen) {
         const n = readSync(fd, buf, 0, Math.min(buf.length, total - at), at);
         if (n <= 0) break;
         at += n;
-        applyLines(this.st, framer.push(buf.subarray(0, n)));
+        applyLines(ledger, framer.push(buf.subarray(0, n)));
         this.progress(at, total);
         await new Promise((r) => setImmediate(r));
       }
@@ -167,6 +171,7 @@ export class Follower extends EventEmitter {
 
   /** A file shrank or was replaced: drop everything and read again from byte 0. */
   private async rebuild(): Promise<void> {
+    this.gen += 1;
     this.stopWatchers();
     this.fresh();
     this.loading = undefined;
@@ -365,7 +370,7 @@ export class Registry {
     readonly home: string,
     private manifest: CompiledManifest,
     private readonly fs: FsPort,
-    private readonly opts: { pollMs?: number; graceMs?: number } = {},
+    private readonly opts: { pollMs?: number; graceMs?: number; loadChunkBytes?: number } = {},
   ) {
     this.headers = new HeaderCache(fs);
   }

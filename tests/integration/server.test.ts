@@ -276,6 +276,26 @@ describe("follower lifetime", () => {
   });
 });
 
+describe("rebuild during the first load", () => {
+  it("AC-10 a manifest change during the first load gives the same view as a fresh load (#36)", async () => {
+    await s.app.close();
+    s = await start(home, { loadChunkBytes: 512 });
+    const sid = id("f02-tools");
+    const c = sse(`/api/sessions/${sid}/stream`);
+    await c.next((e) => e.event === "progress");
+    s.app.registry.setManifest(BUILTIN);
+    // Wait until the rebuilt load is complete, then read a fresh snapshot.
+    await c.next((e) => e.event === "heartbeat" && (e.data as { loading: boolean }).loading === false, 10_000);
+    const c2 = sse(`/api/sessions/${sid}/stream`);
+    const snap = (await c2.next((e) => e.event === "snapshot")).data as Snapshot;
+    const want = view(loadSessionDir(join(home, listing().fixtures["f02-tools"]!.path), { manifest: BUILTIN }));
+    expect(snap.blocks.length).toBe(want.blocks.length);
+    expect(JSON.stringify(snap.turns)).toBe(JSON.stringify(want.turns));
+    expect(snap.activity.length).toBe(want.activity.length);
+    expect(snap.usage.length).toBe(want.usage.length);
+  });
+});
+
 describe("startup preview", () => {
   it("AC-27 a first-turn session gets the always-on split of an earlier session with the same agent and workspace", async () => {
     const r = JSON.parse((await get(s.port, `/api/sessions/${id("f06-first-turn")}/preview`)).body) as { preview: { sourceSessionId: string; blocks: Block[] } | null };
