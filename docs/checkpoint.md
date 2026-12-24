@@ -1,11 +1,11 @@
 # Checkpoint
 
-Updated: 2026-12-24 23:00 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
+Updated: 2026-12-24 23:40 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
 
 ## State
 
 - **Released:** `v0.2.2` (PRs #31 and #32: the AC-22 limit is 130 ms on the CI runner, and the spec says so). `v0.2.1` is on bce02f1: PR #12 and the layout fixes, PRs #22 to #30. `v0.2.0` is on ad48507. `v0.1.0` is on 49d5f5c (M0 to M5, PRs #1 to #6).
-- **On `main` after v0.2.2:** nothing yet. Open work: issues #33 to #51 (label `code-review`) from a project review and the owner's decisions on it. T6.1 (M6 findings rules) waits for owner approval.
+- **On `main` after v0.2.2:** the project-review fixes, PRs #52 to #73 (issues #33 to #51 and #70), not released yet. Open: #65 (quadratic load, waits for an owner decision on a time limit). T6.1 (M6 findings rules) waits for owner approval.
 - **Layout bugs #13 to #21:** all fixed and closed, one PR per issue (one pair), merged in order:
 
 | Issue | PR | State | Test (tests/e2e/layout.spec.ts) | Decision |
@@ -35,7 +35,8 @@ Updated: 2026-12-24 23:00 UTC. Read this first when you resume. Then read `docs/
 
 ## Next step
 
-Fix issues #33 to #51, one branch and PR each, in issue order. Each fix adds its regression test, and the guard tests listed in the review report. The full review, the items that need an owner decision (S9, R1 to R9) and the guard test plan are in `/home/pchamart/shared/kiroom/reports/kirocli-context-viewer-project-review-2026-12-24.md`. The owner decided S9 and R1 to R9 (table in the report): they are issues #44 to #51. R2 and R5 need no change (D-79). Issue bodies are in `tmp/review-issues/`.
+1. Owner decides #65 (a load-time limit for a 40 MB session with no compaction), then fix it.
+2. Cut a release for PRs #52 to #73. It adds a feature (the version note, #49), so semver says 0.3.0.
 
 Progress on the review fixes (branch names `fix/`, `feat/` or `refactor/` only; one PR each, rebase merge, `tmp/tools/merge.sh <pr> <next-branch>` waits for CI, merges and starts the next branch):
 
@@ -59,8 +60,9 @@ Progress on the review fixes (branch names `fix/`, `feat/` or `refactor/` only; 
 | #48 | #68 | merged | AC-16 bind check on macOS (lsof); `verify-macos.yml` after merge, not on PRs | D-95 |
 | #49 | #69 | merged | AC-28 top bar shows kcv version and checked Kiro CLI version | D-96 |
 | #70 | #71 | merged | AC-30 static: no Control+A, no case-only twins of fixture paths | D-97 |
-| #50, #51 | | not started | | |
-| macOS AC-22 | | needs an owner decision | the macOS runner measured 133.9 ms (CI limit 130 ms) | |
+| #50 | #72 | merged | AC-21 k/M switch redraws without a remount | D-98 |
+| #51 | #73 | merged | AC-30 static: every action pinned by SHA; Dependabot for actions | D-99 |
+| macOS AC-22 | | watch | 133.9 ms once on c4dca10 (CI limit 130 ms); passed on 0b8b292 and 417c020 | |
 | #65 | | needs an owner decision (load-time limit) | found while fixing #45: quadratic load with no compaction | |
 
 The layout bugs #13 to #21 are fixed (table below) and released in v0.2.1.
