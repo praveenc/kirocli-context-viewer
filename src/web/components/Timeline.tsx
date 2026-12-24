@@ -88,6 +88,8 @@ function TimelineBody(): JSX.Element {
       turnStarts.push({ turn: u.turnIndex, i });
     }
   });
+  // A turn label near the right edge ends at its marker, so it stays inside the chart.
+  const atEnd = (i: number): boolean => x(i) > w - PAD.r - 24;
   const events = data.activity.filter((a) => a.kind === "compaction" || a.kind === "revert");
   const label = `Context usage per model request: ${n} points, ${events.filter((a) => a.kind === "compaction").length} compactions, ${data.markers.length} model or agent switches${hasCredits ? `, ${fmtCredits(reqCredits)} credits over the requests, at most ${fmtCredits(maxC)} for one request` : ""}`;
   const last = usage.slice().reverse().find((u) => u.usagePercentage !== null && !u.placeholder);
@@ -113,7 +115,7 @@ function TimelineBody(): JSX.Element {
                   <title>{`Turn ${t.turn} starts`}</title>
                 </line>
                 {turnStarts.length <= 30 && (
-                  <text x={x(t.i) + 2} y={TH - 3}>
+                  <text x={atEnd(t.i) ? x(t.i) - 2 : x(t.i) + 2} y={TH - 3} textAnchor={atEnd(t.i) ? "end" : undefined}>
                     {`T${t.turn}`}
                   </text>
                 )}
