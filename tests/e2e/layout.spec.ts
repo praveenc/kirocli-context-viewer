@@ -167,3 +167,30 @@ test("AC-20 ui the Open run button does not cover the title of a sub-agent row (
     }
   }
 });
+
+test("AC-20 ui every option of each filter picker can be seen and clicked (#19)", async ({ page, kcv }) => {
+  for (const [w, h] of [[1280, 800], [1440, 900]] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const f of ["f02-tools", "f09-secrets"]) {
+      await page.goto("about:blank");
+      await kcv.open(page, kcv.id(f));
+      for (const n of ["type", "group", "status", "turn"]) {
+        const pick = page.getByTestId(`filter-${n}`);
+        await pick.locator("summary").click();
+        await page.waitForTimeout(50);
+        // An option that does not fit is reached by scrolling the list, so scroll each one into view first.
+        const hidden = await pick.locator(".pick-list").evaluate((list) =>
+          [...list.querySelectorAll("label")].flatMap((l) => {
+            // Scroll the list only. scrollIntoView would also scroll the clipping column.
+            if (l.offsetTop + l.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = l.offsetTop + l.offsetHeight - list.clientHeight;
+            const b = l.getBoundingClientRect();
+            const hit = document.elementFromPoint(b.left + 8, b.top + b.height / 2);
+            return hit && l.contains(hit) ? [] : [l.textContent];
+          }),
+        );
+        expect(hidden, `${f} ${n} at ${w} px`).toEqual([]);
+        await page.keyboard.press("Escape");
+      }
+    }
+  }
+});
