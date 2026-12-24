@@ -2,6 +2,7 @@
 // credits for a child run, so the view has characters and estimated tokens only: no gauge, no
 // percentage of window.
 import { useEffect, useRef, type JSX } from "react";
+import { weakestProvenance } from "../../core/provenance.js";
 import { closeSub, go } from "../lib/api.js";
 import { fmtCredits, fmtInt, fmtTokens, STATUS_LABEL } from "../lib/format.js";
 import { getState, typeOf, useStore } from "../lib/store.js";
@@ -46,12 +47,12 @@ function Body({ subId }: { subId: string }): JSX.Element {
           <dt>Blocks</dt>
           <dd data-testid="subagent-blocks">{summary ? summary.blocks : blocks.length}</dd>
           <dt>Characters</dt>
-          <dd>{summary ? <Num value={fmtInt(summary.chars)} p="estimated" /> : "—"}</dd>
+          <dd data-testid="subagent-chars">{summary ? <Num value={fmtInt(summary.chars)} p={blocks.length ? weakestProvenance(blocks.map((b) => b.provenance.chars)) : "derived"} /> : "—"}</dd>
           <dt>Tokens</dt>
-          <dd>{summary ? <Num value={fmtTokens(summary.tokens)} p="estimated" /> : "—"}</dd>
+          <dd data-testid="subagent-tokens">{summary ? <Num value={fmtTokens(summary.tokens)} p={blocks.length ? weakestProvenance(blocks.map((b) => b.provenance.tokens)) : "estimated"} /> : "—"}</dd>
         </dl>
         <p className="note" data-testid="subagent-note">
-          kiro-cli records no context figure and no credits for a sub-agent run, so every number here is an estimate and there is no window gauge. Credits spent by all sub-agent runs of this session are one total: {data?.credits ? <>{fmtCredits(data.credits.delegated)} <Prov p="reported" compact /></> : "unknown"} delegated.
+          kiro-cli records no context figure and no credits for a sub-agent run, so there is no window gauge. The viewer counts the characters from the run's files and estimates the tokens. Credits spent by all sub-agent runs of this session are one total: {data?.credits ? <>{fmtCredits(data.credits.delegated)} <Prov p="reported" compact /></> : "unknown"} delegated.
         </p>
         {blocks.length === 0 ? (
           <p className="muted">{sub?.id === subId && summary ? "This run has no blocks." : "Loading the run…"}</p>
