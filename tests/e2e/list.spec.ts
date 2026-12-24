@@ -214,3 +214,29 @@ test("AC-21 largest consumers shows 5, then 20, in the right order", async ({ pa
   await list.getByTestId("top-row").first().getByRole("button").click();
   await expect(page.getByTestId("filter-summary")).toHaveText(new RegExp(`^${inWin.filter((b) => b.type === first).length} of `));
 });
+
+test("AC-20 ui only one filter picker is open at a time, and a click outside or Escape closes it", async ({ page, kcv }) => {
+  await kcv.open(page, kcv.id("f02-tools"));
+  const isOpen = (n: string) => page.getByTestId(`filter-${n}`).evaluate((e) => (e as HTMLDetailsElement).open);
+  await page.getByTestId("filter-type").locator("summary").click();
+  expect(await isOpen("type")).toBe(true);
+  await page.getByTestId("filter-group").locator("summary").click();
+  expect(await isOpen("group")).toBe(true);
+  expect(await isOpen("type")).toBe(false);
+  await page.getByTestId("filter-status").locator("summary").click();
+  expect(await isOpen("status")).toBe(true);
+  expect(await isOpen("group")).toBe(false);
+  await expect(page.locator("details.pick[open]")).toHaveCount(1);
+  // a checkbox click keeps the picker open
+  await page.getByTestId("filter-status").locator('input[data-value="denied"]').check();
+  expect(await isOpen("status")).toBe(true);
+  // outside click
+  await page.getByTestId("filter-summary").click();
+  await expect(page.locator("details.pick[open]")).toHaveCount(0);
+  // Escape closes and returns focus to the summary
+  await page.getByTestId("filter-turn").locator("summary").click();
+  expect(await isOpen("turn")).toBe(true);
+  await page.keyboard.press("Escape");
+  expect(await isOpen("turn")).toBe(false);
+  await expect(page.getByTestId("filter-turn").locator("summary")).toBeFocused();
+});
