@@ -1,11 +1,11 @@
 # Checkpoint
 
-Updated: 2026-12-24 17:30 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
+Updated: 2026-12-24 17:45 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
 
 ## State
 
-- **Released:** `v0.2.1` (tag on bce02f1, GitHub release published): PR #12 and the layout fixes, PRs #22 to #30. `v0.2.0` is on ad48507. `v0.1.0` is on 49d5f5c (M0 to M5, PRs #1 to #6).
-- **On `main` after v0.2.1:** nothing.
+- **Released:** `v0.2.2` (PRs #31 and #32: the AC-22 limit is 130 ms on the CI runner, and the spec says so). `v0.2.1` is on bce02f1: PR #12 and the layout fixes, PRs #22 to #30. `v0.2.0` is on ad48507. `v0.1.0` is on 49d5f5c (M0 to M5, PRs #1 to #6).
+- **On `main` after v0.2.2:** nothing. No open issues, PRs or branches. T6.1 (M6 findings rules) waits for owner approval.
 - **Layout bugs #13 to #21:** all fixed and closed, one PR per issue (one pair), merged in order:
 
 | Issue | PR | State | Test (tests/e2e/layout.spec.ts) | Decision |
@@ -37,7 +37,7 @@ Updated: 2026-12-24 17:30 UTC. Read this first when you resume. Then read `docs/
 
 No open work. The layout audit (`tmp/audit/`) reports no page-hscroll, sibling-overlap or text-spill findings after the fixes. Only the known float-offscreen noise remains (virtual rows, and open pickers below the fold at 1024 px where the page scrolls).
 
-AC-22 on CI: the bench limit is 130 ms on GitHub Actions and 100 ms elsewhere (D-77, PR #31).
+AC-22 on CI: the bench limit is 130 ms on GitHub Actions and 100 ms elsewhere (D-77, PR #31). The spec and `scripts/criteria.json` state both limits (D-78, PR #32).
 
 ### Layout bugs (issues #13 to #21)
 
@@ -67,7 +67,7 @@ Audit material (git-ignored, local only):
 |---|---|
 | Spec, plan, tasks | `docs/spec.md`, `docs/plan.md`, `docs/tasks.md` |
 | Reducer contract (part of the spec) | `docs/ledger-contract.md` |
-| Decisions D-01 to D-77 | `docs/decisions.md` (the copy in `~/projects/kirocli-context-viewer/docs/` is a symlink) |
+| Decisions D-01 to D-78 | `docs/decisions.md` (the copy in `~/projects/kirocli-context-viewer/docs/` is a symlink) |
 | Store field names (the only place) | `src/core/adapter/kiro3.ts`, `session.ts`, `content.ts` |
 | Ledger reducer and view | `src/core/ledger/ledger.ts` |
 | Server | `src/server/app.ts`, `registry.ts`, `guards.ts` |

@@ -1,7 +1,7 @@
 {
   "title": "kirocli-context-viewer verification summary",
-  "date": "2026-12-24T17:23:16.233Z",
-  "commit": "eb4875f6ba8d30f09c302e417b1805a775ef5a0f",
+  "date": "2026-12-24T17:31:54.091Z",
+  "commit": "1e84f7eae575379ea56d2d6c1087e8c6b1739d1c",
   "node": "v24.18.0",
   "scope": "all",
   "ok": true,
@@ -9,37 +9,37 @@
     {
       "name": "tsc",
       "ok": true,
-      "ms": 2713,
+      "ms": 2640,
       "note": ""
     },
     {
       "name": "eslint",
       "ok": true,
-      "ms": 1957,
+      "ms": 1812,
       "note": ""
     },
     {
       "name": "fixture lock",
       "ok": true,
-      "ms": 10,
+      "ms": 11,
       "note": ""
     },
     {
       "name": "vitest",
       "ok": true,
-      "ms": 7886,
+      "ms": 7980,
       "note": ""
     },
     {
       "name": "build",
       "ok": true,
-      "ms": 1552,
+      "ms": 1557,
       "note": ""
     },
     {
       "name": "playwright",
       "ok": true,
-      "ms": 75537,
+      "ms": 76090,
       "note": ""
     }
   ],
@@ -325,7 +325,7 @@
     },
     {
       "id": "AC-22",
-      "text": "Drill-down shows content, percentages and provenance, and renders 256 KB of JSON in 100 ms or less at p95",
+      "text": "Drill-down shows content, percentages and provenance, and renders 256 KB of JSON in 100 ms or less at p95 (130 ms or less on the GitHub Actions runner)",
       "check": "End-to-end, Bench",
       "milestone": "M4",
       "required": true,
