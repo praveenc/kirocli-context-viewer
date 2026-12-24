@@ -5,11 +5,11 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { ManifestWatcher } from "../core/manifest/watch.js";
 import { listSessions } from "../core/store/discovery.js";
-import { previewFor } from "../core/ledger/preview.js";
 import { nodeFs, type FsPort } from "../core/store/fsport.js";
 import { SESSION_ID_RE, SUB_ID_RE } from "../core/store/ids.js";
 import { readContent, readSpill } from "./content.js";
 import { BIND_ADDRESS, checkRequest, revealAllowed, send, sendError } from "./guards.js";
+import { PreviewCache } from "./preview-cache.js";
 import { openStream, Registry } from "./registry.js";
 import { loadStatic, PLACEHOLDER_PAGE } from "./static.js";
 
@@ -62,6 +62,7 @@ export function createApp(o: AppOptions): App {
   const registry = new Registry(o.kiroHome, manifest.current, fs, registryOpts);
   manifest.on("change", (m) => registry.setManifest(m));
   const files = loadStatic(o.webRoot);
+  const previews = new PreviewCache(fs);
   let port = 0;
 
   const handle = (req: IncomingMessage, res: ServerResponse): string => {
@@ -137,7 +138,10 @@ export function createApp(o: AppOptions): App {
       }
       if (parts[4] === "preview" && parts.length === 5) {
         const all = listSessions(o.kiroHome, { fs });
-        send(res, 200, { preview: previewFor(f.entry, all, registry.currentManifest(), fs) });
+        previews.get(f.entry, all, registry.currentManifest()).then(
+          (preview) => send(res, 200, { preview }),
+          () => sendError(res, 500, "internal error"),
+        );
         return "/api/sessions/:id/preview";
       }
       if (parts[4] === "spill" && parts.length === 6) {

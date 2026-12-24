@@ -75,3 +75,45 @@ export function loadSessionDir(dir: string, o: LoadOptions): LedgerState {
   }
   return st;
 }
+
+/** Longest stretch of line work between two yields. */
+const SLICE_MS = 20;
+
+const yieldToLoop = () => new Promise<void>((r) => setImmediate(r));
+
+/**
+ * Feed one file to the ledger in chunks. Yields to the event loop after each chunk and whenever
+ * the lines of a chunk have taken SLICE_MS, since the cost of a line grows with the ledger.
+ */
+async function applyFileAsync(st: LedgerState, fs: FsPort, path: string, chunkBytes: number, subExecutionId?: string): Promise<void> {
+  const framer = new LineFramer();
+  for await (const chunk of fs.readChunks(path, chunkBytes)) {
+    let since = performance.now();
+    for (const l of framer.push(chunk)) {
+      applyLines(st, [l], subExecutionId);
+      if (performance.now() - since >= SLICE_MS) {
+        await yieldToLoop();
+        since = performance.now();
+      }
+    }
+    await yieldToLoop();
+  }
+}
+
+/**
+ * The same ledger as `loadSessionDir` (without `throughLine`), read with asynchronous chunked
+ * reads so a large session does not block the event loop.
+ */
+export async function loadSessionDirAsync(dir: string, o: Omit<LoadOptions, "throughLine"> & { chunkBytes?: number }): Promise<LedgerState> {
+  const fs = o.fs ?? nodeFs;
+  const chunkBytes = o.chunkBytes ?? 1024 * 1024;
+  const ledgerOpts: Parameters<typeof createLedger>[0] = {
+    manifest: o.manifest,
+    session: readSessionMeta(dir, fs),
+  };
+  if (o.estimator) ledgerOpts.estimator = o.estimator;
+  const st = createLedger(ledgerOpts);
+  for (const id of listSubExecutions(dir, fs)) await applyFileAsync(st, fs, join(dir, "sub-executions", `${id}.jsonl`), chunkBytes, id);
+  await applyFileAsync(st, fs, join(dir, "messages.jsonl"), chunkBytes);
+  return st;
+}
