@@ -1,13 +1,13 @@
 # Exposure sweep
 
-Date: 2026-12-24T19:01:50.208Z. Pattern: `0\.0\.0\.0|\[::\]|listen\(|--host`, over the project except dependencies, build output and fixtures.
+Date: 2026-12-24T19:08:15.434Z. Pattern: `0\.0\.0\.0|\[::\]|listen\(|--host`, over the project except dependencies, build output and fixtures.
 
 | File | Line | Text | Why it is safe |
 |---|---|---|---|
 | docs/tasks.md | 83 | `- [x] **T5.3 Exposure sweep.** Search the project for '0.0.0.0', '[::]', 'listen(' and '--host'. Prove with 'ss' that the running server lis` | documentation |
-| src/server/app.ts | 42 | `listen(port: number): Promise<{ address: string; port: number; url: string }>;` | App.listen, the wrapper that calls server.listen with BIND_ADDRESS |
-| src/server/app.ts | 195 | `listen(p: number) {` | App.listen, the wrapper that calls server.listen with BIND_ADDRESS |
-| src/server/app.ts | 198 | `server.listen({ host: BIND_ADDRESS, port: p, exclusive: true }, () => {` | binds BIND_ADDRESS (127.0.0.1) |
+| src/server/app.ts | 44 | `listen(port: number): Promise<{ address: string; port: number; url: string }>;` | App.listen, the wrapper that calls server.listen with BIND_ADDRESS |
+| src/server/app.ts | 198 | `listen(p: number) {` | App.listen, the wrapper that calls server.listen with BIND_ADDRESS |
+| src/server/app.ts | 201 | `server.listen({ host: BIND_ADDRESS, port: p, exclusive: true }, () => {` | binds BIND_ADDRESS (127.0.0.1) |
 | src/server/serve.ts | 43 | `info = await app.listen(o.port);` | calls App.listen, which binds 127.0.0.1 |
 | src/web/lib/api.ts | 65 | `function listen(es: EventSource, kind: StreamEvent["kind"]): void {` | an EventSource listener helper in the browser, not a socket |
 | src/web/lib/api.ts | 85 | `for (const k of ["snapshot", "delta", "progress", "heartbeat"] as const) listen(es, k);` | an EventSource listener helper in the browser, not a socket |
@@ -27,7 +27,7 @@ Date: 2026-12-24T19:01:50.208Z. Pattern: `0\.0\.0\.0|\[::\]|listen\(|--host`, ov
 From /proc/net/tcp and tcp6 for the server's port: 127.0.0.1.
 
 ```
-LISTEN 0      511    127.0.0.1:38309 0.0.0.0:*
+LISTEN 0      511    127.0.0.1:37897 0.0.0.0:*
 ```
 
 Result: pass.
