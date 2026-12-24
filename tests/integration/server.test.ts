@@ -255,6 +255,27 @@ describe("stream", () => {
   });
 });
 
+describe("follower lifetime", () => {
+  it("AC-18 a session opened only by a content route closes after the grace period, and a stream keeps it open (#35)", async () => {
+    await s.app.close();
+    s = await start(home, { graceMs: 300 });
+    const sid = id("f01-single-turn");
+    expect((await get(s.port, `/api/sessions/${sid}/preview`)).status).toBe(200);
+    expect(s.app.registry.get(sid)).toBeDefined();
+    await sleep(900);
+    expect(s.app.registry.get(sid), "closed with no stream client").toBeUndefined();
+
+    const c = sse(`/api/sessions/${sid}/stream`);
+    await c.next((e) => e.event === "snapshot");
+    await get(s.port, `/api/sessions/${sid}/preview`);
+    await sleep(900);
+    expect(s.app.registry.get(sid), "kept open by the stream").toBeDefined();
+    c.close();
+    await sleep(900);
+    expect(s.app.registry.get(sid), "closed after the stream ends").toBeUndefined();
+  });
+});
+
 describe("startup preview", () => {
   it("AC-27 a first-turn session gets the always-on split of an earlier session with the same agent and workspace", async () => {
     const r = JSON.parse((await get(s.port, `/api/sessions/${id("f06-first-turn")}/preview`)).body) as { preview: { sourceSessionId: string; blocks: Block[] } | null };

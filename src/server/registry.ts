@@ -69,7 +69,7 @@ export class Follower extends EventEmitter {
     public entry: SessionEntry,
     private manifest: CompiledManifest,
     private readonly fs: FsPort,
-    private readonly opts: { pollMs?: number; home?: string } = {},
+    private readonly opts: { pollMs?: number; graceMs?: number; home?: string } = {},
   ) {
     super();
     this.fresh();
@@ -310,10 +310,15 @@ export class Follower extends EventEmitter {
 
   private detach(c: Client): void {
     this.clients.delete(c);
-    if (this.clients.size === 0 && !this.graceTimer) {
-      this.graceTimer = setTimeout(() => this.emit("idle"), GRACE_MS);
-      this.graceTimer.unref();
-    }
+    if (!this.graceTimer) this.idleSoon();
+  }
+
+  /** With no stream client, emit `idle` after the grace period. A new request starts the period again. */
+  idleSoon(): void {
+    if (this.clients.size > 0) return;
+    if (this.graceTimer) clearTimeout(this.graceTimer);
+    this.graceTimer = setTimeout(() => this.emit("idle"), this.opts.graceMs ?? GRACE_MS);
+    this.graceTimer.unref();
   }
 
   get clientCount(): number {
@@ -360,7 +365,7 @@ export class Registry {
     readonly home: string,
     private manifest: CompiledManifest,
     private readonly fs: FsPort,
-    private readonly opts: { pollMs?: number } = {},
+    private readonly opts: { pollMs?: number; graceMs?: number } = {},
   ) {
     this.headers = new HeaderCache(fs);
   }
@@ -368,7 +373,10 @@ export class Registry {
   /** The follower of a session id that is in the store listing, or null. */
   follow(id: string): Follower | null {
     const existing = this.followers.get(id);
-    if (existing) return existing;
+    if (existing) {
+      existing.idleSoon();
+      return existing;
+    }
     const entry = findSession(this.home, id, { fs: this.fs });
     if (!entry) return null;
     const f = new Follower(entry, this.manifest, this.fs, { ...this.opts, home: this.home });
@@ -380,6 +388,8 @@ export class Registry {
     });
     this.followers.set(id, f);
     void f.start();
+    // A route other than the stream attaches no client, so the follower must still close (#35).
+    f.idleSoon();
     return f;
   }
 
