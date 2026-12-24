@@ -1,18 +1,51 @@
 # Checkpoint
 
-Updated: 2026-12-24 15:55 UTC. Read this first when you resume. Then read `docs/tasks.md` and `docs/decisions.md`, and run `npm run verify`.
+Updated: 2026-12-24 16:30 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
 
 ## State
 
-Released `v0.2.0` (tag on ad48507, GitHub release published). `v0.1.0` is on 49d5f5c (M0 to M5, PRs #1 to #6).
+- **Released:** `v0.2.0` (tag on ad48507, GitHub release published). `v0.1.0` is on 49d5f5c (M0 to M5, PRs #1 to #6).
+- **On `main` after v0.2.0:** PR #12, one filter picker open at a time (D-67). It is not in a release yet.
+- **Open work:** 9 layout bugs, issues #13 to #21, label `ui-layout`. Nothing is in progress on them.
+- `npm run verify` exits 0 with all 30 criteria, 197 tests.
+- `main` is the only branch. Rebase merges only, and head branches are deleted after merge (D-55). The ruleset `main-only` blocks deletion and force pushes to `main`.
 
-- 0.2.0 adds owner requests after the release, PRs #7 to #11: README rewrite, session list redesign and launch-time sort (D-61, D-62), k/M counts, home button and credits so far (D-63 to D-65), credits per model request in the timeline (D-66), and the README split into `docs/guide.md` with screenshots in `docs/images/`.
-- `npm run verify` exits 0 with all 30 criteria, 196 tests.
-- `main` is the only branch. Rebase merges only; head branches are deleted after merge (D-55). The ruleset `main-only` blocks deletion and force pushes to `main`.
+### Work done after v0.1.0
+
+| PR | Change | Decision |
+|---|---|---|
+| #7 | README: badges, numbered install and start steps | none |
+| #8 | Session list redesign: full page or dialog, search, agent, folder, time and state filters, facet counts, column sort | D-61 |
+| #9 | Default sort by launch time (`createdAt`), the session launched last first | D-62 |
+| #10 | k/M count switch, home button, credits so far in the window panel, README leads with `npm start` | D-63 to D-65 |
+| #11 | Credits per model request in the timeline, README split into `docs/guide.md`, screenshots in `docs/images/`, version 0.2.0 | D-66 |
+| #12 | Block filter pickers: one open at a time, outside click and Escape close it | D-67 |
 
 ## Next step
 
-None in scope. M6 (findings rules, FR-17) is not approved. A later change goes on a new `(feat|fix|refactor)/<name>` branch with a PR to `main`. To refresh the screenshots, write a temporary `tests/e2e/zz-shots.spec.ts` that saves to `docs/images/`, run it, then delete it.
+Fix issues #13 to #21 (layout bugs). The seed prompt is `~/projects/kirocli-context-viewer/docs/prompts/03-layout-fixes-prompt.md`. After the fixes merge, cut `v0.2.1` (it also ships PR #12).
+
+### Layout bugs (issues #13 to #21)
+
+Found by a scripted audit plus a screenshot review, at 1024, 1280, 1440 and 1920 px on the fixture sessions. Each issue has steps, expected and actual results, the likely cause with file and line, and acceptance checks.
+
+| Issue | Bug | Likely cause |
+|---|---|---|
+| #13 | The page scrolls sideways at every width (166 px at 1440) | `.sr-only` spans of compact `Prov` tags are `position: absolute` and escape the table scroll containers |
+| #14 | At 1100 px and below, the layout is wider than the window | `.main { grid-template-columns: 1fr }` in the narrow query grows to `.rows-wrap { min-width: 1020px }`; use `minmax(0, 1fr)` |
+| #15 | At 1100 px and below, panels collapse and overlap | flex sizing of `.col` and `.panel` in the narrow layout |
+| #16 | Long legend names overlap their counts | `.legend-item .grow` has no ellipsis |
+| #17 | Type icon drawn over long titles in Largest consumers | `.type-icon` has no `flex: none` |
+| #18 | "Open run" button covers sub-agent row titles | title text in `.row .title` cannot shrink |
+| #19 | Filter picker lists cut off by the Blocks panel | `overflow: hidden` on `.panel.grow .panel-body` and `.col-main` |
+| #20 | Last turn label cut off in Context over time | label anchored `start` at the right edge (`Timeline.tsx:116`) |
+| #21 | Turns and Startup budget hide columns with no visible cue | tables wider than the right column; overlay scrollbars hide the cue |
+
+Suggested order: #13 and #14 first (they change page width, which affects the others), then #15, then #16 to #20, then #21.
+
+Audit material (git-ignored, local only):
+- `tmp/audit/layout-audit.spec.ts`: the audit spec. Copy it to `tests/e2e/zz-audit.spec.ts` to run it. It writes `tmp/audit/findings.json` and screenshots `tmp/audit/<width>-<state>.png`. Its "float-offscreen" findings for virtual rows and closed pickers are noise.
+- `tmp/issues/i01.md` to `i09.md`: the issue bodies, in the order #13 to #21.
 
 ## Where things are
 
@@ -20,7 +53,7 @@ None in scope. M6 (findings rules, FR-17) is not approved. A later change goes o
 |---|---|
 | Spec, plan, tasks | `docs/spec.md`, `docs/plan.md`, `docs/tasks.md` |
 | Reducer contract (part of the spec) | `docs/ledger-contract.md` |
-| Decisions D-01 to D-52 | `docs/decisions.md` (the copy in `~/projects/kirocli-context-viewer/docs/` is a symlink) |
+| Decisions D-01 to D-67 | `docs/decisions.md` (the copy in `~/projects/kirocli-context-viewer/docs/` is a symlink) |
 | Store field names (the only place) | `src/core/adapter/kiro3.ts`, `session.ts`, `content.ts` |
 | Ledger reducer and view | `src/core/ledger/ledger.ts` |
 | Server | `src/server/app.ts`, `registry.ts`, `guards.ts` |
@@ -29,6 +62,12 @@ None in scope. M6 (findings rules, FR-17) is not approved. A later change goes o
 | Gate | `scripts/verify.mjs`, `scripts/criteria.json`, `scripts/lock.mjs` |
 | Evidence | `evidence/summary.md`, `evidence/bench/`, `evidence/exposure.md` |
 | Real-store report (never commit) | `evidence/doctor.md` |
+| User guide (moved out of the README) | `docs/guide.md` |
+| Screenshots (from fixtures) | `docs/images/`; refresh with a temporary `tests/e2e/zz-shots.spec.ts` |
+| Review report (T5.6) | `/home/pchamart/shared/kiroom/reports/kirocli-context-viewer-review-2026-12-24.md` |
+| Prompts: seed build, review, layout fixes | `~/projects/kirocli-context-viewer/docs/prompts/01-…`, `02-…`, `03-…` |
+| Session list UI | `src/web/components/SessionBrowser.tsx`, `sessions.css`, `src/web/lib/sessions.ts` |
+| Layout CSS | `src/web/styles.css`, `src/web/components/list.css`, `feed.css`, `drill.css` |
 
 ## Key decisions
 
@@ -39,6 +78,10 @@ None in scope. M6 (findings rules, FR-17) is not approved. A later change goes o
 - D-30: real-store difference. Skill loads are marked by `_meta.kiro.disclosedContext.type: skill` on any tool, not only on `disclose_context`.
 - D-31: after about 30 turns, kiro-cli trims history without a marker on disk. The viewer marks the category over-counted.
 - D-38: access control is the loopback bind plus the Host, Sec-Fetch-Site and Origin guards. There is no login.
+- D-53: CI scopes the gate by branch; `feat/mN-*` runs `--through MN`, every other branch needs all 30 criteria.
+- D-55, D-56: rebase merges only; rebase the next branch onto `main` after each merge.
+- D-62: the session list sorts by launch time, not live-first.
+- D-66: request credits are the rise of `creditSplit.main` between usage points, tagged derived.
 
 ## Lessons learnt
 
@@ -52,6 +95,8 @@ None in scope. M6 (findings rules, FR-17) is not approved. A later change goes o
 
 - kiro-cli 3.14 writes a cumulative `creditSplit` right before each `contextUsage`, so request credits are the rise of `main` between points. The locked fixtures put the split after the last request, so the ledger also settles a trailing split at `usage_summary` (D-66).
 - `npm run verify` rewrites `evidence/`; commit the refreshed evidence with the change, as earlier PRs did.
+- A layout check needs a real browser at several widths. The audit's DOM checks found the page-scroll and narrow-layout bugs; only screenshots found the icon, legend and button overlaps. Verify a subagent's screenshot claims by opening the images yourself.
+- An `overflow` box clips an absolute child only when the box is in the child's containing-block chain. Hidden `.sr-only` text inside a scroll container can widen the page.
 - Wrap every background server test in `timeout` and stop it by PID. `kill %N` does nothing in a non-interactive shell, and a live child holds the tool's output pipe open.
 
 ## Subagent use so far
@@ -63,3 +108,4 @@ None in scope. M6 (findings rules, FR-17) is not approved. A later change goes o
 | Discovery and liveness, tailer, redaction (T1.1 to T1.3, T3.4) | Sonnet 5.5, 3 agents in parallel | in use, one test fixed |
 | UI: list and ranking, drill-down and JSON view, feed and turns (T4.4 to T4.9) | Sonnet 5.5, 3 agents in parallel | in use |
 | Reducer, server, benches, README | lead agent (Opus 5.5) | in use |
+| Screenshot review for layout bugs (28 images) | Sonnet 5.5, read-only | 9 defects reported; 7 confirmed by the lead, 1 rejected (drawer over top bar is by design), 1 was a capture error |
