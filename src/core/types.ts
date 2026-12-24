@@ -278,7 +278,7 @@ export interface Delta {
 export interface ManifestMatch {
   /** Normalized event kind from the adapter, for example "tool_result". */
   event: string;
-  /** Dotted path into the event fields; every entry must equal. */
+  /** Flat fields of the event view (listed in manifest/builtin.ts); every entry must equal. */
   where?: Record<string, string | number | boolean>;
 }
 
@@ -290,8 +290,6 @@ export interface BlockTypeDef {
   color: string;
   category: CategoryId;
   match?: ManifestMatch | ManifestMatch[];
-  charsFrom?: string;
-  titleFrom?: string;
   description?: string;
 }
 
