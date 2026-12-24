@@ -3,7 +3,8 @@
 import { useEffect, type JSX } from "react";
 import { follow, loadManifest, loadSessions, readRoute } from "./lib/api.js";
 import { getState, setState, useStore } from "./lib/store.js";
-import { TopBar, Picker } from "./components/TopBar.js";
+import { TopBar } from "./components/TopBar.js";
+import { SessionBrowser } from "./components/SessionBrowser.js";
 import { WindowBar } from "./components/WindowBar.js";
 import { BlockList } from "./components/BlockList.js";
 import { TopConsumers } from "./components/TopConsumers.js";
@@ -24,11 +25,10 @@ function syncRoute(): void {
 export function App(): JSX.Element {
   const current = useStore((s) => s.currentId);
   const hasData = useStore((s) => Boolean(s.data));
+  const pickerOpen = useStore((s) => s.pickerOpen);
   useEffect(() => {
     void loadManifest();
-    void loadSessions().then(() => {
-      if (!readRoute().session) setState({ pickerOpen: true });
-    });
+    void loadSessions();
     syncRoute();
     window.addEventListener("hashchange", syncRoute);
     return () => window.removeEventListener("hashchange", syncRoute);
@@ -36,9 +36,9 @@ export function App(): JSX.Element {
   return (
     <div className="app">
       <TopBar />
-      <Picker />
       <div />
-      {!current && <p className="empty">Choose a session to follow.</p>}
+      {!current && <SessionBrowser mode="page" />}
+      {current && pickerOpen && <SessionBrowser mode="dialog" />}
       {current && !hasData && <p className="empty" data-testid="loading">Loading the session…</p>}
       {current && hasData && (
         <main className="main">

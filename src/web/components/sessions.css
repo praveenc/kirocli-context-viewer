@@ -1,0 +1,47 @@
+/* The session list (FR-1). */
+.sessions { display: flex; flex-direction: column; min-height: 0; background: var(--panel); }
+.sessions.page { margin: 16px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.sessions.dialog { width: min(1280px, calc(100vw - 32px)); max-height: calc(100vh - 80px); border: 1px solid var(--line-2); border-radius: 10px; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18); }
+.sessions-backdrop { position: fixed; inset: 0; background: rgba(22, 24, 29, 0.28); z-index: 20; display: flex; justify-content: center; align-items: flex-start; padding-top: 56px; }
+
+.sessions-head { display: flex; align-items: baseline; gap: 8px; padding: 14px 16px 6px; }
+.sessions-head .spacer { flex: 1; }
+.sessions-head .btn { align-self: center; }
+.sessions-title { font-size: 20px; text-transform: none; letter-spacing: 0; color: var(--ink); }
+
+.sessions-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 16px 12px; border-bottom: 1px solid var(--line); }
+.sessions-toolbar select, .search-box, .seg .btn { height: 32px; }
+.sessions-toolbar select { border: 1px solid var(--line-2); border-radius: 6px; padding: 5px 8px; background: var(--panel); max-width: 240px; }
+.search-box { display: inline-flex; align-items: center; gap: 6px; flex: 1 1 320px; max-width: 460px; border: 1px solid var(--line-2); border-radius: 6px; padding: 4px 8px; background: var(--panel); color: var(--ink-3); }
+.search-box:focus-within { border-color: var(--accent); outline: 2px solid color-mix(in srgb, var(--accent) 25%, transparent); }
+.search-box input { flex: 1; border: 0; outline: 0; background: transparent; color: var(--ink); min-width: 0; }
+.search-box kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-radius: 4px; padding: 0 5px; color: var(--ink-3); }
+.seg { display: inline-flex; }
+.seg .btn { border-radius: 0; margin-left: -1px; padding: 4px 10px; font-size: 13px; }
+.seg .btn:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+.seg .btn:last-child { border-radius: 0 6px 6px 0; }
+.seg .n { font-variant-numeric: tabular-nums; opacity: 0.75; font-size: 12px; }
+.sessions-toolbar .check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
+
+.sessions-scroll { overflow: auto; min-height: 0; }
+.sessions-table { table-layout: auto; }
+.sessions-table th { position: sticky; top: 0; background: var(--panel); z-index: 1; padding: 8px 10px; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+.sessions-table td { padding: 8px 10px; vertical-align: top; }
+.sessions-table tbody tr { cursor: pointer; }
+.sessions-table tbody tr:hover td { background: #f5f6fb; }
+.sessions-table .sub { display: block; font-size: 12px; color: var(--ink-3); }
+.sessions-table .nowrap, .sessions-table .when { white-space: nowrap; }
+.sessions-table .title-cell { max-width: 460px; }
+.sessions-table .folder { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+th .sort { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; display: inline-flex; gap: 4px; }
+th .sort-mark { font-size: 9px; min-width: 9px; }
+.session-link { display: block; max-width: 100%; background: none; border: 0; padding: 0; text-align: left; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+tr:hover .session-link, .session-link:focus-visible { color: var(--accent); text-decoration: underline; }
+.agent-chip { background: #eef6f6; color: #0f5f5f; border: 1px solid #c7e3e3; border-radius: 999px; padding: 0 8px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.agent-chip:hover { border-color: #0f5f5f; }
+.live-state { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
+.live-state .dot { width: 8px; height: 8px; border-radius: 50%; background: #b8bcc6; }
+.live-state.live { color: var(--ok); }
+.live-state.live .dot { background: var(--ok); box-shadow: 0 0 0 3px #d5f0e1; }
+.live-state.recent { color: var(--warn); }
+.live-state.recent .dot { background: #d97706; }
