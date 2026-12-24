@@ -1,6 +1,6 @@
 {
   "name": "kirocli-context-viewer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Live view of what fills the context window of a Kiro CLI session, and what it costs.",
   "type": "module",
   "license": "MIT",
