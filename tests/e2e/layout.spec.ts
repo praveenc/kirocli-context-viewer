@@ -86,3 +86,22 @@ test("AC-20 ui at 1024 px no two panels overlap and each panel shows its body (#
     expect(bar, `${f}: filter bar inside Blocks`).toBe(true);
   }
 });
+
+test("AC-26 ui long names in the window legend do not overlap their counts (#16)", async ({ page, kcv }) => {
+  // 1320 and 1760 px put a legend column near its 260 px minimum.
+  for (const w of [...WIDTHS, 1320, 1760]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    for (const f of ["f02-tools", "f03-subagent"]) {
+      await page.goto("about:blank");
+      await kcv.open(page, kcv.id(f));
+      const bad = await page.getByTestId("legend").evaluate((el) =>
+        [...el.querySelectorAll(".legend-item")].flatMap((it) => {
+          const name = it.querySelector(".type-badge")!.getBoundingClientRect();
+          const n = it.querySelector(".n")!.getBoundingClientRect();
+          return name.right > n.left + 0.5 ? [`${it.textContent} (${Math.round(name.right - n.left)} px)`] : [];
+        }),
+      );
+      expect(bad, `${f} at ${w} px`).toEqual([]);
+    }
+  }
+});
