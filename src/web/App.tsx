@@ -1,7 +1,7 @@
 // The app shell: top bar, then the window and the block list on the left, and the ranking,
 // startup budget, turns and activity on the right. The drill-down opens over the page.
 import { useEffect, type JSX } from "react";
-import { follow, loadManifest, loadSessions, readRoute } from "./lib/api.js";
+import { follow, goHome, loadManifest, loadSessions, readRoute } from "./lib/api.js";
 import { getState, setState, useStore } from "./lib/store.js";
 import { TopBar } from "./components/TopBar.js";
 import { SessionBrowser } from "./components/SessionBrowser.js";
@@ -19,6 +19,7 @@ function syncRoute(): void {
   const r = readRoute();
   const s = getState();
   if (r.session && r.session !== s.currentId) follow(r.session);
+  if (!r.session && s.currentId) goHome();
   setState({ selectedId: r.block });
 }
 
@@ -26,6 +27,8 @@ export function App(): JSX.Element {
   const current = useStore((s) => s.currentId);
   const hasData = useStore((s) => Boolean(s.data));
   const pickerOpen = useStore((s) => s.pickerOpen);
+  // A new number style re-renders every panel that shows counts.
+  const numberStyle = useStore((s) => s.numberStyle);
   useEffect(() => {
     void loadManifest();
     void loadSessions();
@@ -41,7 +44,7 @@ export function App(): JSX.Element {
       {current && pickerOpen && <SessionBrowser mode="dialog" />}
       {current && !hasData && <p className="empty" data-testid="loading">Loading the session…</p>}
       {current && hasData && (
-        <main className="main">
+        <main className="main" key={numberStyle}>
           <div className="col col-main" tabIndex={0} role="region" aria-label="Window and blocks">
             <WindowBar />
             <Timeline />
@@ -55,8 +58,8 @@ export function App(): JSX.Element {
           </div>
         </main>
       )}
-      <DrillDown />
-      <SubAgentView />
+      <DrillDown key={`d-${numberStyle}`} />
+      <SubAgentView key={`s-${numberStyle}`} />
     </div>
   );
 }

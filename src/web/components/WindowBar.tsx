@@ -1,8 +1,8 @@
 // The window bar (FR-3) and its legend (FR-4): used and free space, split by block type.
 import type { JSX } from "react";
 import type { Block } from "../../core/types.js";
-import { fmtPct, fmtTokens } from "../lib/format.js";
-import { getState, setState, typeOf, useStore } from "../lib/store.js";
+import { fmtCredits, fmtPct, fmtTokens } from "../lib/format.js";
+import { chooseNumberStyle, getState, setState, typeOf, useStore } from "../lib/store.js";
 import { Num, Panel, Prov, TypeBadge, weakest } from "./common.js";
 import type { Provenance } from "../../core/types.js";
 
@@ -36,6 +36,20 @@ function toggleType(type: string): void {
   setState({ filters: { ...f, types: on ? [] : [type] } });
 }
 
+export function NumberStyleToggle(): JSX.Element {
+  const style = useStore((s) => s.numberStyle);
+  return (
+    <div className="seg" role="group" aria-label="Number format" data-testid="number-style">
+      <button type="button" className="btn small" aria-pressed={style === "full"} onClick={() => chooseNumberStyle("full")} title="Show every digit, in every panel">
+        1,234
+      </button>
+      <button type="button" className="btn small" aria-pressed={style === "compact"} onClick={() => chooseNumberStyle("compact")} title="Show thousands as k and millions as M, in every panel">
+        1.2k
+      </button>
+    </div>
+  );
+}
+
 export function WindowBar(): JSX.Element | null {
   const data = useStore((s) => s.data);
   const types = useStore((s) => s.types);
@@ -53,9 +67,12 @@ export function WindowBar(): JSX.Element | null {
       title="Context window"
       id="window"
       actions={
-        <span className="muted">
-          {fmtTokens(w.usedTokens)} of {fmtTokens(w.sizeTokens)} tokens <Prov p={w.sizeProvenance} />
-        </span>
+        <>
+          <span className="muted">
+            {fmtTokens(w.usedTokens)} of {fmtTokens(w.sizeTokens)} tokens <Prov p={w.sizeProvenance} />
+          </span>
+          <NumberStyleToggle />
+        </>
       }
     >
       <div className="headline">
@@ -75,6 +92,12 @@ export function WindowBar(): JSX.Element | null {
           <span className="k">Free</span>
           <span className="v">
             <Num value={fmtTokens(free)} p={w.usedProvenance} unit="tokens" />
+          </span>
+        </span>
+        <span className="kv" data-testid="window-credits">
+          <span className="k">Credits so far</span>
+          <span className="v">
+            {fmtCredits(data.credits?.total)} {data.credits && <Prov p="reported" />}
           </span>
         </span>
         <span className="kv">

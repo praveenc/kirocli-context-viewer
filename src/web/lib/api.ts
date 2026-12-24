@@ -86,6 +86,14 @@ export function follow(id: string): void {
   }, 100);
 }
 
+/** Close the open session and show the session list (the home page). */
+export function goHome(): void {
+  unfollow();
+  closeSub();
+  setState({ currentId: undefined, data: undefined, stream: "idle", selectedId: undefined, subId: undefined, sub: undefined, progress: undefined, pickerOpen: false });
+  if (location.hash && location.hash !== "#/") location.hash = "/";
+}
+
 export function unfollow(): void {
   source?.close();
   source = undefined;
