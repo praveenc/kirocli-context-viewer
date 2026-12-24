@@ -10,7 +10,7 @@ import { applyLines, readSessionMeta } from "../core/ledger/load.js";
 import { HeaderCache } from "../core/ledger/headers.js";
 import { SUB_ID_RE } from "../core/store/ids.js";
 import type { CompiledManifest } from "../core/manifest/index.js";
-import { findSession, listSubExecutions, type SessionEntry } from "../core/store/discovery.js";
+import { findSession, listSubExecutions, refreshSession, type SessionEntry } from "../core/store/discovery.js";
 import type { FsPort } from "../core/store/fsport.js";
 import { LineFramer } from "../core/tail/framer.js";
 import { DirWatcher, Tailer } from "../core/tail/tailer.js";
@@ -249,7 +249,7 @@ class Follower extends EventEmitter {
   private beat(): void {
     const t = Date.now();
     if (++this.beats % 10 === 0) {
-      const e = findSession(this.homeDir(), this.entry.id, { fs: this.fs });
+      const e = refreshSession(this.homeDir(), this.entry, { fs: this.fs });
       if (e) this.entry = e;
     }
     for (const c of this.clients) write(c.res, "heartbeat", { t, seq: this.seq, live: this.entry.live, loading: !this.loaded });
