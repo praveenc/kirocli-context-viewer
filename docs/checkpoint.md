@@ -16,8 +16,8 @@ Updated: 2026-12-24 17:10 UTC. Read this first when you resume. Then read `docs/
 | #17 | #25 | merged | AC-26 type icons keep their width | D-71 |
 | #18 | #26 | merged | AC-20 Open run button does not cover the title | D-72 |
 | #19 | #27 | merged | AC-20 every picker option can be seen and clicked | D-73 |
-| #20 | #28 | open | AC-12 every turn label is complete | D-74 |
-| #21 | | not started | | |
+| #20 | #28 | merged | AC-12 every turn label is complete | D-74 |
+| #21 | #29 | open | AC-12 a wide table shows a shadow at the hidden side | D-75 |
 - `npm run verify` exits 0 with all 30 criteria, 197 tests.
 - `main` is the only branch. Rebase merges only, and head branches are deleted after merge (D-55). The ruleset `main-only` blocks deletion and force pushes to `main`.
 
@@ -98,7 +98,7 @@ Audit material (git-ignored, local only):
 
 - Before/after screenshots: `tmp/tools/shots.sh <tag>` builds and writes `tmp/shots/<tag>/`; `tmp/tools/diff.sh <a> <b>` prints a pixel diff per image. Both copy a `zz-*.spec.ts` into `tests/e2e/` and remove it. Two runs of one build differ in a relative time ("5 s ago") and a 13 px strip in 1920-f02; that is noise.
 - Do not run `git pull` before the PR merge has really happened: a failed CI skips the merge, and the stash then conflicts with main. Check the merge result first.
-- The AC-22 drill-down bench is near its 100 ms limit on the CI runner (104 ms once). A re-run passed.
+- The AC-22 drill-down bench is near its 100 ms limit on the CI runner (104 ms and 107.8 ms on PRs #25 and #28). A re-run passed both times. Locally it is 63 to 81 ms.
 
 - fast-check 5 returns a promise from `fc.assert`. An unawaited assert passes every test. A lint rule now requires `await` (D-35).
 - Discovery accepts only hex session ids. A generated id with non-hex characters was silently not listed (fixed in `scripts/gen-large.ts`).
