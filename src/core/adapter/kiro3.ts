@@ -170,7 +170,7 @@ function agentFiles(list: unknown): AgentFile[] {
   return out;
 }
 
-function breakdownOf(b: unknown): Breakdown | undefined {
+function breakdownOf(b: unknown, missing: string[] = []): Breakdown | undefined {
   if (!isObj(b) || !isObj(b.categories)) return undefined;
   const w = isObj(b.window) ? b.window : {};
   const m = isObj(b.media) ? b.media : {};
@@ -190,7 +190,7 @@ function breakdownOf(b: unknown): Breakdown | undefined {
   return {
     totalChars: num(b.totalChars) ?? Object.values(categories).reduce((a, c) => a + c.chars, 0),
     sizeTokens: num(w.sizeTokens) ?? 0,
-    usagePercentage: num(w.usagePercentage) ?? 0,
+    usagePercentage: num(w.usagePercentage) ?? (missing.push("usage_summary.contextBreakdown.window.usagePercentage"), null),
     compacted: b.compacted === true,
     modelCalls: num(b.modelCalls) ?? 0,
     categories,
@@ -340,7 +340,7 @@ function decodePayload(type: string, p: Obj, missing: string[]): EventBody {
       if (e !== undefined) body.elapsedMs = e;
       const s = str(p.status);
       if (s) body.status = s;
-      const b = breakdownOf(p.contextBreakdown);
+      const b = breakdownOf(p.contextBreakdown, missing);
       if (b) body.breakdown = b;
       return body;
     }

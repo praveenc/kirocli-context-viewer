@@ -418,16 +418,21 @@ function upsertCategoryBlock(st: LedgerState, cat: CategoryId, chars: number, li
 
 function applyBreakdown(st: LedgerState, b: Breakdown, ev: Event): void {
   const line = ev.pos.line;
+  // kiro-cli writes the breakdown percentage equal to the last contextUsage value. When the field
+  // is missing, use that value; with no value at all the breakdown cannot anchor tokens, so skip it.
+  const pct = b.usagePercentage ?? st.U;
+  if (pct === null) return;
+  b = { ...b, usagePercentage: pct };
   if (b.sizeTokens > 0) {
     st.S = b.sizeTokens;
     st.sizeProv = "reported";
   }
-  st.U = b.usagePercentage;
+  st.U = b.usagePercentage as number;
   st.seqU = line;
   st.alwaysOnPlaceholder = false;
   st.main.recs.delete(ALWAYS_ON_PLACEHOLDER);
   if (ev.pos.timestamp) st.anchorTs = ev.pos.timestamp;
-  const T = (b.usagePercentage / 100) * st.S;
+  const T = ((b.usagePercentage as number) / 100) * st.S;
   const R = new Map<CategoryId, number>();
   const known = new Set<string>(CATEGORY_IDS);
   for (const [name, c] of Object.entries(b.categories)) if (known.has(name)) R.set(name as CategoryId, c.chars);
@@ -450,7 +455,7 @@ function applyBreakdown(st: LedgerState, b: Breakdown, ev: Event): void {
     counted: [...st.main.recs.values()].filter((r) => r.inWindow && r.category === c && r.id !== `unattributed:${c}`).reduce((s, r) => s + r.chars, 0),
   }));
   const t = currentTurn(st) ?? st.turns[st.cur - 1];
-  if (t) t.lastU = b.usagePercentage;
+  if (t) t.lastU = b.usagePercentage as number;
 }
 
 // ---------- the startup budget (FR-11) ----------
