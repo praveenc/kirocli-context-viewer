@@ -3,7 +3,7 @@ import type { JSX } from "react";
 import { weakestProvenance } from "../../core/provenance.js";
 import type { Block } from "../../core/types.js";
 import { fmtCredits, fmtPct, fmtTokens } from "../lib/format.js";
-import { chooseNumberStyle, getState, setState, typeOf, useStore } from "../lib/store.js";
+import { chooseNumberStyle, getState, setState, typeOf, useNumberStyle, useStore } from "../lib/store.js";
 import { Num, Panel, Prov, TypeBadge } from "./common.js";
 import type { Provenance } from "../../core/types.js";
 
@@ -52,6 +52,7 @@ function NumberStyleToggle(): JSX.Element {
 }
 
 export function WindowBar(): JSX.Element | null {
+  useNumberStyle();
   const data = useStore((s) => s.data);
   const types = useStore((s) => s.types);
   const filterTypes = useStore((s) => s.filters.types);

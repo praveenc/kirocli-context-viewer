@@ -5,12 +5,13 @@ import { useEffect, useRef, type JSX } from "react";
 import { weakestProvenance } from "../../core/provenance.js";
 import { closeSub, go } from "../lib/api.js";
 import { fmtCredits, fmtInt, fmtTokens, STATUS_LABEL } from "../lib/format.js";
-import { getState, typeOf, useStore } from "../lib/store.js";
+import { getState, typeOf, useNumberStyle, useStore } from "../lib/store.js";
 import { Num, Prov, TypeBadge } from "./common.js";
 import { Icon } from "./Icon.js";
 import "./feed.css";
 
 function Body({ subId }: { subId: string }): JSX.Element {
+  useNumberStyle();
   const data = useStore((s) => s.data);
   const types = useStore((s) => s.types);
   const sub = useStore((s) => s.sub);

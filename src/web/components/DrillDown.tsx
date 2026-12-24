@@ -4,7 +4,7 @@ import type { Block } from "../../core/types.js";
 import type { BlockContent } from "../../core/types.js";
 import { fetchContent, fetchSpill, go, openSub } from "../lib/api.js";
 import { fmtInt, fmtMs, fmtPct, fmtTokens, GROUP_LABEL, STATUS_LABEL } from "../lib/format.js";
-import { useStore } from "../lib/store.js";
+import { useNumberStyle, useStore } from "../lib/store.js";
 import { Num, Prov, TypeBadge } from "./common.js";
 import { Icon } from "./Icon.js";
 import { JsonView, markRedactions } from "./JsonView.js";
@@ -100,6 +100,7 @@ function SpillBody({ url, name, reveal }: { url: string; name: string; reveal: (
 }
 
 export function DrillDown(): JSX.Element | null {
+  useNumberStyle();
   const selectedId = useStore((s) => s.selectedId);
   const sessionId = useStore((s) => s.currentId);
   const block = useStore((s): Block | undefined => (s.selectedId ? (s.data?.byId.get(s.selectedId) ?? s.sub?.blocks.find((b) => b.id === s.selectedId)) : undefined));
