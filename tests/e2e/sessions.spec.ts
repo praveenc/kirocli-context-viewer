@@ -10,6 +10,9 @@ test("AC-01 ui the home page lists the sessions, filters them and opens one", as
   const total = await rows.count();
   expect(total).toBeGreaterThan(3);
   await expect(page.getByTestId("session-count")).toHaveText(`${total} sessions`);
+  // The session launched last is first. In the fixtures that is f09, launched on 10 November.
+  await expect(rows.first()).toHaveAttribute("data-session", kcv.id("f09-secrets"));
+  await expect(list.locator('th[aria-sort="descending"]')).toHaveText(/Started/);
 
   // The "/" key focuses the search box. Search words match the title.
   await page.keyboard.press("/");

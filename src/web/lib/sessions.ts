@@ -4,7 +4,7 @@ import type { LiveState, SessionHeader } from "../../core/types.js";
 
 export type StateFilter = "all" | LiveState;
 export type Since = "any" | "1h" | "24h" | "7d" | "30d";
-export type SortKey = "default" | "updated" | "title" | "agent" | "context" | "credits";
+export type SortKey = "started" | "updated" | "title" | "agent" | "context" | "credits";
 
 export interface BrowseFilters {
   q: string;
@@ -17,14 +17,18 @@ export interface BrowseFilters {
   desc: boolean;
 }
 
-export const EMPTY_BROWSE: BrowseFilters = { q: "", agent: "", folder: "", state: "all", since: "any", showEmpty: false, sort: "default", desc: true };
+export const EMPTY_BROWSE: BrowseFilters = { q: "", agent: "", folder: "", state: "all", since: "any", showEmpty: false, sort: "started", desc: true };
 
 const SINCE_MS: Record<Since, number> = { any: Infinity, "1h": 3_600_000, "24h": 86_400_000, "7d": 7 * 86_400_000, "30d": 30 * 86_400_000 };
-const LIVE_RANK: Record<LiveState, number> = { live: 0, recent: 1, idle: 2 };
 
 /** A session with no model request recorded: no context figure and no credits. */
 export function isEmpty(s: SessionHeader): boolean {
   return s.contextPct === null && s.credits === null;
+}
+
+/** When the session was launched: its createdAt, or its last activity when kiro-cli wrote none. */
+export function startedAt(s: SessionHeader): number {
+  return Date.parse(s.createdAt ?? "") || Date.parse(s.lastActivity) || 0;
 }
 
 /** The last two folder names of a path, for a narrow column. The full path goes in the title. */
@@ -52,9 +56,9 @@ function compare(a: SessionHeader, b: SessionHeader, f: BrowseFilters): number {
   const t = (s: SessionHeader) => Date.parse(s.lastActivity) || 0;
   const dir = f.desc ? -1 : 1;
   switch (f.sort) {
-    case "default":
-      // Live sessions first, then the most recent (FR-1).
-      return LIVE_RANK[a.live] - LIVE_RANK[b.live] || t(b) - t(a);
+    case "started":
+      // The default: the session launched last comes first (D-62).
+      return dir * (startedAt(a) - startedAt(b)) || t(b) - t(a);
     case "updated":
       return dir * (t(a) - t(b));
     case "title":
