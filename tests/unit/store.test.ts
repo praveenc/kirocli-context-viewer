@@ -57,7 +57,7 @@ describe("store discovery", () => {
     mk("0a01000000000001", "sess_..", "etc");
     mk("0a01000000000001", "sess_not-a-uuid");
     mk("0a01000000000001", "sess_../../etc");
-    mk("0A01000000000001", "sess_01000000-0000-4000-8000-0000000000aa"); // uppercase workspace
+    mk("0B0F000000000001", "sess_01000000-0000-4000-8000-0000000000aa"); // uppercase workspace, no lowercase twin (macOS ignores case)
     mk("zz01000000000001", "sess_01000000-0000-4000-8000-0000000000bb");
     mk("0a0100000000000", "sess_01000000-0000-4000-8000-0000000000cc"); // 15 chars
     mk("..", "x"); // lands next to sessions, never listed
