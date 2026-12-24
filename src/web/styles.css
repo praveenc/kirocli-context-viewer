@@ -42,7 +42,7 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; }
 .col { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: auto; }
 .col-main { overflow: hidden; }
 @media (max-width: 1100px) {
-  .main { grid-template-columns: 1fr; overflow: auto; }
+  .main { grid-template-columns: minmax(0, 1fr); overflow: auto; }
   .col, .col-main { overflow: visible; }
 }
 
@@ -76,7 +76,7 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; }
 
 /* provenance and numbers */
 .num { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.prov { font-size: 10px; text-transform: uppercase; letter-spacing: 0.03em; padding: 0 4px; border-radius: 3px; border: 1px solid; vertical-align: 1px; font-weight: 600; }
+.prov { position: relative; font-size: 10px; text-transform: uppercase; letter-spacing: 0.03em; padding: 0 4px; border-radius: 3px; border: 1px solid; vertical-align: 1px; font-weight: 600; }
 .prov-reported { color: #155e75; border-color: #a5d8e6; background: #effafc; }
 .prov-derived { color: #3730a3; border-color: #c7c9f5; background: #f3f3fd; }
 .prov-estimated { color: #854d0e; border-color: #ecd59a; background: #fefbea; }
