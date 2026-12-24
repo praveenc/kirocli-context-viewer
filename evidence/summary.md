@@ -1,7 +1,7 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-24T16:35:02.863Z
-- Commit: 10c67b5446fa553aa271f76ffae4c64e6e7db9ce
+- Date: 2026-12-24T16:41:12.984Z
+- Commit: 0340981e1fe36c228a123b99371ef7c24469d4c4
 - Node: v24.18.0
 - Scope: all (30 criteria required)
 - Overall: PASS
@@ -10,12 +10,12 @@
 
 | Step | Result | Duration | Note |
 |---|---|---|---|
-| tsc | pass | 2.6 s |  |
-| eslint | pass | 1.9 s |  |
+| tsc | pass | 2.8 s |  |
+| eslint | pass | 1.8 s |  |
 | fixture lock | pass | 0.0 s |  |
-| vitest | pass | 8.0 s |  |
-| build | pass | 1.5 s |  |
-| playwright | pass | 54.1 s |  |
+| vitest | pass | 8.1 s |  |
+| build | pass | 2.2 s |  |
+| playwright | pass | 60.6 s |  |
 
 ## Criteria
 
@@ -40,7 +40,7 @@
 | AC-17 | A run over a fixture store changes no byte and no mtime in it, and the tool writes no file that holds fixture content | Integration | M3 | passed | 2/2 | [vitest.json](vitest.json) |
 | AC-18 | An appended line reaches a stream client in 200 ms or less at p95 | Bench | M3 | passed | 6/6 | [vitest.json](vitest.json), [bench/AC-18-stream-latency.json](bench/AC-18-stream-latency.json) |
 | AC-19 | The live view shows a new block after an append with no reload | End-to-end | M4 | passed | 1/1 | [playwright.json](playwright.json) |
-| AC-20 | Filters by type, status, turn and scope show the right rows and leave the totals unchanged | End-to-end | M4 | passed | 7/7 | [playwright.json](playwright.json) |
+| AC-20 | Filters by type, status, turn and scope show the right rows and leave the totals unchanged | End-to-end | M4 | passed | 8/8 | [playwright.json](playwright.json) |
 | AC-21 | Largest consumers shows 5, then 20, in the right order | End-to-end | M4 | passed | 1/1 | [playwright.json](playwright.json) |
 | AC-22 | Drill-down shows content, percentages and provenance, and renders 256 KB of JSON in 100 ms or less at p95 | End-to-end, Bench | M4 | passed | 4/4 | [playwright.json](playwright.json), [bench/AC-22-drilldown-256k.json](bench/AC-22-drilldown-256k.json) |
 | AC-23 | The JSON view highlights, collapses and wraps at 120 | Component | M4 | passed | 6/6 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
@@ -54,6 +54,6 @@
 
 ## Counts
 
-- Tests total: 203
+- Tests total: 204
 - Tests failed: 0
 - Tests without a criterion id: 10

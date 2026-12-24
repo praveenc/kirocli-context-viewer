@@ -1,12 +1,22 @@
 # Checkpoint
 
-Updated: 2026-12-24 16:30 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
+Updated: 2026-12-24 17:10 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
 
 ## State
 
 - **Released:** `v0.2.0` (tag on ad48507, GitHub release published). `v0.1.0` is on 49d5f5c (M0 to M5, PRs #1 to #6).
 - **On `main` after v0.2.0:** PR #12, one filter picker open at a time (D-67). It is not in a release yet.
-- **Open work:** 9 layout bugs, issues #13 to #21, label `ui-layout`. Nothing is in progress on them.
+- **Open work:** layout bugs #13 to #21. In progress, one PR per issue, merged in order:
+
+| Issue | PR | State | Test (tests/e2e/layout.spec.ts) | Decision |
+|---|---|---|---|---|
+| #13, #14 | #22 | merged | AC-07 page does not scroll sideways; AC-20 panels fit at 1024 | D-68 |
+| #15 | #23 | merged | AC-20 no two panels overlap at 1024 | D-69 |
+| #16 | #24 | merged | AC-26 legend names do not overlap counts (adds 1320, 1760 px) | D-70 |
+| #17 | #25 | merged | AC-26 type icons keep their width | D-71 |
+| #18 | #26 | merged | AC-20 Open run button does not cover the title | D-72 |
+| #19 | #27 | open | AC-20 every picker option can be seen and clicked | D-73 |
+| #20, #21 | | not started | | |
 - `npm run verify` exits 0 with all 30 criteria, 197 tests.
 - `main` is the only branch. Rebase merges only, and head branches are deleted after merge (D-55). The ruleset `main-only` blocks deletion and force pushes to `main`.
 
@@ -84,6 +94,10 @@ Audit material (git-ignored, local only):
 - D-66: request credits are the rise of `creditSplit.main` between usage points, tagged derived.
 
 ## Lessons learnt
+
+- Before/after screenshots: `tmp/tools/shots.sh <tag>` builds and writes `tmp/shots/<tag>/`; `tmp/tools/diff.sh <a> <b>` prints a pixel diff per image. Both copy a `zz-*.spec.ts` into `tests/e2e/` and remove it. Two runs of one build differ in a relative time ("5 s ago") and a 13 px strip in 1920-f02; that is noise.
+- Do not run `git pull` before the PR merge has really happened: a failed CI skips the merge, and the stash then conflicts with main. Check the merge result first.
+- The AC-22 drill-down bench is near its 100 ms limit on the CI runner (104 ms once). A re-run passed.
 
 - fast-check 5 returns a promise from `fc.assert`. An unawaited assert passes every test. A lint rule now requires `await` (D-35).
 - Discovery accepts only hex session ids. A generated id with non-hex characters was silently not listed (fixed in `scripts/gen-large.ts`).
