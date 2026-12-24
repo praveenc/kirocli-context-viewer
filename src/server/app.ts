@@ -20,6 +20,8 @@ export interface AppOptions {
   webRoot?: string;
   fs?: FsPort;
   pollMs?: number;
+  /** How long a session stays open with no stream client. Default 10 s. */
+  graceMs?: number;
   /** Called for each request with method, route pattern and status. Never receives content. */
   onRequest?: (method: string, route: string, status: number) => void;
 }
@@ -52,8 +54,9 @@ function decode(s: string): string | null {
 export function createApp(o: AppOptions): App {
   const fs = o.fs ?? nodeFs;
   const manifest = new ManifestWatcher(o.manifestPath ?? defaultManifestPath(), { fs });
-  const registryOpts: { pollMs?: number } = {};
+  const registryOpts: { pollMs?: number; graceMs?: number } = {};
   if (o.pollMs !== undefined) registryOpts.pollMs = o.pollMs;
+  if (o.graceMs !== undefined) registryOpts.graceMs = o.graceMs;
   const registry = new Registry(o.kiroHome, manifest.current, fs, registryOpts);
   manifest.on("change", (m) => registry.setManifest(m));
   const files = loadStatic(o.webRoot);
