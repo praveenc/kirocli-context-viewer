@@ -23,12 +23,32 @@ export function TypeBadge({ def, compact = false }: { def: BlockTypeDef; compact
   );
 }
 
-export function Prov({ p }: { p: Provenance }): JSX.Element {
+const SHORT: Record<Provenance, string> = { reported: "rep", derived: "der", estimated: "est" };
+
+/** The provenance tag. `compact` shows a 3-letter form for narrow cells; the full word stays in the title and for screen readers. */
+export function Prov({ p, compact = false }: { p: Provenance; compact?: boolean }): JSX.Element {
   return (
     <span className={`prov prov-${p}`} title={PROVENANCE_HELP[p]} data-provenance={p}>
-      {PROVENANCE_LABEL[p]}
+      {compact ? (
+        <>
+          <span aria-hidden="true">{SHORT[p]}</span>
+          <span className="sr-only">{PROVENANCE_LABEL[p]}</span>
+        </>
+      ) : (
+        PROVENANCE_LABEL[p]
+      )}
     </span>
   );
+}
+
+/** The weakest provenance of a set: one estimated member makes the whole sum estimated. */
+export function weakest(ps: Iterable<Provenance>): Provenance {
+  let out: Provenance = "reported";
+  for (const p of ps) {
+    if (p === "estimated") return "estimated";
+    if (p === "derived") out = "derived";
+  }
+  return out;
 }
 
 /** A number followed by its provenance tag. */

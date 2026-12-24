@@ -61,7 +61,7 @@ ssh -L 4680:127.0.0.1:4680 you@devbox
 
 ### The window
 
-The large percentage is the share of the window in use. Kiro CLI records that figure after each model request. The bar below it splits the used part by block type, and the grey part is free. Each block type has its own color and its own icon with a label. Click a type in the legend to show only that type in the block list.
+The large percentage is the share of the window in use. Kiro CLI records that figure after each model request, and the viewer labels it *reported*. After a compaction, Kiro CLI has no figure until the next model request, so the viewer shows its own estimate and labels it *estimated*. The bar below it splits the used part by block type, and the grey part is free. Each block type has its own color and its own icon with a label. Click a type in the legend to show only that type in the block list.
 
 ### Where the numbers come from
 

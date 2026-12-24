@@ -10,6 +10,10 @@ function endBlocks(f: string) {
   return golden(f).checkpoints.find((c) => c.after === "end")!.blocks;
 }
 
+
+/** A cell holds its value, then an optional provenance tag. */
+const startsWith = (v: string) => new RegExp("^" + v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(\\s|$)");
+
 test("AC-27 the startup budget lists every always-on block of the golden session with the right sizes", async ({ page, kcv }) => {
   await kcv.open(page, kcv.id("f01-single-turn"));
   const want = endBlocks("f01-single-turn")
@@ -27,7 +31,7 @@ test("AC-27 the startup budget lists every always-on block of the golden session
     await expect(cells.nth(2).locator(".num-value")).toHaveText(fmtTokens(b.tokens));
     await expect(cells.nth(1).locator(".prov")).toHaveAttribute("data-provenance", b.provenance.chars);
     await expect(cells.nth(2).locator(".prov")).toHaveAttribute("data-provenance", b.provenance.tokens);
-    await expect(cells.nth(3)).toHaveText(fmtPct(b.pctOfWindow));
+    await expect(cells.nth(3)).toHaveText(startsWith(fmtPct(b.pctOfWindow)));
   }
   const total = page.getByTestId("startup-total");
   await expect(total.locator("td").nth(1).locator(".num-value")).toHaveText(fmtInt(want.reduce((s, b) => s + b.chars, 0)));
@@ -166,10 +170,10 @@ test("AC-12 ui turns show credits, model, effort and requests, and the timeline 
     await expect(row.locator('[data-col="model"]')).toContainText(String(t.model));
     await expect(row.locator('[data-col="agent"]')).toContainText(String(t.agent));
     await expect(row.locator('[data-col="effort"]')).toHaveText(g.session.effort);
-    await expect(row.locator('[data-col="requests"]')).toHaveText(String(t.requests));
-    await expect(row.locator('[data-col="credits"]')).toHaveText(fmtCredits(t.credits as number));
-    await expect(row.locator('[data-col="context"]')).toHaveText(fmtPct(t.contextPct as number));
-    await expect(row.locator('[data-col="approval"]')).toHaveText(fmtMs(t.approvalWaitMs as number));
+    await expect(row.locator('[data-col="requests"]')).toHaveText(startsWith(String(t.requests)));
+    await expect(row.locator('[data-col="credits"]')).toHaveText(startsWith(fmtCredits(t.credits as number)));
+    await expect(row.locator('[data-col="context"]')).toHaveText(startsWith(fmtPct(t.contextPct as number)));
+    await expect(row.locator('[data-col="approval"]')).toHaveText(startsWith(fmtMs(t.approvalWaitMs as number)));
     await expect(row.locator('[data-col="stop"]')).toHaveText(String(t.stopReason));
   }
   // switch markers: in the timeline and in the turn rows
@@ -188,8 +192,8 @@ test("AC-12 ui turns show credits, model, effort and requests, and the timeline 
   await kcv.open(page, kcv.id("f02-tools"));
   const t2 = page.locator('[data-testid="turn-row"][data-turn="2"]');
   await expect(t2.locator('[data-col="credits"]')).toHaveText("unknown");
-  await expect(t2.locator('[data-col="approval"]')).toHaveText(fmtMs(3200));
-  await expect(page.locator('[data-testid="turn-row"][data-turn="1"] [data-col="credits"]')).toHaveText(fmtCredits(0.85));
+  await expect(t2.locator('[data-col="approval"]')).toHaveText(startsWith(fmtMs(3200)));
+  await expect(page.locator('[data-testid="turn-row"][data-turn="1"] [data-col="credits"]')).toHaveText(startsWith(fmtCredits(0.85)));
   await expect(page.locator('[data-testid="turn-row"][data-turn="1"] [data-col="tools"]')).toContainText("pass");
 });
 

@@ -5,7 +5,7 @@ import { go } from "../lib/api.js";
 import { fmtPct, fmtTokens } from "../lib/format.js";
 import { RANK_KINDS, rank, type RankKind, type RankRow } from "../lib/rank.js";
 import { getState, setState, typeOf, useStore } from "../lib/store.js";
-import { Num, Panel, TypeBadge } from "./common.js";
+import { Num, Panel, Prov, TypeBadge } from "./common.js";
 import "./list.css";
 
 export function TopConsumers(): JSX.Element | null {
@@ -53,7 +53,7 @@ export function TopConsumers(): JSX.Element | null {
                 <span className="r">
                   <Num value={fmtTokens(r.tokens)} p={r.provenance} />
                 </span>
-                <span className="r">{fmtPct(r.pct)}</span>
+                <span className="r">{fmtPct(r.pct)} <Prov p={r.provenance} compact /></span>
               </>
             );
             return (

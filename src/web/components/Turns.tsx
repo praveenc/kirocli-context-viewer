@@ -4,7 +4,7 @@ import type { JSX } from "react";
 import type { Marker, TurnSummary } from "../../core/types.js";
 import { fmtCredits, fmtMs, fmtPct } from "../lib/format.js";
 import { useStore } from "../lib/store.js";
-import { Panel } from "./common.js";
+import { Panel, Prov } from "./common.js";
 import "./feed.css";
 
 function Row({ t, effort, switches }: { t: TurnSummary; effort: string; switches: Marker[] }): JSX.Element {
@@ -41,16 +41,17 @@ function Row({ t, effort, switches }: { t: TurnSummary; effort: string; switches
         )}
       </td>
       <td className="num-cell" data-col="requests">
-        {t.requests}
+        {t.requests} <Prov p="reported" compact />
       </td>
       <td className="num-cell" data-col="credits" title={t.credits === null ? "kiro-cli wrote no credit figure for this turn" : undefined}>
         <span className={t.credits === null ? "unknown" : undefined}>{fmtCredits(t.credits)}</span>
+        {t.credits !== null && <> <Prov p="reported" compact /></>}
       </td>
       <td className="num-cell" data-col="context">
-        {t.contextPct === null ? "unknown" : fmtPct(t.contextPct)}
+        {t.contextPct === null ? "unknown" : <>{fmtPct(t.contextPct)} <Prov p="reported" compact /></>}
       </td>
       <td className="num-cell" data-col="approval">
-        {fmtMs(t.approvalWaitMs)}
+        {fmtMs(t.approvalWaitMs)} <Prov p="derived" compact />
       </td>
       <td data-col="tools" title="Tool calls: pass, fail, denied">
         {t.tools.ok} pass · {t.tools.failed} fail · {t.tools.denied} denied
