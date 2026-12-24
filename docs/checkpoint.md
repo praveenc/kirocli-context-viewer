@@ -1,6 +1,6 @@
 # Checkpoint
 
-Updated: 2026-12-24 21:10 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
+Updated: 2026-12-24 21:45 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
 
 ## State
 
@@ -53,7 +53,10 @@ Progress on the review fixes (branch names `fix/`, `feat/` or `refactor/` only; 
 | #42 | #61 | merged | AC-01 heartbeat lists nothing; AC-12 one-pass tool counts | D-89 |
 | #43 | #62 | merged | AC-30 static: spec routes, AC ids in test names, stale wording | D-90 |
 | #44 | #63 | merged | AC-07 window size provenance (unit) | D-91 |
-| #45 to #51 | | not started | | |
+| #45 | #64 | merged | AC-27 preview cache, heartbeats during a 40 MB preview, chunked read equals whole read | D-92 |
+| #46 | #66 | merged | AC-13 docs manifest examples match a fixture; removed keys rejected | D-93 |
+| #47 to #51 | | not started | | |
+| #65 | | needs an owner decision (load-time limit) | found while fixing #45: quadratic load with no compaction | |
 
 The layout bugs #13 to #21 are fixed (table below) and released in v0.2.1.
 
