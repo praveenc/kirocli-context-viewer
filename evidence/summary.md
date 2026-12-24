@@ -1,7 +1,7 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-24T00:12:18.803Z
-- Commit: ac76ba885bdfd68c5aef97a8c51f7635fcdbc3f1
+- Date: 2026-12-24T00:18:44.026Z
+- Commit: b5845a6de5427e4f282c2f2f4348384ab5aeff10
 - Node: v24.18.0
 - Scope: all (30 criteria required)
 - Overall: PASS
@@ -10,11 +10,11 @@
 
 | Step | Result | Duration | Note |
 |---|---|---|---|
-| tsc | pass | 2.4 s |  |
+| tsc | pass | 2.5 s |  |
 | eslint | pass | 1.8 s |  |
 | fixture lock | pass | 0.0 s |  |
-| vitest | pass | 8.0 s |  |
-| build | pass | 1.6 s |  |
+| vitest | pass | 7.9 s |  |
+| build | pass | 1.5 s |  |
 | playwright | pass | 34.4 s |  |
 
 ## Criteria
@@ -25,7 +25,7 @@
 | AC-02 | A lease that names a dead pid does not mark a session live | Unit | M1 | passed | 6/6 | [vitest.json](vitest.json) |
 | AC-03 | The tailer yields the same events for every chunking of the same bytes | Property | M1 | passed | 3/3 | [vitest.json](vitest.json) |
 | AC-04 | A truncated file resets the tailer without a crash or a duplicate | Unit | M1 | passed | 4/4 | [vitest.json](vitest.json) |
-| AC-05 | A malformed line, an unknown type and a missing field each yield a counted, visible result | Unit | M1 | passed | 7/7 | [vitest.json](vitest.json) |
+| AC-05 | A malformed line, an unknown type and a missing field each yield a counted, visible result | Unit | M1 | passed | 9/9 | [vitest.json](vitest.json) |
 | AC-06 | Turn grouping, call and result pairing, MCP names, skill loads and tool status match the golden files | Golden | M1 | passed | 20/20 | [vitest.json](vitest.json) |
 | AC-07 | R-1, R-2 and R-3 reproduce the golden tokens and percentages | Golden | M2 | passed | 11/11 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-08 | R-4 reproduces the always-on split of the golden session | Golden | M2 | passed | 4/4 | [vitest.json](vitest.json) |
@@ -54,6 +54,6 @@
 
 ## Counts
 
-- Tests total: 178
+- Tests total: 180
 - Tests failed: 0
 - Tests without a criterion id: 6
