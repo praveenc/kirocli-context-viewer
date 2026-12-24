@@ -1,7 +1,7 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-24T20:06:32.261Z
-- Commit: c52d6751b5d041d27ef83f0bb2a0c172a0110385
+- Date: 2026-12-24T20:19:47.680Z
+- Commit: 5fef20b55703fa041b53fab14d3b510addafc5fb
 - Node: v24.18.0
 - Scope: all (30 criteria required)
 - Overall: PASS
@@ -11,11 +11,11 @@
 | Step | Result | Duration | Note |
 |---|---|---|---|
 | tsc | pass | 2.8 s |  |
-| eslint | pass | 2.1 s |  |
+| eslint | pass | 1.9 s |  |
 | fixture lock | pass | 0.0 s |  |
-| vitest | pass | 8.4 s |  |
+| vitest | pass | 13.9 s |  |
 | build | pass | 2.0 s |  |
-| playwright | pass | 79.0 s |  |
+| playwright | pass | 79.6 s |  |
 
 ## Criteria
 
@@ -47,13 +47,13 @@
 | AC-24 | The stale indicator appears between 2 s and 3 s after the stream stops, and clears on recovery | End-to-end | M4 | passed | 2/2 | [playwright.json](playwright.json) |
 | AC-25 | With 10,000 blocks at 95 percent, no long task exceeds 1 s and a filter responds in 100 ms or less | Bench | M5 | passed | 2/2 | [playwright.json](playwright.json), [bench/AC-25-10k-blocks.json](bench/AC-25-10k-blocks.json), [bench/AC-25-50k-blocks.json](bench/AC-25-50k-blocks.json) |
 | AC-26 | Each block type renders with a distinct color and an icon with label, and the page has no critical accessibility violation | End-to-end | M4 | passed | 6/6 | [playwright.json](playwright.json) |
-| AC-27 | The startup budget lists every always-on block of the golden session with the right sizes | End-to-end | M4 | passed | 12/12 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
+| AC-27 | The startup budget lists every always-on block of the golden session with the right sizes | End-to-end | M4 | passed | 16/16 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-28 | kcv doctor reports unknown types and missing fields for the drift fixture and prints no content | Integration | M1 | passed | 4/4 | [vitest.json](vitest.json) |
 | AC-29 | The activity feed shows pass, fail and denied tool calls, a skill load, a steering inclusion and a sub-agent run for the golden session | End-to-end | M4 | passed | 1/1 | [playwright.json](playwright.json) |
 | AC-30 | Type check, lint and the dependency rule (src/core imports neither src/server nor src/web) pass | Static | M0 | passed | 13/13 | [vitest.json](vitest.json) |
 
 ## Counts
 
-- Tests total: 234
+- Tests total: 238
 - Tests failed: 0
 - Tests without a criterion id: 10
