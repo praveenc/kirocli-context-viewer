@@ -1,5 +1,6 @@
 // Read-only file-system port. Every method returns [] or null on any error and never throws.
 import { closeSync, fstatSync, openSync, readFileSync, readSync, readdirSync, statSync } from "node:fs";
+import { open, type FileHandle } from "node:fs/promises";
 
 interface FsStat {
   size: number;
@@ -13,6 +14,11 @@ export interface FsPort {
   stat(p: string): FsStat | null;
   readFile(p: string): Buffer | null;
   readRange(p: string, offset: number, length: number): Buffer | null;
+  /**
+   * Read a whole file with asynchronous reads of at most `chunkBytes` each, to its end. Yields
+   * nothing for a missing file and stops at the first error.
+   */
+  readChunks(p: string, chunkBytes: number): AsyncIterable<Buffer>;
 }
 
 export const nodeFs: FsPort = {
@@ -63,6 +69,33 @@ export const nodeFs: FsPort = {
           // ignore
         }
       }
+    }
+  },
+  async *readChunks(p, chunkBytes) {
+    const size = Number.isSafeInteger(chunkBytes) && chunkBytes > 0 ? chunkBytes : 1024 * 1024;
+    let fh: FileHandle;
+    try {
+      fh = await open(p, "r");
+    } catch {
+      return;
+    }
+    try {
+      let at = 0;
+      for (;;) {
+        // A new buffer per chunk: the caller may keep the one it was given.
+        const buf = Buffer.allocUnsafe(size);
+        let n: number;
+        try {
+          n = (await fh.read(buf, 0, size, at)).bytesRead;
+        } catch {
+          return;
+        }
+        if (n <= 0) return;
+        at += n;
+        yield n === size ? buf : buf.subarray(0, n);
+      }
+    } finally {
+      await fh.close().catch(() => undefined);
     }
   },
 };
