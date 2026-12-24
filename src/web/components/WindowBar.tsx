@@ -1,9 +1,10 @@
 // The window bar (FR-3) and its legend (FR-4): used and free space, split by block type.
 import type { JSX } from "react";
+import { weakestProvenance } from "../../core/provenance.js";
 import type { Block } from "../../core/types.js";
 import { fmtCredits, fmtPct, fmtTokens } from "../lib/format.js";
 import { chooseNumberStyle, getState, setState, typeOf, useStore } from "../lib/store.js";
-import { Num, Panel, Prov, TypeBadge, weakest } from "./common.js";
+import { Num, Panel, Prov, TypeBadge } from "./common.js";
 import type { Provenance } from "../../core/types.js";
 
 interface Seg {
@@ -20,7 +21,7 @@ function segments(blocks: Block[], overCounted: Set<string>): Seg[] {
   for (const b of blocks) {
     if (!b.inWindow || b.scope !== "main") continue;
     const s = by.get(b.type) ?? { type: b.type, tokens: 0, chars: 0, blocks: 0, overCounted: false, prov: "reported" as Provenance };
-    s.prov = weakest([s.prov, b.provenance.tokens]);
+    s.prov = weakestProvenance([s.prov, b.provenance.tokens]);
     s.tokens += b.tokens;
     s.chars += b.chars;
     s.blocks += 1;

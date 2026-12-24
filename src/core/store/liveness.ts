@@ -2,6 +2,7 @@
 import { join } from "node:path";
 import type { LiveState } from "../types.js";
 import type { FsPort } from "./fsport.js";
+import { SESSION_ID_RE } from "./ids.js";
 
 /** A session counts as active when messages.jsonl changed within this window. */
 export const RECENT_MS = 10 * 60 * 1000;
@@ -32,7 +33,7 @@ function pidFromJson(buf: Buffer | null): number | null {
 
 /** `sessionId` must already be a validated session directory name. */
 export function readLeasePid(home: string, sessionId: string, fs: FsPort): number | null {
-  if (!/^sess_[0-9a-f-]{36}$/i.test(sessionId)) return null;
+  if (!SESSION_ID_RE.test(sessionId)) return null;
   return pidFromJson(fs.readFile(join(home, "session-leases", `${sessionId}.lease`)));
 }
 

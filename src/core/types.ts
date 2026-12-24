@@ -301,3 +301,25 @@ export interface Manifest {
   types: BlockTypeDef[];
   windowSizes?: Record<string, number>;
 }
+
+/** The response of a block or spill content read (server to web). */
+export interface BlockContent {
+  id: string;
+  type: string;
+  title: string;
+  contentType: "json" | "markdown" | "text";
+  content: string;
+  redacted: boolean;
+  findings: { kind: string; length: number }[];
+  revealed: boolean;
+  chars: number;
+  note?: string;
+  spill?: { name: string; url: string };
+}
+
+/** The always-on split of an earlier session with the same agent and workspace (rule R-6). */
+export interface Preview {
+  sourceSessionId: string;
+  sourceTitle: string;
+  blocks: Block[];
+}

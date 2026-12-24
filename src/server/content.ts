@@ -5,27 +5,13 @@ import { extractContent } from "../core/adapter/content.js";
 import { redactContent, redactText } from "../core/redact/index.js";
 import { listSubExecutions, listToolOutputs, type SessionEntry } from "../core/store/discovery.js";
 import type { FsPort } from "../core/store/fsport.js";
-import type { Block } from "../core/types.js";
+import type { Block, BlockContent } from "../core/types.js";
 import { BUILTIN_MANIFEST } from "../core/manifest/builtin.js";
 
 const MAX_LINE = 8 * 1024 * 1024;
 const MAX_SPILL = 4 * 1024 * 1024;
 
-interface ContentResponse {
-  id: string;
-  type: string;
-  title: string;
-  contentType: "json" | "markdown" | "text";
-  content: string;
-  redacted: boolean;
-  findings: { kind: string; length: number }[];
-  revealed: boolean;
-  chars: number;
-  note?: string;
-  spill?: { name: string; url: string };
-}
-
-type ContentResult = { ok: true; body: ContentResponse } | { ok: false; status: number; reason: string };
+type ContentResult = { ok: true; body: BlockContent } | { ok: false; status: number; reason: string };
 
 function describe(b: Block): string {
   const t = BUILTIN_MANIFEST.types.find((x) => x.id === b.type);
@@ -55,7 +41,7 @@ export function readContent(entry: SessionEntry, b: Block, opts: { reveal: boole
   const raw = extractContent(bytes, { type: b.type, meta: b.meta });
   if (!raw) return { ok: false, status: 409, reason: "the line no longer matches the block; reload the session" };
   const text = raw.json ? JSON.stringify(raw.value, null, 2) : String(raw.value);
-  let body: ContentResponse;
+  let body: BlockContent;
   if (opts.reveal) {
     const contentType = raw.json ? "json" : redactContent(text).contentType;
     body = { ...base, contentType, content: raw.json || contentType !== "json" ? text : JSON.stringify(JSON.parse(text), null, 2), redacted: false, findings: [] };
@@ -80,7 +66,7 @@ export function readSpill(entry: SessionEntry, name: string, opts: { reveal: boo
   const buf = opts.fs.readRange(path, 0, len) ?? Buffer.alloc(0);
   const text = buf.toString("utf8");
   const r = opts.reveal ? { text, findings: [] } : redactText(text);
-  const body: ContentResponse = {
+  const body: BlockContent = {
     id: `spill:${name}`,
     type: "tool.output",
     title: name,

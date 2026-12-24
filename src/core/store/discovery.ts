@@ -4,6 +4,7 @@ import { decodeSessionJson } from "../adapter/session.js";
 import type { SessionMeta } from "../adapter/events.js";
 import type { LiveState } from "../types.js";
 import { nodeFs, type FsPort } from "./fsport.js";
+import { SESSION_ID_RE, SUB_ID_RE } from "./ids.js";
 import { liveState, readLeasePid, readLockPid } from "./liveness.js";
 
 export interface SessionEntry {
@@ -24,8 +25,6 @@ interface DiscoveryOptions {
 }
 
 const WORKSPACE_RE = /^[0-9a-f]{16}$/;
-const SESSION_RE = /^sess_[0-9a-f-]{36}$/i;
-const SUB_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
 const TOOL_OUTPUT_RE = /^[\w.-]{1,255}$/;
 
 export function listSubExecutions(dir: string, fs: FsPort = nodeFs): string[] {
@@ -73,7 +72,7 @@ export function listSessions(home: string, opts: DiscoveryOptions = {}): Session
     const wsDir = join(root, ws);
     if (!fs.stat(wsDir)?.isDirectory) continue;
     for (const id of fs.readdir(wsDir)) {
-      if (!SESSION_RE.test(id)) continue;
+      if (!SESSION_ID_RE.test(id)) continue;
       const dir = join(wsDir, id);
       if (!fs.stat(dir)?.isDirectory) continue;
       const messagesPath = join(dir, "messages.jsonl");
