@@ -244,13 +244,14 @@ describe("stream", () => {
     expect((await get(s.port, `/api/sessions/${sid}/sub/not-a-run/stream`)).status).toBe(404);
   });
 
-  it("AC-18 the session list shows live sessions first", async () => {
+  it("AC-01 the session list holds the session that is being written and marks it live", async () => {
     const w = new LiveWriter(home, "f01-single-turn");
     await w.next();
     await sleep(50);
     const r = JSON.parse((await get(s.port, "/api/sessions")).body) as { sessions: { id: string; live: string }[] };
-    expect(r.sessions[0]!.id).toBe(w.sessionId);
-    expect(r.sessions[0]!.live).toBe("live");
+    // The UI sorts the list (D-62). The server promises no position, so the test looks the session up by id.
+    const mine = r.sessions.find((x) => x.id === w.sessionId);
+    expect(mine?.live).toBe("live");
     expect(r.sessions.length).toBe(10);
   });
 });

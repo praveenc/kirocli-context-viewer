@@ -40,7 +40,7 @@ Gate: AC-07 to AC-14 pass.
 
 - [x] **T2.1 Manifest.** The built-in manifest with every type in spec section 6.2. Load, validate, merge a user manifest by `id`, match events to types, reload on change. Reject a bad manifest with the reason and keep the built-in one. Criteria: AC-13. Depends on: T0.3. Model: Sonnet 5.5.
 - [x] **T2.2 Token estimator.** The `TokenEstimator` interface and the calibrated estimator (ratio from the last breakdown, 2.6 before the first). Selection per model id. Criteria: AC-14. Depends on: T0.3. Model: Sonnet 5.5.
-- [x] **T2.3 Reducer core.** A pure reducer `(state, event) => state` that creates blocks from events with counted characters, byte ranges and metadata. Apply R-7. Depends on: T1.5, T2.1. Model: Opus 5.5.
+- [x] **T2.3 Reducer core.** A reducer `reduce(state, event)` that updates the state in place (D-28; `view(state)` is the pure function) and creates blocks from events with counted characters, byte ranges and metadata. Apply R-7. Depends on: T1.5, T2.1. Model: Opus 5.5.
 - [x] **T2.4 Anchors.** R-1, R-2, R-3, R-5 and the reconciliation residual R-11. Criteria: AC-07. Depends on: T2.2, T2.3. Model: Opus 5.5.
 - [x] **T2.5 Always-on split.** R-4 from `session_start`, steering additions from `steering_inclusion`, and R-6 for the first turn. Criteria: AC-08. Depends on: T2.4. Model: Opus 5.5.
 - [x] **T2.6 Compaction and revert.** R-8: eviction, epochs, the placeholder value 20. Criteria: AC-10. Depends on: T2.4. Model: Opus 5.5.
@@ -65,7 +65,7 @@ Gate: AC-15 to AC-18 pass.
 Gate: AC-19 to AC-24, AC-26, AC-27 and AC-29 pass.
 
 - [x] **T4.1 App shell and stream client.** React and Vite. A state store that applies snapshots and deltas once per animation frame. The stale indicator and the idle state. Criteria: AC-19, AC-24. Depends on: T3.2. Model: Sonnet 5.5.
-- [x] **T4.2 Session picker.** FR-1: live sessions first, with agent, model, workspace, last activity, context percentage and credits. Depends on: T4.1. Model: Sonnet 5.5.
+- [x] **T4.2 Session picker.** FR-1: the list of sessions, with agent, model, workspace, last activity, context percentage and credits. D-62 replaced the first order with launch time, the session launched last first. Depends on: T4.1. Model: Sonnet 5.5.
 - [x] **T4.3 Window bar and legend.** FR-3 and FR-4: used and free space by block type, color and icon with label from the manifest. Criteria: AC-26. Depends on: T4.1. Model: Sonnet 5.5.
 - [x] **T4.4 Block list and filters.** FR-5 and FR-6: a virtualized list, filters by type, group, status, turn, scope and title text. Criteria: AC-20. Depends on: T4.1. Model: Sonnet 5.5.
 - [x] **T4.5 Largest consumers.** FR-7: top 5, expand to 20, by block and by type, tool, MCP server, skill and steering file. Criteria: AC-21. Depends on: T4.4. Model: Sonnet 5.5.
