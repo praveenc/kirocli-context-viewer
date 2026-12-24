@@ -1,7 +1,7 @@
 {
   "title": "kirocli-context-viewer verification summary",
-  "date": "2026-12-24T18:57:24.421Z",
-  "commit": "2b68b78963a65aa6a30001d504ce358486485559",
+  "date": "2026-12-24T19:03:17.413Z",
+  "commit": "76c629a474a99bc0476be34edd3d96b8da4a1d3d",
   "node": "v24.18.0",
   "scope": "all",
   "ok": true,
@@ -9,13 +9,13 @@
     {
       "name": "tsc",
       "ok": true,
-      "ms": 2712,
+      "ms": 2602,
       "note": ""
     },
     {
       "name": "eslint",
       "ok": true,
-      "ms": 1868,
+      "ms": 1808,
       "note": ""
     },
     {
@@ -27,19 +27,19 @@
     {
       "name": "vitest",
       "ok": true,
-      "ms": 8117,
+      "ms": 8032,
       "note": ""
     },
     {
       "name": "build",
       "ok": true,
-      "ms": 1873,
+      "ms": 1812,
       "note": ""
     },
     {
       "name": "playwright",
       "ok": true,
-      "ms": 78191,
+      "ms": 78194,
       "note": ""
     }
   ],
@@ -278,8 +278,8 @@
       "milestone": "M3",
       "required": true,
       "result": "passed",
-      "passed": 6,
-      "total": 6,
+      "passed": 7,
+      "total": 7,
       "evidence": [
         "vitest.json",
         "bench/AC-18-stream-latency.json"
@@ -448,7 +448,7 @@
     }
   ],
   "counts": {
-    "testsTotal": 209,
+    "testsTotal": 210,
     "testsFailed": 0,
     "testsWithoutCriterionId": 10
   }
