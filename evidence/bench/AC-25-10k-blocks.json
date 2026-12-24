@@ -2,7 +2,7 @@
   "criterion": "AC-25",
   "blocks": 10000,
   "usagePct": 95,
-  "loadMs": 1080,
+  "loadMs": 1094,
   "filterMs": {
     "samples": 20,
     "p50": 16.6,
@@ -10,8 +10,8 @@
     "max": 16.8
   },
   "thresholdFilterMs": 100,
-  "longTaskMaxMs": 71,
+  "longTaskMaxMs": 89,
   "thresholdLongTaskMs": 1000,
   "pass": true,
-  "date": "2026-12-24T19:51:49.797Z"
+  "date": "2026-12-24T19:57:22.752Z"
 }

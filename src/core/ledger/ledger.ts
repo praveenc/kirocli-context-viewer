@@ -207,7 +207,8 @@ export function createLedger(o: LedgerOptions): LedgerState {
     main: emptyLines(),
     children: new Map(),
     S: o.session.windowTokens ?? fromTable ?? 1_000_000,
-    sizeProv: o.session.windowTokens || fromTable ? "reported" : "estimated",
+    // kiro-cli wrote the size: reported. The manifest's model table: derived (#44). Neither: estimated.
+    sizeProv: o.session.windowTokens ? "reported" : fromTable ? "derived" : "estimated",
     B: null,
     U: null,
     seqU: -1,

@@ -122,7 +122,7 @@ Tool name in `meta.tool`, server in `meta.server`:
 
 Symbols:
 
-- `S`: window size. The latest breakdown `window.sizeTokens`; else `session.json.skillCatalogueContextWindow.tokens`; else 1,000,000.
+- `S`: window size. The latest breakdown `window.sizeTokens`; else `session.json.skillCatalogueContextWindow.tokens` (reported); else the manifest `windowSizes` entry for the model (derived); else 1,000,000 (estimated).
 - `U`: the current usage percentage, or unknown. Set by each `contextUsage` value and by each breakdown `window.usagePercentage`. Unknown at start.
 - `T = U / 100 * S` when `U` is known.
 - Placeholder: a summarization tombstone sets `U` to unknown. The first `contextUsage` after it is ignored when it is exactly 20.

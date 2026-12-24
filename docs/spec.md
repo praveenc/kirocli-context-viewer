@@ -146,7 +146,7 @@ Rules: first match wins in file order after the merge. A manifest that fails val
 
 The ledger is the viewer's estimate. Anchors are kiro-cli's own numbers. The viewer always snaps to the anchors.
 
-**R-1 Used tokens.** `usedTokens = usagePercentage / 100 * sizeTokens`, from the latest `contextUsage`. Provenance: `derived`. Window size comes from the latest breakdown. Before the first breakdown it comes from `session.json.skillCatalogueContextWindow.tokens`, then from a per-model table in the manifest.
+**R-1 Used tokens.** `usedTokens = usagePercentage / 100 * sizeTokens`, from the latest `contextUsage`. Provenance: `derived`. Window size comes from the latest breakdown. Before the first breakdown it comes from `session.json.skillCatalogueContextWindow.tokens`, then from a per-model table in the manifest. The size is `reported` when Kiro CLI wrote it, `derived` when it comes from the manifest table, and `estimated` for the 1,000,000 default.
 
 **R-2 Category tokens at a breakdown.** `categoryTokens = category.chars / totalChars * usedTokens`. Provenance: `derived`.
 
