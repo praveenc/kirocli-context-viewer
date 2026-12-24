@@ -160,7 +160,7 @@ The ledger is the viewer's estimate. Anchors are kiro-cli's own numbers. The vie
 
 **R-8 Compaction.** On `tombstone{kind: summarization}`, mark every Conversation and Tool I/O block before `effectiveFromMessageId` as evicted and start a new epoch. Treat a `contextUsage` of exactly 20 that follows a tombstone as unknown until the next value. On `tombstone{kind: checkpoint_revert}`, mark the reverted range as evicted.
 
-**R-9 Sub-agents.** Each sub-agent run has its own ledger, built from its child file. The disk holds no anchor for a child, so every child number is `estimated` and the child view has no percentage of window gauge, only characters and estimated tokens. The parent window counts only `subagent.exchange`.
+**R-9 Sub-agents.** Each sub-agent run has its own ledger, built from its child file. The disk holds no anchor for a child, so the child view has no percentage of window gauge. Child characters are counted from the child file (`derived`), and child tokens are `estimated`. The run summary takes the weakest tag of its rows (D-94). The parent window counts only `subagent.exchange`.
 
 **R-10 Invariants.** At every anchor: the in-window `pctOfWindow` values sum to `usagePercentage` within 0.1; the category sums equal the reported category values; no block has negative size.
 
