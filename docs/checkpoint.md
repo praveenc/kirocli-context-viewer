@@ -1,6 +1,6 @@
 # Checkpoint
 
-Updated: 2026-12-23 23:45 UTC. Read this first when you resume. Then read `docs/tasks.md` and `docs/decisions.md`, and run `npm run verify`.
+Updated: 2026-12-24 00:20 UTC. Read this first when you resume. Then read `docs/tasks.md` and `docs/decisions.md`, and run `npm run verify`.
 
 ## State
 
@@ -11,14 +11,13 @@ Updated: 2026-12-23 23:45 UTC. Read this first when you resume. Then read `docs/
 
 ## Next step
 
-PRs #1 to #5 (M0 to M4) are merged into `main`. PR #6 (M5) is rebased onto `main`, green, and waits for the owner's review (T5.6). The repository allows rebase merges only (D-55, D-56).
+PRs #1 to #5 are merged. The T5.6 review (`/home/pchamart/shared/kiroom/reports/kirocli-context-viewer-review-2026-12-24.md`) found 3 blocking problems. All 3 are fixed on `feat/m5-release`, plus the nested-redaction note:
 
-After the review:
+1. Reset applied the trace twice: fixed in the tailer and the follower, with new AC-04 tests.
+2. Startup budget showed the latest anchor: the ledger now keeps a first-anchor copy (D-57).
+3. Missing provenance on the headline and other numbers: fixed (D-58).
 
-1. Fix any blocking findings on `feat/m5-release`, then run `npm run verify`.
-2. Rebase onto `origin/main` if `main` moved, push with `--force-with-lease`, and wait for CI.
-3. Merge PR #6 with "Rebase and merge".
-4. Tag the merged M5 commit on `main` as `v0.1.0` and push the tag. Delete the stale local tag first.
+`npm run verify` passes, 178 tests. Remaining: CI on PR #6, the owner's go-ahead, rebase-merge PR #6, then tag `v0.1.0` on the merged commit and push it.
 
 ## Where things are
 
@@ -53,6 +52,7 @@ After the review:
 - Playwright 1.66 needs `chromium_headless_shell-1260`. Run `npx playwright install chromium` once per host.
 - To check the build, clone into `/workspace/tmp-…` in the container and build it on the host. Do not pipe tar through `docker exec`.
 - Never put local store counts in committed files. They go in `evidence/doctor.md` only (D-50).
+- A test that compares map keys for duplicates can never fail. Compare per-event lists (turns, activity, line counts) with a fresh load instead.
 - Subagent pattern that worked: give each agent the task, the criterion ids, the files to read and an exclusive list of files it owns. Then check its test output before you accept the result.
 
 ## Subagent use so far

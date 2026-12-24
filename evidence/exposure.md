@@ -1,10 +1,10 @@
 # Exposure sweep
 
-Date: 2026-12-23T22:21:24.483Z. Pattern: `0\.0\.0\.0|\[::\]|listen\(|--host`, over the project except dependencies, build output and fixtures.
+Date: 2026-12-24T00:11:35.613Z. Pattern: `0\.0\.0\.0|\[::\]|listen\(|--host`, over the project except dependencies, build output and fixtures.
 
 | File | Line | Text | Why it is safe |
 |---|---|---|---|
-| docs/tasks.md | 83 | `- [ ] **T5.3 Exposure sweep.** Search the project for '0.0.0.0', '[::]', 'listen(' and '--host'. Prove with 'ss' that the running server lis` | documentation |
+| docs/tasks.md | 83 | `- [x] **T5.3 Exposure sweep.** Search the project for '0.0.0.0', '[::]', 'listen(' and '--host'. Prove with 'ss' that the running server lis` | documentation |
 | src/server/app.ts | 40 | `listen(port: number): Promise<{ address: string; port: number; url: string }>;` | App.listen, the wrapper that calls server.listen with BIND_ADDRESS |
 | src/server/app.ts | 192 | `listen(p: number) {` | App.listen, the wrapper that calls server.listen with BIND_ADDRESS |
 | src/server/app.ts | 195 | `server.listen({ host: BIND_ADDRESS, port: p, exclusive: true }, () => {` | binds BIND_ADDRESS (127.0.0.1) |
@@ -18,15 +18,15 @@ Date: 2026-12-23T22:21:24.483Z. Pattern: `0\.0\.0\.0|\[::\]|listen\(|--host`, ov
 | tests/integration/doctor.test.ts | 66 | `const r = spawnSync(process.execPath, ["--import", "tsx", join(REPO, "src", "cli", "kcv.ts"), "doctor", "--bind", "0.0.0.0"], { encoding: "u` | a test input that must be refused, or a test assertion |
 | tests/integration/exposure.test.ts | 10 | `const PATTERN = /0\.0\.0\.0\|\[::\]\|listen\(\|--host/;` | a test input that must be refused, or a test assertion |
 | tests/integration/exposure.test.ts | 15 | `if (file.startsWith("tests/")) return /0\.0\.0\.0\|\[::\]\|--host/.test(line) ? "a test input that must be refused, or a test assertion" : "te` | a test input that must be refused, or a test assertion |
-| tests/integration/server.test.ts | 44 | `if (/0\.0\.0\.0\|\[::\]\|--host\|--bind\|host:\s*["'](?!127\.0\.0\.1)/.test(src)) hits.push(p);` | a test input that must be refused, or a test assertion |
-| tests/integration/server.test.ts | 55 | `for (const host of ["evil.test", 'evil.test:${s.port}', '127.0.0.1:${s.port + 1}', "localhost", '0.0.0.0:${s.port}']) {` | a test input that must be refused, or a test assertion |
+| tests/integration/server.test.ts | 47 | `if (/0\.0\.0\.0\|\[::\]\|--host\|--bind\|host:\s*["'](?!127\.0\.0\.1)/.test(src)) hits.push(p);` | a test input that must be refused, or a test assertion |
+| tests/integration/server.test.ts | 58 | `for (const host of ["evil.test", 'evil.test:${s.port}', '127.0.0.1:${s.port + 1}', "localhost", '0.0.0.0:${s.port}']) {` | a test input that must be refused, or a test assertion |
 
 ## Listening sockets of a running server
 
 From /proc/net/tcp and tcp6 for the server's port: 127.0.0.1.
 
 ```
-LISTEN 0      511    127.0.0.1:46513 0.0.0.0:*
+LISTEN 0      511    127.0.0.1:35387 0.0.0.0:*
 ```
 
 Result: pass.
