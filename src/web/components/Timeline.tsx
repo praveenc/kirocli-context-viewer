@@ -1,14 +1,16 @@
 // The timeline (FR-13): context percentage per model request, with turn starts, compactions,
 // reverts, model and agent switches, and placeholder points. Markers carry a letter and a title, so
-// none relies on color alone, and a hidden table repeats the data as text.
+// none relies on color alone, and a hidden table repeats the data as text. A strip under the line
+// shows the credits of each request (derived from creditSplit, D-66).
 import { useEffect, useRef, useState, type JSX } from "react";
 import type { UsagePoint } from "../../core/types.js";
-import { fmtPct } from "../lib/format.js";
+import { fmtCredits, fmtPct } from "../lib/format.js";
 import { useStore } from "../lib/store.js";
-import { Panel } from "./common.js";
+import { Panel, Prov } from "./common.js";
 import "./feed.css";
 
 const H = 120;
+const CH = 52; // credit strip height, below the usage chart
 const PAD = { l: 34, r: 10, t: 16, b: 14 };
 const DOT_LIMIT = 400;
 const TEXT_ROWS = 300;
@@ -36,6 +38,10 @@ function indexForLine(usage: UsagePoint[], line: number): number {
   return i < 0 ? usage.length - 1 : i;
 }
 
+function creditText(u: UsagePoint): string {
+  return u.credits === null ? "credits unknown" : `${fmtCredits(u.credits)} credits`;
+}
+
 function pointText(u: UsagePoint): string {
   if (u.placeholder) return "placeholder 20 after a compaction, treated as unknown";
   return u.usagePercentage === null ? "unknown" : fmtPct(u.usagePercentage);
@@ -52,6 +58,14 @@ function TimelineBody(): JSX.Element {
   const top = Math.min(100, Math.max(10, Math.ceil(maxV / 10) * 10));
   const x = (i: number): number => PAD.l + (n <= 1 ? innerW / 2 : (i / (n - 1)) * innerW);
   const y = (v: number): number => PAD.t + innerH * (1 - Math.min(v, top) / top);
+  const hasCredits = usage.some((u) => u.credits !== null);
+  const TH = hasCredits ? H + CH : H;
+  const maxC = usage.reduce((m, u) => Math.max(m, u.credits ?? 0), 0);
+  const cTop = H + 4;
+  const cBase = TH - PAD.b;
+  const cy = (c: number): number => cBase - (maxC > 0 ? (c / maxC) * (cBase - cTop) : 0);
+  const barW = Math.max(1, Math.min(10, (n <= 1 ? innerW : innerW / (n - 1)) * 0.6));
+  const reqCredits = usage.reduce((a, u) => a + (u.credits ?? 0), 0);
 
   // line segments: broken at unknown values and placeholders
   const segs: string[] = [];
@@ -75,7 +89,7 @@ function TimelineBody(): JSX.Element {
     }
   });
   const events = data.activity.filter((a) => a.kind === "compaction" || a.kind === "revert");
-  const label = `Context usage per model request: ${n} points, ${events.filter((a) => a.kind === "compaction").length} compactions, ${data.markers.length} model or agent switches`;
+  const label = `Context usage per model request: ${n} points, ${events.filter((a) => a.kind === "compaction").length} compactions, ${data.markers.length} model or agent switches${hasCredits ? `, ${fmtCredits(reqCredits)} credits over the requests, at most ${fmtCredits(maxC)} for one request` : ""}`;
   const last = usage.slice().reverse().find((u) => u.usagePercentage !== null && !u.placeholder);
 
   return (
@@ -84,7 +98,7 @@ function TimelineBody(): JSX.Element {
         {n === 0 ? (
           <p className="muted">No usage figures yet.</p>
         ) : (
-          <svg className="fd-tl" viewBox={`0 0 ${w} ${H}`} width={w} height={H} role="img" aria-label={`${label}${last ? `, latest ${fmtPct(last.usagePercentage!)}` : ""}`}>
+          <svg className="fd-tl" viewBox={`0 0 ${w} ${TH}`} width={w} height={TH} role="img" aria-label={`${label}${last ? `, latest ${fmtPct(last.usagePercentage!)}` : ""}`}>
             <line className="axis" x1={PAD.l} x2={w - PAD.r} y1={y(0)} y2={y(0)} />
             <line className="axis" x1={PAD.l} x2={PAD.l} y1={PAD.t} y2={y(0)} />
             <text x={PAD.l - 4} y={y(0) + 3} textAnchor="end">
@@ -95,16 +109,34 @@ function TimelineBody(): JSX.Element {
             </text>
             {turnStarts.map((t) => (
               <g key={`t${t.turn}`}>
-                <line className="marker-turn" data-testid="marker-turn" data-turn={t.turn} x1={x(t.i)} x2={x(t.i)} y1={PAD.t} y2={y(0)}>
+                <line className="marker-turn" data-testid="marker-turn" data-turn={t.turn} x1={x(t.i)} x2={x(t.i)} y1={PAD.t} y2={hasCredits ? cBase : y(0)}>
                   <title>{`Turn ${t.turn} starts`}</title>
                 </line>
                 {turnStarts.length <= 30 && (
-                  <text x={x(t.i) + 2} y={H - 3}>
+                  <text x={x(t.i) + 2} y={TH - 3}>
                     {`T${t.turn}`}
                   </text>
                 )}
               </g>
             ))}
+            {hasCredits && (
+              <g className="credits" data-testid="credit-strip">
+                <line className="axis" x1={PAD.l} x2={w - PAD.r} y1={cBase} y2={cBase} />
+                <text x={PAD.l - 4} y={cTop + 7} textAnchor="end">
+                  {fmtCredits(maxC)}
+                </text>
+                <text x={PAD.l - 4} y={cBase + 3} textAnchor="end">
+                  0
+                </text>
+                {usage.map((u, i) =>
+                  u.credits === null ? null : (
+                    <rect key={`c${u.line}`} className="credit-bar" data-testid="credit-bar" data-credits={u.credits} data-turn={u.turnIndex} x={Math.min(w - PAD.r - barW, Math.max(PAD.l, x(i) - barW / 2))} y={cy(u.credits)} width={barW} height={Math.max(u.credits > 0 ? 1 : 0, cBase - cy(u.credits))}>
+                      <title>{`Request ${i + 1}, turn ${u.turnIndex}: ${creditText(u)}`}</title>
+                    </rect>
+                  ),
+                )}
+              </g>
+            )}
             {segs.map((p, i) => (
               <polyline key={i} className="line" points={p} />
             ))}
@@ -112,7 +144,7 @@ function TimelineBody(): JSX.Element {
               usage.map((u, i) =>
                 u.placeholder || u.usagePercentage === null ? null : (
                   <circle key={u.line} className="dot" cx={x(i)} cy={y(u.usagePercentage)} r={2.5}>
-                    <title>{`Request ${i + 1}, turn ${u.turnIndex}: ${fmtPct(u.usagePercentage)}`}</title>
+                    <title>{`Request ${i + 1}, turn ${u.turnIndex}: ${fmtPct(u.usagePercentage)}, ${creditText(u)}`}</title>
                   </circle>
                 ),
               )}
@@ -157,6 +189,11 @@ function TimelineBody(): JSX.Element {
           <span>M model switch</span>
           <span>A agent switch</span>
           <span>○ placeholder (unknown)</span>
+          {hasCredits && (
+            <span data-testid="credit-legend">
+              ▮ credits per request <Prov p="derived" compact />
+            </span>
+          )}
         </div>
         <div className="sr-only" data-testid="timeline-text">
           <p>{label}.</p>
@@ -177,6 +214,7 @@ function TimelineBody(): JSX.Element {
                 <th>Request</th>
                 <th>Turn</th>
                 <th>Context used</th>
+                <th>Credits</th>
               </tr>
             </thead>
             <tbody>
@@ -185,6 +223,7 @@ function TimelineBody(): JSX.Element {
                   <td>{n - Math.min(n, TEXT_ROWS) + j + 1}</td>
                   <td>{u.turnIndex}</td>
                   <td>{pointText(u)}</td>
+                  <td>{u.credits === null ? "unknown" : fmtCredits(u.credits)}</td>
                 </tr>
               ))}
             </tbody>
