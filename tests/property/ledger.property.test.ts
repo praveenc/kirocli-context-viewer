@@ -135,7 +135,7 @@ function checkAnchor(st: LedgerState, ev: Event, atAnchor = true): string[] {
   if (Math.abs(sum - v.window.usagePercentage) > 0.1) errs.push(`pctOfWindow sum ${sum} vs usage ${v.window.usagePercentage} at line ${ev.pos.line}`);
   if (ev.kind === "usage_summary" && ev.breakdown) {
     const b = ev.breakdown;
-    const T = (b.usagePercentage / 100) * b.sizeTokens;
+    const T = (b.usagePercentage! / 100) * b.sizeTokens;
     for (const c of CATEGORY_IDS) {
       const want = (b.categories[c]!.chars / b.totalChars) * T;
       const got = inWin.filter((x) => x.category === c).reduce((a, x) => a + x.tokens, 0);
