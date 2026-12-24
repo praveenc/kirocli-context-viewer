@@ -71,7 +71,7 @@ To update later, run `git pull` and then `npm install` in the same folder.
    ```
 
 2. Open the URL in a browser.
-3. Choose a session from the list. Live sessions are at the top, then the most recent ones.
+3. Choose a session from the list. The session you started last is at the top.
    - To find a session, type in the search box. Press `/` to go to the box, and press Enter to open the only match.
    - To narrow the list, choose an agent, a folder, a time range or a state. Click an agent name in the list to show only that agent's sessions.
    - Click a column heading to sort by it.
