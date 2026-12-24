@@ -165,6 +165,8 @@ export interface UsagePoint {
   turnIndex: number;
   usagePercentage: number | null;
   placeholder: boolean;
+  /** Credits of this model request: the rise of `creditSplit.main` since the previous point (derived). `null` when no `creditSplit` came first. */
+  credits: number | null;
 }
 
 export type ActivityKind =

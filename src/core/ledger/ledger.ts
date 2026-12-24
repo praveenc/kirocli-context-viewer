@@ -175,6 +175,9 @@ export interface LedgerState {
   activity: ActivityItem[];
   usage: UsagePoint[];
   credits: Credits | null;
+  /** `creditSplit.main` at the last usage point, and whether a split came after it (request credits, D-66). */
+  mainAtPoint: number;
+  splitSincePoint: boolean;
   diag: Diagnostics;
   envLine: Map<string, number>;
   lastNoteChars: number;
@@ -230,6 +233,8 @@ export function createLedger(o: LedgerOptions): LedgerState {
     activity: [],
     usage: [],
     credits: null,
+    mainAtPoint: 0,
+    splitSincePoint: false,
     diag: emptyDiagnostics(),
     envLine: new Map(),
     lastNoteChars: 0,
@@ -460,6 +465,21 @@ function applyBreakdown(st: LedgerState, b: Breakdown, ev: Event): void {
 
 // ---------- the startup budget (FR-11) ----------
 
+/**
+ * A creditSplit that no usage point followed before the turn summary belongs to the turn's last
+ * request: add its rise to that point (D-66). kiro-cli 3.14 writes the split before each point, so
+ * this only matters for other writers.
+ */
+function settleTrailingSplit(st: LedgerState): void {
+  if (!st.splitSincePoint || !st.credits) return;
+  const last = st.usage.at(-1);
+  if (!last || last.turnIndex !== turnFor(st)) return;
+  const rise = Math.max(0, Math.round((st.credits.main - st.mainAtPoint) * 1e6) / 1e6);
+  last.credits = Math.round(((last.credits ?? 0) + rise) * 1e6) / 1e6;
+  st.mainAtPoint = st.credits.main;
+  st.splitSincePoint = false;
+}
+
 /** Copy the always-on blocks once there is both a split (session_start) and an anchor (breakdown). */
 function captureStartup(st: LedgerState, ev: Event): void {
   if (st.startup || !st.B || st.sessionStarts === 0) return;
@@ -610,7 +630,13 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
       if (child) break;
       const t = currentTurn(st);
       if (t) t.usageLines += 1;
-      const point: UsagePoint = { line: ev.pos.line, turnIndex: turnFor(st), usagePercentage: ev.usagePercentage, placeholder: false };
+      let credits: number | null = null;
+      if (st.splitSincePoint && st.credits) {
+        credits = Math.max(0, Math.round((st.credits.main - st.mainAtPoint) * 1e6) / 1e6);
+        st.mainAtPoint = st.credits.main;
+        st.splitSincePoint = false;
+      }
+      const point: UsagePoint = { line: ev.pos.line, turnIndex: turnFor(st), usagePercentage: ev.usagePercentage, placeholder: false, credits };
       if (ev.pos.timestamp) point.timestamp = ev.pos.timestamp;
       if (st.placeholderArmed) {
         st.placeholderArmed = false;
@@ -631,7 +657,10 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
     }
 
     case "credit_split":
-      if (!child) st.credits = { main: ev.main, delegated: ev.delegated, auxiliary: ev.auxiliary, total: ev.main + ev.delegated + ev.auxiliary };
+      if (!child) {
+        st.credits = { main: ev.main, delegated: ev.delegated, auxiliary: ev.auxiliary, total: ev.main + ev.delegated + ev.auxiliary };
+        st.splitSincePoint = true;
+      }
       break;
 
     case "turn_start": {
@@ -661,6 +690,7 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
 
     case "usage_summary": {
       if (child) break;
+      settleTrailingSplit(st);
       const t = currentTurn(st) ?? st.turns[st.cur - 1];
       if (t) {
         t.credits = ev.credits;

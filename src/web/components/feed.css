@@ -24,7 +24,8 @@ button.fd-main:hover .fd-name { text-decoration: underline; }
 .fd-title-cell { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
 
 /* timeline */
-.timeline svg.fd-tl { height: 120px; }
+.timeline svg.fd-tl { height: auto; }
+.fd-tl .credit-bar { fill: var(--accent, #0f766e); opacity: 0.8; }
 .fd-tl text { font-size: 10px; fill: var(--ink-3); }
 .fd-tl .mk-glyph { font-weight: 700; text-anchor: middle; }
 .fd-tl .marker-turn { stroke: var(--line-2); stroke-dasharray: 2 3; stroke-width: 1; fill: none; }
