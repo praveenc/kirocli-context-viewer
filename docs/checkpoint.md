@@ -37,7 +37,7 @@ Updated: 2026-12-24 17:30 UTC. Read this first when you resume. Then read `docs/
 
 No open work. The layout audit (`tmp/audit/`) reports no page-hscroll, sibling-overlap or text-spill findings after the fixes. Only the known float-offscreen noise remains (virtual rows, and open pickers below the fold at 1024 px where the page scrolls).
 
-Open point: the AC-22 drill-down bench (100 ms limit) failed on the CI runner 6 times during this work (100.7 to 107.8 ms), and passed on re-run each time. Locally it is 63 to 92 ms. A/B runs found no cause in the layout changes. The owner decides whether to keep the limit for CI.
+AC-22 on CI: the bench limit is 130 ms on GitHub Actions and 100 ms elsewhere (D-77, PR #31).
 
 ### Layout bugs (issues #13 to #21)
 
@@ -67,7 +67,7 @@ Audit material (git-ignored, local only):
 |---|---|
 | Spec, plan, tasks | `docs/spec.md`, `docs/plan.md`, `docs/tasks.md` |
 | Reducer contract (part of the spec) | `docs/ledger-contract.md` |
-| Decisions D-01 to D-76 | `docs/decisions.md` (the copy in `~/projects/kirocli-context-viewer/docs/` is a symlink) |
+| Decisions D-01 to D-77 | `docs/decisions.md` (the copy in `~/projects/kirocli-context-viewer/docs/` is a symlink) |
 | Store field names (the only place) | `src/core/adapter/kiro3.ts`, `session.ts`, `content.ts` |
 | Ledger reducer and view | `src/core/ledger/ledger.ts` |
 | Server | `src/server/app.ts`, `registry.ts`, `guards.ts` |
@@ -101,7 +101,7 @@ Audit material (git-ignored, local only):
 
 - Before/after screenshots: `tmp/tools/shots.sh <tag>` builds and writes `tmp/shots/<tag>/`; `tmp/tools/diff.sh <a> <b>` prints a pixel diff per image. Both copy a `zz-*.spec.ts` into `tests/e2e/` and remove it. Two runs of one build differ in a relative time ("5 s ago") and a 13 px strip in 1920-f02; that is noise.
 - Do not run `git pull` before the PR merge has really happened: a failed CI skips the merge, and the stash then conflicts with main. Check the merge result first.
-- The AC-22 drill-down bench is near its 100 ms limit on the CI runner (104 ms and 107.8 ms on PRs #25 and #28). A re-run passed both times. Locally it is 63 to 81 ms.
+- The AC-22 drill-down bench was near its 100 ms limit on the CI runner (up to 107.8 ms). CI now uses 130 ms (D-77). Locally it is 63 to 92 ms.
 
 - fast-check 5 returns a promise from `fc.assert`. An unawaited assert passes every test. A lint rule now requires `await` (D-35).
 - Discovery accepts only hex session ids. A generated id with non-hex characters was silently not listed (fixed in `scripts/gen-large.ts`).

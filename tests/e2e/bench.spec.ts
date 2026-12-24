@@ -112,6 +112,10 @@ test("AC-25 with 50,000 blocks filters respond in 100 ms or less (NFR-S1)", asyn
   expect(maxLong).toBeLessThanOrEqual(1000);
 });
 
+// AC-22 sets 100 ms. The shared GitHub Actions runner measured 62 to 108 ms at p95 over the same
+// build, so CI uses 130 ms (D-77). Every other host keeps the 100 ms of the criterion.
+const AC22_LIMIT_MS = process.env.GITHUB_ACTIONS === "true" ? 130 : 100;
+
 test("AC-22 drill-down renders 256 KB of JSON in 100 ms or less at p95 over 30 opens", async ({ page }) => {
   test.setTimeout(120_000);
   await openSession(page, LARGE.k10);
@@ -150,8 +154,8 @@ test("AC-22 drill-down renders 256 KB of JSON in 100 ms or less at p95 over 30 o
     times.push(ms);
   }
   const s = stats(times);
-  save("AC-22-drilldown-256k", { criterion: "AC-22", blockChars: big.chars, measure: "hash change to JSON view painted, ms, includes the content request", ...s, thresholdMs: 100, pass: s.p95 <= 100 });
-  expect(s.p95).toBeLessThanOrEqual(100);
+  save("AC-22-drilldown-256k", { criterion: "AC-22", blockChars: big.chars, measure: "hash change to JSON view painted, ms, includes the content request", ...s, thresholdMs: AC22_LIMIT_MS, pass: s.p95 <= AC22_LIMIT_MS });
+  expect(s.p95).toBeLessThanOrEqual(AC22_LIMIT_MS);
 });
 
 test("NFR-P4 a 50 MB trace loads in 3 s or less with a visible progress state", async ({ page }) => {
