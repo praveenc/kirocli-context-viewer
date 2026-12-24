@@ -3,11 +3,11 @@
   "measure": "file append to stream delta received, ms",
   "samples": 200,
   "received": 200,
-  "p50": 11.6,
-  "p95": 12.7,
-  "max": 15.3,
+  "p50": 11.7,
+  "p95": 12.8,
+  "max": 27.5,
   "thresholdMs": 200,
   "pass": true,
   "node": "v24.18.0",
-  "date": "2026-12-24T15:50:35.627Z"
+  "date": "2026-12-24T16:14:33.248Z"
 }

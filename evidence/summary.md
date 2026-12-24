@@ -1,7 +1,7 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-24T15:51:20.724Z
-- Commit: 966759666a7186b8a783e2119772d4b88655e8ec
+- Date: 2026-12-24T16:15:25.452Z
+- Commit: 6125ab08f6e53f05f72ae07a39cd6f9c353664f6
 - Node: v24.18.0
 - Scope: all (30 criteria required)
 - Overall: PASS
@@ -13,9 +13,9 @@
 | tsc | pass | 2.8 s |  |
 | eslint | pass | 2.0 s |  |
 | fixture lock | pass | 0.0 s |  |
-| vitest | pass | 8.3 s |  |
-| build | pass | 1.9 s |  |
-| playwright | pass | 40.9 s |  |
+| vitest | pass | 8.2 s |  |
+| build | pass | 1.7 s |  |
+| playwright | pass | 48.3 s |  |
 
 ## Criteria
 
@@ -27,7 +27,7 @@
 | AC-04 | A truncated file resets the tailer without a crash or a duplicate | Unit | M1 | passed | 4/4 | [vitest.json](vitest.json) |
 | AC-05 | A malformed line, an unknown type and a missing field each yield a counted, visible result | Unit | M1 | passed | 9/9 | [vitest.json](vitest.json) |
 | AC-06 | Turn grouping, call and result pairing, MCP names, skill loads and tool status match the golden files | Golden | M1 | passed | 20/20 | [vitest.json](vitest.json) |
-| AC-07 | R-1, R-2 and R-3 reproduce the golden tokens and percentages | Golden | M2 | passed | 11/11 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
+| AC-07 | R-1, R-2 and R-3 reproduce the golden tokens and percentages | Golden | M2 | passed | 12/12 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-08 | R-4 reproduces the always-on split of the golden session | Golden | M2 | passed | 4/4 | [vitest.json](vitest.json) |
 | AC-09 | R-10 holds for generated event sequences | Property | M2 | passed | 3/3 | [vitest.json](vitest.json) |
 | AC-10 | Compaction evicts the right range and treats the placeholder 20 as unknown | Golden | M2 | passed | 4/4 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
@@ -40,7 +40,7 @@
 | AC-17 | A run over a fixture store changes no byte and no mtime in it, and the tool writes no file that holds fixture content | Integration | M3 | passed | 2/2 | [vitest.json](vitest.json) |
 | AC-18 | An appended line reaches a stream client in 200 ms or less at p95 | Bench | M3 | passed | 6/6 | [vitest.json](vitest.json), [bench/AC-18-stream-latency.json](bench/AC-18-stream-latency.json) |
 | AC-19 | The live view shows a new block after an append with no reload | End-to-end | M4 | passed | 1/1 | [playwright.json](playwright.json) |
-| AC-20 | Filters by type, status, turn and scope show the right rows and leave the totals unchanged | End-to-end | M4 | passed | 4/4 | [playwright.json](playwright.json) |
+| AC-20 | Filters by type, status, turn and scope show the right rows and leave the totals unchanged | End-to-end | M4 | passed | 5/5 | [playwright.json](playwright.json) |
 | AC-21 | Largest consumers shows 5, then 20, in the right order | End-to-end | M4 | passed | 1/1 | [playwright.json](playwright.json) |
 | AC-22 | Drill-down shows content, percentages and provenance, and renders 256 KB of JSON in 100 ms or less at p95 | End-to-end, Bench | M4 | passed | 4/4 | [playwright.json](playwright.json), [bench/AC-22-drilldown-256k.json](bench/AC-22-drilldown-256k.json) |
 | AC-23 | The JSON view highlights, collapses and wraps at 120 | Component | M4 | passed | 6/6 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
@@ -54,6 +54,6 @@
 
 ## Counts
 
-- Tests total: 197
+- Tests total: 199
 - Tests failed: 0
 - Tests without a criterion id: 10
