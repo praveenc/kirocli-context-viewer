@@ -1,5 +1,10 @@
 # kirocli-context-viewer
 
+[![verify](https://github.com/praveenc/kirocli-context-viewer/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/praveenc/kirocli-context-viewer/actions/workflows/verify.yml)
+[![Release](https://img.shields.io/github/v/release/praveenc/kirocli-context-viewer)](https://github.com/praveenc/kirocli-context-viewer/releases/latest)
+[![Node.js 22.12+](https://img.shields.io/badge/node-%E2%89%A522.12-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 See what fills the context window of a Kiro CLI session, and what it costs, while the session runs.
 
 The viewer reads the session files that Kiro CLI writes on your machine. It shows every part of the window as a block: the system instructions, steering files, tool schemas, skills, prompts, replies, tool calls and tool results. For each block you see its size and its share of the window. Session credits and the credits of each turn are on the same screen.
@@ -10,37 +15,67 @@ Use it when you change an agent. Run a session with the change, then compare the
 
 The screenshot shows a test fixture. Every name and number in it is invented.
 
-## Requirements
+## Before you start
 
-- Node.js 22 or later, and npm.
-- Kiro CLI 3.14 or a close version. The viewer reads the V3 session store under `~/.kiro/sessions/`. It does not read the legacy store under `~/.kiro/sessions/cli/`.
-- Linux or macOS.
-- A host that only you use. See [Privacy and security](#privacy-and-security).
+You need:
+
+- **Node.js 22.12 or later**, with npm. To check, run `node --version`.
+- **Kiro CLI 3.14** or a close version. The viewer reads the session store in `~/.kiro/sessions/`. It does not read the legacy store in `~/.kiro/sessions/cli/`.
+- **Linux or macOS.**
+- **A host that only you use.** The viewer has no login. See [Privacy and security](#privacy-and-security).
 
 ## Install
 
-```sh
-git clone https://github.com/praveenc/kirocli-context-viewer.git
-cd kirocli-context-viewer
-npm install
-```
+1. Get the code:
 
-`npm install` also builds the tool. To put the `kcv` command on your path, run `npm link` in the same folder. To skip that step, use `npm start --` in place of `kcv` in the commands below.
+   ```sh
+   git clone https://github.com/praveenc/kirocli-context-viewer.git
+   cd kirocli-context-viewer
+   ```
+
+2. Install the dependencies. This step also builds the viewer.
+
+   ```sh
+   npm install
+   ```
+
+3. Put the `kcv` command on your path:
+
+   ```sh
+   npm link
+   ```
+
+4. Check the install. The command prints the version, for example `0.1.0`.
+
+   ```sh
+   kcv --version
+   ```
+
+If you do not want to run `npm link`, skip step 3. Then use `npm start --` in place of `kcv` in all the commands below, for example `npm start -- --port 4700`.
+
+To update later, run `git pull` and then `npm install` in the same folder.
 
 ## Start
 
-```sh
-kcv
-```
+1. Start the viewer:
 
-The command prints the address it listens on and a URL:
+   ```sh
+   kcv
+   ```
 
-```text
-kcv listening on 127.0.0.1:4680
-http://127.0.0.1:4680/
-```
+   The command prints the address it listens on and a URL:
 
-Open the URL in a browser and choose a session. Sessions that are running now are at the top of the list. The view updates as Kiro CLI writes to the session, and you do not need to reload the page.
+   ```text
+   kcv listening on 127.0.0.1:4680
+   http://127.0.0.1:4680/
+   ```
+
+2. Open the URL in a browser.
+3. Choose a session. Sessions that are running now are at the top of the list.
+4. Use Kiro CLI as usual. The view updates as Kiro CLI writes to the session. You do not need to reload the page.
+5. To stop the viewer, press Ctrl+C.
+
+### Options
 
 | Option | Use |
 |---|---|
@@ -48,14 +83,30 @@ Open the URL in a browser and choose a session. Sessions that are running now ar
 | `--session sess_<id>` | Print a URL that opens this session. |
 | `--open` | Open the URL in your default browser. |
 | `--kiro-home ~/.kiro` | Read a Kiro CLI home in another folder. |
+| `--help` | Show all commands and options. |
 
-Stop the viewer with Ctrl+C.
+### View from another computer
 
-To see the viewer from another computer, forward the port over SSH. Do not open the port to the network.
+The viewer listens on 127.0.0.1 only. To see it from your laptop while it runs on a remote host, forward the port over SSH. Do not open the port to the network.
 
-```sh
-ssh -L 4680:127.0.0.1:4680 you@devbox
-```
+1. On your laptop, run:
+
+   ```sh
+   ssh -L 4680:127.0.0.1:4680 you@devbox
+   ```
+
+2. On the remote host, in that SSH session, run `kcv`.
+3. On your laptop, open `http://127.0.0.1:4680/`.
+
+### If something goes wrong
+
+| Message or symptom | What to do |
+|---|---|
+| `kcv: port 4680 is in use` | Another program uses the port. Run `kcv --port 4700`, or `kcv --port 0` for any free port. |
+| `kcv: no session store at …/sessions` | Kiro CLI has not written a session yet. Run `kiro-cli` once. If your Kiro CLI home is in another folder, pass `--kiro-home`. |
+| `kcv: command not found` | Run `npm link` again in the repository folder, or use `npm start --` in place of `kcv`. |
+| The session list is empty | The viewer shows V3 sessions only. Check that `~/.kiro/sessions/` has files. |
+| Numbers look wrong after a Kiro CLI upgrade | Run `kcv doctor`. See [After a Kiro CLI upgrade](#after-a-kiro-cli-upgrade). |
 
 ## Read the view
 
@@ -154,7 +205,7 @@ Session files can hold customer data. The viewer is built for that.
 ```sh
 npm run verify            # the full gate: types, lint, fixtures lock, unit, golden, property, integration, browser tests and benches
 npm run verify -- --through M2    # only the criteria up to one milestone
-npx playwright install chromium   # once, for the browser tests
+npx playwright install chromium   # one time, for the browser tests
 ```
 
 `npm run verify` writes `evidence/summary.md`, with one row for each acceptance criterion in `docs/spec.md`. The tests use invented fixtures in `fixtures/`. The golden files in `fixtures/golden/` set the expected results, and `fixtures/LOCK.sha256` pins them. The design is in `docs/spec.md`, `docs/plan.md` and `docs/ledger-contract.md`, and `docs/decisions.md` records the decisions made during the build.
