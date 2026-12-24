@@ -1,9 +1,9 @@
-import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { appendFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Delta } from "../../src/core/types.js";
 import { SseClient, start, type Started } from "../helpers/http.js";
-import { LiveWriter, REPO, removeHome, sleep, tempHome } from "../helpers/live-writer.js";
+import { LiveWriter, removeHome, sleep, tempHome } from "../helpers/live-writer.js";
+import { writeEvidence } from "../helpers/evidence.js";
 
 // AC-18: an appended line reaches a stream client in 200 ms or less at p95, over 200 appends,
 // with the production watch settings (fs.watch plus the 250 ms poll).
@@ -79,8 +79,7 @@ describe("stream latency bench", () => {
       node: process.version,
       date: new Date().toISOString(),
     };
-    mkdirSync(join(REPO, "evidence", "bench"), { recursive: true });
-    writeFileSync(join(REPO, "evidence", "bench", "AC-18-stream-latency.json"), JSON.stringify(result, null, 2) + "\n");
+    writeEvidence("bench/AC-18-stream-latency.json", JSON.stringify(result, null, 2) + "\n");
     expect(lat.length).toBe(N);
     expect(result.p95).toBeLessThanOrEqual(THRESHOLD_MS);
   }, 60_000);

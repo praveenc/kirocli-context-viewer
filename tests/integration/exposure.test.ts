@@ -1,9 +1,10 @@
-import { readdirSync, readFileSync, statSync, writeFileSync, mkdirSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { start } from "../helpers/http.js";
 import { REPO, removeHome, tempHome } from "../helpers/live-writer.js";
+import { writeEvidence } from "../helpers/evidence.js";
 
 // T5.3: search the project for wide binds and prove that the running server listens on 127.0.0.1 only.
 
@@ -92,8 +93,7 @@ describe("exposure sweep", () => {
       `Result: ${bad.length === 0 && procListeners.length > 0 && procListeners.every((a) => a === "127.0.0.1") ? "pass" : "fail"}.`,
       "",
     ].join("\n");
-    mkdirSync(join(REPO, "evidence"), { recursive: true });
-    writeFileSync(join(REPO, "evidence", "exposure.md"), md);
+    writeEvidence("exposure.md", md);
     expect(bad).toEqual([]);
     if (process.platform === "linux") {
       expect(procListeners.length).toBeGreaterThan(0);
