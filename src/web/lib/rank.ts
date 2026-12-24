@@ -1,4 +1,5 @@
 // Ranking helpers for the largest-consumers panel (FR-7). Pure functions, no DOM, no store.
+import { weakestProvenance } from "../../core/provenance.js";
 import type { Block, Provenance } from "../../core/types.js";
 
 export type RankKind = "block" | "type" | "tool" | "server" | "skill" | "steering";
@@ -55,13 +56,6 @@ function groupKey(b: Block, kind: RankKind): string | undefined {
   }
 }
 
-/** Provenance of a sum: the weakest member decides. */
-function sumProvenance(blocks: Block[]): Provenance {
-  if (blocks.every((b) => b.provenance.tokens === "reported")) return "reported";
-  if (blocks.every((b) => b.provenance.tokens !== "estimated")) return "derived";
-  return "estimated";
-}
-
 /** Tokens descending, then the tie key ascending (plain code-unit order), then the key. */
 function compareRows(a: RankRow & { tie: string }, b: RankRow & { tie: string }): number {
   if (a.tokens !== b.tokens) return b.tokens - a.tokens;
@@ -94,7 +88,7 @@ export function rank(blocks: Block[], kind: RankKind, limit = 5): RankRow[] {
       pct: members.reduce((s, m) => s + m.pctOfWindow, 0),
       chars: members.reduce((s, m) => s + m.chars, 0),
       count: members.length,
-      provenance: sumProvenance(members),
+      provenance: weakestProvenance(members.map((b) => b.provenance.tokens)),
       tie: kind === "block" ? key : name,
     });
   }

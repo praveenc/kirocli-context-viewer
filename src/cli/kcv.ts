@@ -2,6 +2,7 @@
 // kcv: the command line. `kcv [serve]` starts the viewer; `kcv doctor` checks the store.
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
+import { SESSION_ID_RE } from "../core/store/ids.js";
 import { formatDoctor } from "./doctor.js";
 
 export interface Args {
@@ -66,7 +67,7 @@ export function parseArgs(argv: string[]): Args {
         break;
       case "--session": {
         const s = v();
-        if (!/^sess_[0-9a-fA-F-]{36}$/.test(s)) throw new UsageError("--session must look like sess_<uuid>");
+        if (!SESSION_ID_RE.test(s)) throw new UsageError("--session must look like sess_<uuid>");
         a.session = s;
         break;
       }

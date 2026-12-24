@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { createLedger, view, type LedgerState, type LedgerView } from "../core/ledger/ledger.js";
 import { applyLines, readSessionMeta } from "../core/ledger/load.js";
 import { HeaderCache } from "../core/ledger/headers.js";
+import { SUB_ID_RE } from "../core/store/ids.js";
 import type { CompiledManifest } from "../core/manifest/index.js";
 import { findSession, listSubExecutions, type SessionEntry } from "../core/store/discovery.js";
 import type { FsPort } from "../core/store/fsport.js";
@@ -21,7 +22,6 @@ const HEARTBEAT_MS = 500;
 const RING = 512;
 const GRACE_MS = 10_000;
 const LOAD_CHUNK = 4 * 1024 * 1024;
-const SUB_ID = /^[A-Za-z0-9_-]{1,128}$/;
 
 interface Client {
   res: ServerResponse;
@@ -71,6 +71,7 @@ class Follower extends EventEmitter {
     public entry: SessionEntry,
     private manifest: CompiledManifest,
     private readonly fs: FsPort,
+    private readonly headerCache: HeaderCache,
     private readonly opts: { pollMs?: number; graceMs?: number; loadChunkBytes?: number; home?: string } = {},
   ) {
     super();
@@ -115,7 +116,7 @@ class Follower extends EventEmitter {
     this.main.start();
     const dirOpts: { pollMs?: number } = {};
     if (this.opts.pollMs !== undefined) dirOpts.pollMs = this.opts.pollMs;
-    this.dir = new DirWatcher(join(this.entry.dir, "sub-executions"), (n) => n.endsWith(".jsonl") && SUB_ID.test(n.slice(0, -6)), dirOpts);
+    this.dir = new DirWatcher(join(this.entry.dir, "sub-executions"), (n) => n.endsWith(".jsonl") && SUB_ID_RE.test(n.slice(0, -6)), dirOpts);
     this.dir.on("added", (name: string) => this.addChild(name.slice(0, -6), false));
     this.dir.on("error", () => undefined);
     this.dir.start();
@@ -154,7 +155,7 @@ class Follower extends EventEmitter {
   }
 
   private addChild(id: string, initial: boolean): void {
-    if (this.children.has(id) || !SUB_ID.test(id)) return;
+    if (this.children.has(id) || !SUB_ID_RE.test(id)) return;
     const t = new Tailer(join(this.entry.dir, "sub-executions", `${id}.jsonl`), this.opts.pollMs !== undefined ? { pollMs: this.opts.pollMs } : {});
     t.on("lines", (ls) => {
       if (this.children.get(id) !== t) return; // a tailer replaced by a rebuild
@@ -224,14 +225,11 @@ class Follower extends EventEmitter {
     return this.last;
   }
 
-  private headerCache: HeaderCache | undefined;
-
   private homeDir(): string {
     return this.opts.home ?? join(this.entry.dir, "..", "..", "..");
   }
 
   private snapshot() {
-    this.headerCache ??= new HeaderCache(this.fs);
     return snapshotOf(this.header(this.headerCache), this.last, this.manifest.version, this.seq);
   }
 
@@ -380,7 +378,7 @@ export class Registry {
     }
     const entry = findSession(this.home, id, { fs: this.fs });
     if (!entry) return null;
-    const f = new Follower(entry, this.manifest, this.fs, { ...this.opts, home: this.home });
+    const f = new Follower(entry, this.manifest, this.fs, this.headers, { ...this.opts, home: this.home });
     f.on("idle", () => {
       if (f.clientCount === 0) {
         f.stop();

@@ -1,7 +1,8 @@
 // The drill-down drawer (FR-8): one block's numbers with provenance, then its content as text.
 import { useEffect, useRef, useState, type JSX, type ReactNode } from "react";
 import type { Block } from "../../core/types.js";
-import { fetchContent, fetchSpill, go, openSub, type BlockContent } from "../lib/api.js";
+import type { BlockContent } from "../../core/types.js";
+import { fetchContent, fetchSpill, go, openSub } from "../lib/api.js";
 import { fmtInt, fmtMs, fmtPct, fmtTokens, GROUP_LABEL, STATUS_LABEL } from "../lib/format.js";
 import { useStore } from "../lib/store.js";
 import { Num, Prov, TypeBadge } from "./common.js";

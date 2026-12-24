@@ -41,16 +41,6 @@ export function Prov({ p, compact = false }: { p: Provenance; compact?: boolean 
   );
 }
 
-/** The weakest provenance of a set: one estimated member makes the whole sum estimated. */
-export function weakest(ps: Iterable<Provenance>): Provenance {
-  let out: Provenance = "reported";
-  for (const p of ps) {
-    if (p === "estimated") return "estimated";
-    if (p === "derived") out = "derived";
-  }
-  return out;
-}
-
 /** A number followed by its provenance tag. */
 export function Num({ value, p, unit }: { value: ReactNode; p: Provenance; unit?: string }): JSX.Element {
   return (
