@@ -234,3 +234,11 @@ test("AC-27 the startup budget shows the first-anchor sizes after later turns ch
   await expect(total).not.toContainText(Math.round(endNow).toLocaleString("en-US"));
   await expect(page.getByTestId("startup-basis")).toContainText("first anchor");
 });
+
+test("AC-12 ui a request count kiro-cli did not write is tagged derived (#39)", async ({ page, kcv }) => {
+  await kcv.open(page, kcv.id("f09-secrets"));
+  await expect(page.locator('#turns td[data-col="requests"] [data-provenance]').first()).toHaveAttribute("data-provenance", "derived");
+  await page.goto("about:blank");
+  await kcv.open(page, kcv.id("f02-tools"));
+  for (const p of await page.locator('#turns td[data-col="requests"] [data-provenance]').evaluateAll((els) => els.map((e) => e.getAttribute("data-provenance")))) expect(p).toBe("reported");
+});

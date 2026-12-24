@@ -1,7 +1,7 @@
 {
   "title": "kirocli-context-viewer verification summary",
-  "date": "2026-12-24T19:21:03.893Z",
-  "commit": "a6b31b8f08a4129c442bb3d797cc855bd995e857",
+  "date": "2026-12-24T19:26:39.660Z",
+  "commit": "9c857d030b07ab9126d5e1f6520804923fffa251",
   "node": "v24.18.0",
   "scope": "all",
   "ok": true,
@@ -9,13 +9,13 @@
     {
       "name": "tsc",
       "ok": true,
-      "ms": 2817,
+      "ms": 2709,
       "note": ""
     },
     {
       "name": "eslint",
       "ok": true,
-      "ms": 1941,
+      "ms": 1842,
       "note": ""
     },
     {
@@ -27,19 +27,19 @@
     {
       "name": "vitest",
       "ok": true,
-      "ms": 8139,
+      "ms": 8001,
       "note": ""
     },
     {
       "name": "build",
       "ok": true,
-      "ms": 2039,
+      "ms": 1745,
       "note": ""
     },
     {
       "name": "playwright",
       "ok": true,
-      "ms": 78605,
+      "ms": 78641,
       "note": ""
     }
   ],
@@ -198,8 +198,8 @@
       "milestone": "M2",
       "required": true,
       "result": "passed",
-      "passed": 17,
-      "total": 17,
+      "passed": 18,
+      "total": 18,
       "evidence": [
         "vitest.json",
         "playwright.json"
@@ -448,7 +448,7 @@
     }
   ],
   "counts": {
-    "testsTotal": 213,
+    "testsTotal": 214,
     "testsFailed": 0,
     "testsWithoutCriterionId": 10
   }

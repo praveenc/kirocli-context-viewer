@@ -142,6 +142,8 @@ export interface TurnSummary {
   status?: string;
   credits: number | null;
   requests: number;
+  /** "reported" from usage_summary; "derived" when counted from the contextUsage lines (#39). */
+  requestsProvenance: Provenance;
   elapsedMs?: number;
   model: string;
   agent: string;

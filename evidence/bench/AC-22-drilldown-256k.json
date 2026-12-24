@@ -3,10 +3,10 @@
   "blockChars": 262103,
   "measure": "hash change to JSON view painted, ms, includes the content request",
   "samples": 30,
-  "p50": 56.9,
-  "p95": 64.6,
-  "max": 67.5,
+  "p50": 55.6,
+  "p95": 61.9,
+  "max": 68.2,
   "thresholdMs": 100,
   "pass": true,
-  "date": "2026-12-24T19:19:55.169Z"
+  "date": "2026-12-24T19:25:30.558Z"
 }
