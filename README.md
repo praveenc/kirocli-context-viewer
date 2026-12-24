@@ -71,9 +71,18 @@ To update later, run `git pull` and then `npm install` in the same folder.
    ```
 
 2. Open the URL in a browser.
-3. Choose a session. Sessions that are running now are at the top of the list.
+3. Choose a session from the list. Live sessions are at the top, then the most recent ones.
+   - To find a session, type in the search box. Press `/` to go to the box, and press Enter to open the only match.
+   - To narrow the list, choose an agent, a folder, a time range or a state. Click an agent name in the list to show only that agent's sessions.
+   - Click a column heading to sort by it.
 4. Use Kiro CLI as usual. The view updates as Kiro CLI writes to the session. You do not need to reload the page.
 5. To stop the viewer, press Ctrl+C.
+
+To open another session, click the session name in the top bar. The list opens over the view and keeps your filters. Press Escape to close it.
+
+![The session list with its search box and filters](docs/sessions.png)
+
+Sessions with no model request yet are hidden. Select *Show sessions with no model request* to see them.
 
 ### Options
 
