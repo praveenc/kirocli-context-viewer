@@ -90,6 +90,55 @@ describe("manifest", () => {
     });
   }
 
+  /** The first ```json block after `heading` in a doc. */
+  function docExample(rel: string, heading: string): unknown {
+    const text = readFileSync(join(REPO, rel), "utf8");
+    const at = text.indexOf(heading);
+    expect(at, `${rel} has no heading ${heading}`).toBeGreaterThanOrEqual(0);
+    const m = /```json\n([\s\S]*?)\n```/.exec(text.slice(at));
+    expect(m, `${rel} has no JSON example after ${heading}`).not.toBeNull();
+    return JSON.parse(m![1]!);
+  }
+
+  it("AC-13 the manifest example in the spec and the guide matches a fixture block", () => {
+    const examples: [string, unknown][] = [
+      ["docs/spec.md", docExample("docs/spec.md", "### 6.3 Manifest")],
+      ["docs/guide.md", docExample("docs/guide.md", "## Add a block type")],
+    ];
+    for (const [rel, raw] of examples) {
+      const r = tryManifest(raw);
+      expect(r.ok, `${rel}: ${r.ok ? "" : r.error}`).toBe(true);
+      if (!r.ok) continue;
+      const ids = (raw as { types: { id: string }[] }).types.map((t) => t.id);
+      const v = view(loadSessionDir(fixtureDir("f02-tools"), { manifest: r.compiled }));
+      for (const id of ids) expect(v.blocks.filter((b) => b.type === id).length, `${rel}: blocks of type ${id}`).toBeGreaterThan(0);
+    }
+  });
+
+  for (const [key, reason] of [
+    ["charsFrom", /types\[0\]\.charsFrom: is not supported: the size of a block is always the character count/],
+    ["titleFrom", /types\[0\]\.titleFrom: is not supported: the viewer makes each title from the event/],
+  ] as const) {
+    it(`AC-13 a manifest with the removed key ${key} is rejected with the reason`, () => {
+      const raw = { schema: 1, types: [{ ...bashResults.types[0], [key]: "content" }] };
+      const r = tryManifest(raw);
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.error).toMatch(reason);
+      const loaded = loadManifest(withFile(JSON.stringify(raw)), nodeFs);
+      expect(loaded.userError).toMatch(/user manifest rejected/);
+      expect(loaded.userError).toMatch(reason);
+      expect(loaded.version).toBe(BUILTIN.version);
+      // An override of a built-in type with the key is rejected too.
+      expect(tryManifest({ schema: 1, types: [{ id: "skill.body", [key]: "x" }] }).ok).toBe(false);
+    });
+  }
+
+  it("AC-13 a key named like an Object.prototype member is rejected as an unknown key", () => {
+    const r = tryManifest({ schema: 1, types: [{ ...bashResults.types[0], constructor: "x" }] });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toBe("types[0].constructor: unknown key");
+  });
+
   it("AC-13 invalid JSON and a missing file keep the built-in manifest", () => {
     const m = loadManifest(withFile("{ not json"), nodeFs);
     expect(m.userError).toMatch(/not valid JSON/);

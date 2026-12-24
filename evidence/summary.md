@@ -1,7 +1,7 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-24T20:19:47.680Z
-- Commit: 5fef20b55703fa041b53fab14d3b510addafc5fb
+- Date: 2026-12-24T20:27:56.815Z
+- Commit: 0e63ce30ddc4abb8f70810f28534884068b44912
 - Node: v24.18.0
 - Scope: all (30 criteria required)
 - Overall: PASS
@@ -11,11 +11,11 @@
 | Step | Result | Duration | Note |
 |---|---|---|---|
 | tsc | pass | 2.8 s |  |
-| eslint | pass | 1.9 s |  |
+| eslint | pass | 2.0 s |  |
 | fixture lock | pass | 0.0 s |  |
-| vitest | pass | 13.9 s |  |
-| build | pass | 2.0 s |  |
-| playwright | pass | 79.6 s |  |
+| vitest | pass | 12.5 s |  |
+| build | pass | 1.9 s |  |
+| playwright | pass | 77.3 s |  |
 
 ## Criteria
 
@@ -33,7 +33,7 @@
 | AC-10 | Compaction evicts the right range and treats the placeholder 20 as unknown | Golden | M2 | passed | 5/5 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-11 | A sub-agent run builds its own ledger and the parent counts only the exchange | Golden | M2 | passed | 2/2 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-12 | Credits, model, effort, request counts and switch markers match the golden files | Golden | M2 | passed | 27/27 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
-| AC-13 | A user manifest adds a block type and a bad manifest is rejected with a reason | Unit | M2 | passed | 17/17 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
+| AC-13 | A user manifest adds a block type and a bad manifest is rejected with a reason | Unit | M2 | passed | 21/21 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-14 | A stub estimator changes token values and no UI code | Unit | M2 | passed | 3/3 | [vitest.json](vitest.json) |
 | AC-15 | Every secret in the secrets fixture is masked, and reveal returns the original | Unit | M3 | passed | 16/16 | [vitest.json](vitest.json) |
 | AC-16 | The server refuses a foreign Host, a cross-site request and a traversal path, and binds only 127.0.0.1 | Integration | M3 | passed | 11/11 | [vitest.json](vitest.json) |
@@ -54,6 +54,6 @@
 
 ## Counts
 
-- Tests total: 238
+- Tests total: 242
 - Tests failed: 0
 - Tests without a criterion id: 10

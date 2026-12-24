@@ -126,21 +126,19 @@ The block types live in a JSON manifest, not in code. A built-in manifest ships 
   "schema": 1,
   "types": [
     {
-      "id": "skill.body",
-      "group": "on-demand",
-      "label": "Skill body",
-      "icon": "book-open",
-      "color": "#7c5cff",
-      "match": { "event": "tool_result", "where": { "tool": "disclose_context", "disclosedContext.type": "skill" } },
-      "charsFrom": "content",
-      "titleFrom": "disclosedContext.displayName",
-      "category": "skills"
+      "id": "tool.result.shell",
+      "group": "tool-io",
+      "category": "toolIO",
+      "label": "Shell output",
+      "icon": "terminal",
+      "color": "#0f766e",
+      "match": { "event": "tool_result", "where": { "tool": "execute_bash" } }
     }
   ]
 }
 ```
 
-Rules: first match wins in file order after the merge. A manifest that fails validation is rejected with the reason and the built-in manifest stays active. The server reloads a changed user manifest without a restart. A new type needs no code change when it uses the existing `match` keys.
+Rules: first match wins in file order after the merge. A manifest that fails validation is rejected with the reason and the built-in manifest stays active. The server reloads a changed user manifest without a restart. A new type needs no code change when it uses the existing `match` keys. The `where` keys are the flat fields of the event view that `src/core/manifest/builtin.ts` lists for each event, for example `tool`, `toolName`, `server`, `skillLoad` and `success` for `tool_result`. A key that the event view does not have never matches. A type has no `charsFrom` or `titleFrom` key: the size of a block is always the character count of its content (ledger contract section 2), and the ledger makes each title from the event. A manifest with one of these keys is rejected.
 
 ## 7. Attribution rules
 
