@@ -1,6 +1,6 @@
 # Checkpoint
 
-Updated: 2026-12-24 19:45 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
+Updated: 2026-12-24 20:15 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
 
 ## State
 
@@ -47,7 +47,9 @@ Progress on the review fixes (one PR each, rebase merge, `tmp/tools/merge.sh <pr
 | #36 | #55 | merged | AC-10 manifest change during the first load equals a fresh load | D-83 |
 | #37 | #56 | merged | AC-16 each command rejects the other command's flags | D-84 |
 | #38 | #57 | merged | AC-30 static: tests write evidence only through writeEvidence | D-85 |
-| #39 to #51 | | not started | | |
+| #39 | #58 | merged | AC-12 a counted request number is tagged derived | D-86 |
+| #40 | #59 | merged | AC-30 static: no unused exports, no unused CSS classes | D-87 |
+| #41 to #51 | | not started | | |
 
 The layout bugs #13 to #21 are fixed (table below) and released in v0.2.1.
 
