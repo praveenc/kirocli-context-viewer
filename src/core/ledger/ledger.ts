@@ -21,6 +21,7 @@ import type {
   MediaState,
   Provenance,
   Residual,
+  StartupSnapshot,
   SubLedgerSummary,
   TurnSummary,
   UsagePoint,
@@ -181,6 +182,8 @@ export interface LedgerState {
   anchorTs?: string;
   lastTs?: string;
   maxLine: number;
+  /** Set once, at the first anchor after the always-on split (FR-11). */
+  startup: StartupSnapshot | null;
 }
 
 const emptyLines = (): Lines => ({ recs: new Map(), calls: new Map(), skipped: new Set() });
@@ -232,6 +235,7 @@ export function createLedger(o: LedgerOptions): LedgerState {
     lastNoteChars: 0,
     sessionStarts: 0,
     maxLine: -1,
+    startup: null,
   };
 }
 
@@ -449,6 +453,20 @@ function applyBreakdown(st: LedgerState, b: Breakdown, ev: Event): void {
   if (t) t.lastU = b.usagePercentage;
 }
 
+// ---------- the startup budget (FR-11) ----------
+
+/** Copy the always-on blocks once there is both a split (session_start) and an anchor (breakdown). */
+function captureStartup(st: LedgerState, ev: Event): void {
+  if (st.startup || !st.B || st.sessionStarts === 0) return;
+  const v = view(st);
+  st.startup = {
+    line: ev.pos.line,
+    turnIndex: st.cur,
+    usagePercentage: v.window.usagePercentage,
+    blocks: v.blocks.filter((b) => b.inWindow && b.scope === "main" && b.group === "always-on"),
+  };
+}
+
 // ---------- the reducer ----------
 
 function lineBlockForSteering(st: LedgerState, lines: Lines, ev: Event, d: { id: string; displayName: string; scope: string; chars: number | null }): void {
@@ -645,7 +663,10 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
         if (ev.elapsedMs !== undefined) t.elapsedMs = ev.elapsedMs;
         if (ev.status) t.status = ev.status;
       }
-      if (ev.breakdown) applyBreakdown(st, ev.breakdown, ev);
+      if (ev.breakdown) {
+        applyBreakdown(st, ev.breakdown, ev);
+        captureStartup(st, ev);
+      }
       break;
     }
 
@@ -721,6 +742,7 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
         }
       }
       if (st.B) allocate(st, ["kiroInstructions", "steering"]);
+      captureStartup(st, ev);
       break;
     }
 
@@ -819,6 +841,7 @@ export interface LedgerView {
   subLedgers: SubLedgerSummary[];
   children: Record<string, Block[]>;
   diagnostics: Diagnostics;
+  startup: StartupSnapshot | null;
 }
 
 function toBlock(r: Rec, tokens: number, S: number, used: number, tokensProv: Provenance, scope: Block["scope"]): Block {
@@ -1019,6 +1042,7 @@ export function view(st: LedgerState): LedgerView {
     activity: st.activity.map((a) => ({ ...a })),
     subLedgers,
     children,
+    startup: st.startup ? { ...st.startup, blocks: st.startup.blocks.map((b) => ({ ...b, meta: { ...b.meta } })) } : null,
     diagnostics: {
       lines: st.diag.lines,
       malformedLines: st.diag.malformedLines,

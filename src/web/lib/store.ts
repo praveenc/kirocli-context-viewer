@@ -12,6 +12,7 @@ import type {
   Marker,
   SessionHeader,
   Snapshot,
+  StartupSnapshot,
   SubLedgerSummary,
   TurnSummary,
   UsagePoint,
@@ -47,6 +48,7 @@ export interface SessionData {
   activity: ActivityItem[];
   subLedgers: SubLedgerSummary[];
   diagnostics: Diagnostics;
+  startup: StartupSnapshot | null;
   manifestVersion: string;
   seq: number;
   /** performance.now() of the last applied delta that changed blocks. */
@@ -125,6 +127,7 @@ function fromSnapshot(s: Snapshot): SessionData {
     activity: s.activity,
     subLedgers: s.subLedgers,
     diagnostics: s.diagnostics,
+    startup: s.startup ?? null,
     manifestVersion: s.manifestVersion,
     seq: s.seq,
     lastChangeAt: performance.now(),
@@ -165,6 +168,7 @@ export function applyDelta(d: SessionData, delta: Delta): SessionData {
   if (delta.credits !== undefined) next.credits = delta.credits;
   if (delta.markers) next.markers = delta.markers;
   if (delta.diagnostics) next.diagnostics = delta.diagnostics;
+  if (delta.startup !== undefined) next.startup = delta.startup;
   next.turns = mergeBy(d.turns, delta.turns, (t) => t.index);
   next.activity = mergeBy(d.activity, delta.activity, (a) => a.id);
   next.usage = mergeBy(d.usage, delta.usage, (u) => u.line).sort((a, b) => a.line - b.line);

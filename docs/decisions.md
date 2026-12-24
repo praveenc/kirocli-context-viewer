@@ -50,7 +50,7 @@ One line per decision. Newest last. "Owner" entries replace spec section 14.
 - D-41 A delta carries changed turns, activity items, usage points and sub-ledger summaries by key; the client merges them. Blocks travel whole in `added` and `updated`.
 - D-42 Spill files have a route of their own, `GET /api/sessions/:id/spill/:name`, which serves a name only when it is in the `tool-outputs/` listing, redacted, at most 4 MB.
 - D-43 The UI uses hash routes (`/#/s/<id>`), so the server serves one page and maps no request path to a file.
-- D-44 The startup budget lists the current always-on blocks. Their sizes equal the first anchor's until an agent change writes a new `session_start`.
+- D-44 Withdrawn (review finding 2): the claim that the current always-on sizes equal the first anchor's was false, because every breakdown rescales them. See D-57.
 - D-45 A new route, `GET /api/sessions/:id/preview`, gives the R-6 preview: the always-on split of the newest earlier session with the same agent and workspace (at most 5 candidates of at most 64 MB), every value labeled estimated.
 - D-46 The accessibility gate fails on critical and serious axe violations, which is stricter than AC-26 asks.
 - D-47 The scope filter of the block list opens that sub-agent run's stream and lists its blocks; the run's drawer opens with it.
@@ -63,3 +63,4 @@ One line per decision. Newest last. "Owner" entries replace spec section 14.
 - D-54 The tag `v0.1.0` stays local until the owner's review (T5.6), as D-51 says.
 - D-55 PR #1 landed as a merge commit. M1 to M5 were then rebased onto `main` (file trees unchanged) and force-pushed with a lease, at the owner's request. The repository now allows rebase merges only and deletes a head branch after its merge, so GitHub retargets the next PR to `main`.
 - D-56 GitHub's "Rebase and merge" writes new commit ids. After each merge, rebase the next branch onto `main` (git drops the commits already applied) and force-push it with a lease before you merge it.
+- D-57 The ledger copies the in-window always-on blocks once, at the first anchor after the always-on split: the first `session_start` that has a breakdown before it, or the first breakdown after a `session_start`. The startup budget shows that copy and says which turn it is from. Before the copy exists, the panel shows the current blocks and the R-6 preview.
