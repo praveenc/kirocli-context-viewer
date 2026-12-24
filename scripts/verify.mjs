@@ -29,6 +29,9 @@ mkdirSync(join(EV, "bench"), { recursive: true });
 
 // --- steps ---
 const steps = [];
+// Tests write into evidence/ only when this is set (tests/helpers/evidence.ts).
+process.env.KCV_EVIDENCE = "1";
+
 function run(name, cmd, cmdArgs, env = {}) {
   const t0 = Date.now();
   console.log(`> ${name}`);
