@@ -1,21 +1,21 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-24T19:53:04.680Z
-- Commit: 23992885a01c1ec05c03140af5e26ae0b2df329e
+- Date: 2026-12-24T19:58:37.204Z
+- Commit: 5830cd2d67dd2c9662d1596f2a7179a2f08add2b
 - Node: v24.18.0
 - Scope: all (30 criteria required)
-- Overall: PASS
+- Overall: FAIL
 
 ## Steps
 
 | Step | Result | Duration | Note |
 |---|---|---|---|
-| tsc | pass | 2.9 s |  |
+| tsc | fail | 2.7 s | exit 2 |
 | eslint | pass | 1.9 s |  |
 | fixture lock | pass | 0.0 s |  |
 | vitest | pass | 8.1 s |  |
 | build | pass | 1.6 s |  |
-| playwright | pass | 78.2 s |  |
+| playwright | pass | 78.0 s |  |
 
 ## Criteria
 
@@ -27,7 +27,7 @@
 | AC-04 | A truncated file resets the tailer without a crash or a duplicate | Unit | M1 | passed | 4/4 | [vitest.json](vitest.json) |
 | AC-05 | A malformed line, an unknown type and a missing field each yield a counted, visible result | Unit | M1 | passed | 9/9 | [vitest.json](vitest.json) |
 | AC-06 | Turn grouping, call and result pairing, MCP names, skill loads and tool status match the golden files | Golden | M1 | passed | 20/20 | [vitest.json](vitest.json) |
-| AC-07 | R-1, R-2 and R-3 reproduce the golden tokens and percentages | Golden | M2 | passed | 12/12 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
+| AC-07 | R-1, R-2 and R-3 reproduce the golden tokens and percentages | Golden | M2 | passed | 13/13 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-08 | R-4 reproduces the always-on split of the golden session | Golden | M2 | passed | 4/4 | [vitest.json](vitest.json) |
 | AC-09 | R-10 holds for generated event sequences | Property | M2 | passed | 3/3 | [vitest.json](vitest.json) |
 | AC-10 | Compaction evicts the right range and treats the placeholder 20 as unknown | Golden | M2 | passed | 5/5 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
@@ -50,10 +50,10 @@
 | AC-27 | The startup budget lists every always-on block of the golden session with the right sizes | End-to-end | M4 | passed | 12/12 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-28 | kcv doctor reports unknown types and missing fields for the drift fixture and prints no content | Integration | M1 | passed | 4/4 | [vitest.json](vitest.json) |
 | AC-29 | The activity feed shows pass, fail and denied tool calls, a skill load, a steering inclusion and a sub-agent run for the golden session | End-to-end | M4 | passed | 1/1 | [playwright.json](playwright.json) |
-| AC-30 | Type check, lint and the dependency rule (src/core imports neither src/server nor src/web) pass | Static | M0 | passed | 13/13 | [vitest.json](vitest.json) |
+| AC-30 | Type check, lint and the dependency rule (src/core imports neither src/server nor src/web) pass | Static | M0 | failed | 13/13 | [vitest.json](vitest.json) |
 
 ## Counts
 
-- Tests total: 233
+- Tests total: 234
 - Tests failed: 0
 - Tests without a criterion id: 10
