@@ -138,3 +138,32 @@ test("AC-26 ui type icons keep their width and are not drawn over titles (#17)",
     await page.keyboard.press("Escape");
   }
 });
+
+test("AC-20 ui the Open run button does not cover the title of a sub-agent row (#18)", async ({ page, kcv }) => {
+  for (const w of [1280, 1440, 1920]) {
+    await size(page, w);
+    await page.goto("about:blank");
+    await kcv.open(page, kcv.id("f03-subagent"));
+    const rows = await page.getByTestId("block-rows").evaluate((el) =>
+      [...el.querySelectorAll<HTMLElement>(".row .title")].flatMap((cell) => {
+        const btn = cell.querySelector(".open-run");
+        if (!btn) return [];
+        const text = [...cell.querySelectorAll("*"), cell].flatMap((n) => [...n.childNodes]).find((n) => n.nodeType === 3 && n.textContent!.trim())!;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const r = range.getBoundingClientRect(), c = cell.getBoundingClientRect(), b = btn.getBoundingClientRect();
+        // The text is painted up to the nearest box that clips it.
+        let clip = text.parentElement!;
+        while (getComputedStyle(clip).overflowX === "visible") clip = clip.parentElement!;
+        const end = Math.min(r.right, clip.getBoundingClientRect().right);
+        return [{ title: cell.getAttribute("title"), startCut: c.left - r.left, overButton: end - b.left }];
+      }),
+    );
+    expect(rows.length, `sub-agent rows at ${w} px`).toBeGreaterThan(0);
+    for (const r of rows) {
+      expect(r.startCut, `${r.title} at ${w} px: start of the title is cut`).toBeLessThanOrEqual(0.5);
+      expect(r.overButton, `${r.title} at ${w} px: title under the button`).toBeLessThanOrEqual(0.5);
+      expect(r.title).toBeTruthy();
+    }
+  }
+});

@@ -6,12 +6,12 @@
   "filterMs": {
     "samples": 20,
     "p50": 16.6,
-    "p95": 16.8,
+    "p95": 16.7,
     "max": 16.8
   },
   "thresholdFilterMs": 100,
-  "longTaskMaxMs": 101,
+  "longTaskMaxMs": 81,
   "thresholdLongTaskMs": 1000,
   "pass": true,
-  "date": "2026-12-24T16:27:24.338Z"
+  "date": "2026-12-24T16:34:12.211Z"
 }

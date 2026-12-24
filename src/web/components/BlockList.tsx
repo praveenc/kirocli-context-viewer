@@ -149,7 +149,7 @@ export function BlockList(): JSX.Element | null {
                     <TypeBadge def={def} />
                   </span>
                   <span role="gridcell" className="title" title={b.title}>
-                    {b.title}
+                    <span className="title-text">{b.title}</span>
                     {!b.inWindow && <span className="badge evicted"> evicted</span>}
                     {run && (
                       <button
