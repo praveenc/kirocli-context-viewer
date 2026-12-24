@@ -1,7 +1,7 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-24T15:14:55.707Z
-- Commit: e17aa00c7fb58805386bbd85b41901ab156b0b15
+- Date: 2026-12-24T15:45:31.713Z
+- Commit: 1466fd03a299c26d5282a87cace140a18a408b01
 - Node: v24.18.0
 - Scope: all (30 criteria required)
 - Overall: PASS
@@ -10,12 +10,12 @@
 
 | Step | Result | Duration | Note |
 |---|---|---|---|
-| tsc | pass | 2.7 s |  |
-| eslint | pass | 1.8 s |  |
+| tsc | pass | 2.8 s |  |
+| eslint | pass | 2.0 s |  |
 | fixture lock | pass | 0.0 s |  |
-| vitest | pass | 8.1 s |  |
+| vitest | pass | 8.5 s |  |
 | build | pass | 1.8 s |  |
-| playwright | pass | 37.9 s |  |
+| playwright | pass | 39.6 s |  |
 
 ## Criteria
 
@@ -32,7 +32,7 @@
 | AC-09 | R-10 holds for generated event sequences | Property | M2 | passed | 3/3 | [vitest.json](vitest.json) |
 | AC-10 | Compaction evicts the right range and treats the placeholder 20 as unknown | Golden | M2 | passed | 4/4 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-11 | A sub-agent run builds its own ledger and the parent counts only the exchange | Golden | M2 | passed | 2/2 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
-| AC-12 | Credits, model, effort, request counts and switch markers match the golden files | Golden | M2 | passed | 11/11 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
+| AC-12 | Credits, model, effort, request counts and switch markers match the golden files | Golden | M2 | passed | 15/15 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-13 | A user manifest adds a block type and a bad manifest is rejected with a reason | Unit | M2 | passed | 16/16 | [vitest.json](vitest.json) |
 | AC-14 | A stub estimator changes token values and no UI code | Unit | M2 | passed | 3/3 | [vitest.json](vitest.json) |
 | AC-15 | Every secret in the secrets fixture is masked, and reveal returns the original | Unit | M3 | passed | 15/15 | [vitest.json](vitest.json) |
@@ -54,6 +54,6 @@
 
 ## Counts
 
-- Tests total: 192
+- Tests total: 196
 - Tests failed: 0
 - Tests without a criterion id: 10
