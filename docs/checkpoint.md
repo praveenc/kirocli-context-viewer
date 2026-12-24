@@ -5,7 +5,7 @@ Updated: 2026-12-24 18:40 UTC. Read this first when you resume. Then read `docs/
 ## State
 
 - **Released:** `v0.2.2` (PRs #31 and #32: the AC-22 limit is 130 ms on the CI runner, and the spec says so). `v0.2.1` is on bce02f1: PR #12 and the layout fixes, PRs #22 to #30. `v0.2.0` is on ad48507. `v0.1.0` is on 49d5f5c (M0 to M5, PRs #1 to #6).
-- **On `main` after v0.2.2:** nothing yet. Open work: issues #33 to #43 (label `code-review`) from a project review. T6.1 (M6 findings rules) waits for owner approval.
+- **On `main` after v0.2.2:** nothing yet. Open work: issues #33 to #51 (label `code-review`) from a project review and the owner's decisions on it. T6.1 (M6 findings rules) waits for owner approval.
 - **Layout bugs #13 to #21:** all fixed and closed, one PR per issue (one pair), merged in order:
 
 | Issue | PR | State | Test (tests/e2e/layout.spec.ts) | Decision |
@@ -35,7 +35,7 @@ Updated: 2026-12-24 18:40 UTC. Read this first when you resume. Then read `docs/
 
 ## Next step
 
-Fix issues #33 to #43, one branch and PR each, in issue order. Each fix adds its regression test, and the guard tests listed in the review report. The full review, the items that need an owner decision (S9, R1 to R9) and the guard test plan are in `/home/pchamart/shared/kiroom/reports/kirocli-context-viewer-project-review-2026-12-24.md`. Do not start on S9 or R1 to R9 before the owner decides. Issue bodies are in `tmp/review-issues/`.
+Fix issues #33 to #51, one branch and PR each, in issue order. Each fix adds its regression test, and the guard tests listed in the review report. The full review, the items that need an owner decision (S9, R1 to R9) and the guard test plan are in `/home/pchamart/shared/kiroom/reports/kirocli-context-viewer-project-review-2026-12-24.md`. The owner decided S9 and R1 to R9 (table in the report): they are issues #44 to #51. R2 and R5 need no change (D-79). Issue bodies are in `tmp/review-issues/`.
 
 The layout bugs #13 to #21 are fixed (table below) and released in v0.2.1.
 
