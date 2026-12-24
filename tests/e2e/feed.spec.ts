@@ -242,3 +242,15 @@ test("AC-12 ui a request count kiro-cli did not write is tagged derived (#39)", 
   await kcv.open(page, kcv.id("f02-tools"));
   for (const p of await page.locator('#turns td[data-col="requests"] [data-provenance]').evaluateAll((els) => els.map((e) => e.getAttribute("data-provenance")))) expect(p).toBe("reported");
 });
+
+test("AC-11 ui the sub-agent summary uses the weakest tag of its rows (#47)", async ({ page, kcv }) => {
+  await kcv.open(page, kcv.id("f03-subagent"));
+  await page.getByRole("button", { name: "Open run" }).first().click();
+  const view = page.locator(".drawer.fd-sub");
+  await expect(view.locator("tbody tr").first()).toBeVisible();
+  for (const [col, cell] of [["chars", 0], ["tokens", 1]] as const) {
+    const rows = await view.locator("tbody tr").evaluateAll((trs, i) => trs.map((tr) => tr.querySelectorAll("[data-provenance]")[i]?.getAttribute("data-provenance")), cell);
+    const want = rows.includes("estimated") ? "estimated" : rows.includes("derived") ? "derived" : "reported";
+    await expect(view.getByTestId(`subagent-${col}`).locator("[data-provenance]")).toHaveAttribute("data-provenance", want);
+  }
+});
