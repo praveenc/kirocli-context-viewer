@@ -50,6 +50,33 @@ export function scopeLabel(agent: string, id: string): string {
   return `${agent} (…${id.slice(-4)})`;
 }
 
+/**
+ * Fit an open picker list in the box that clips it (the Blocks panel or the column). It opens
+ * upwards when there is more room above, and its height is limited to the room it has.
+ */
+function place(d: HTMLDetailsElement): void {
+  const list = d.querySelector<HTMLElement>(".pick-list");
+  const head = d.querySelector("summary");
+  if (!list || !head) return;
+  let top = 0;
+  let bottom = window.innerHeight;
+  for (let a = d.parentElement; a; a = a.parentElement) {
+    if (getComputedStyle(a).overflowY === "visible") continue;
+    const b = a.getBoundingClientRect();
+    top = Math.max(top, b.top);
+    bottom = Math.min(bottom, b.bottom);
+  }
+  const s = head.getBoundingClientRect();
+  const below = bottom - s.bottom - 6;
+  const above = s.top - top - 6;
+  list.classList.remove("up");
+  list.style.maxHeight = "";
+  const need = list.offsetHeight;
+  const up = need > below && above > below;
+  list.classList.toggle("up", up);
+  list.style.maxHeight = `${Math.max(80, Math.floor(Math.min(need, up ? above : below)))}px`;
+}
+
 /** Close every open picker in `root` except `keep`. Older browsers ignore the shared `name`. */
 function closePicks(root: HTMLElement, keep?: Element | null): void {
   for (const d of root.querySelectorAll<HTMLDetailsElement>("details.pick[open]")) if (d !== keep) d.open = false;
@@ -71,7 +98,9 @@ export function Filters({ shown, total }: { shown: number; total: number }): JSX
     };
     const onToggle = (e: Event): void => {
       const d = e.target as HTMLDetailsElement;
-      if (d.open) closePicks(root, d);
+      if (!d.open) return;
+      closePicks(root, d);
+      place(d);
     };
     document.addEventListener("pointerdown", onDown);
     root.addEventListener("keydown", onKey);
