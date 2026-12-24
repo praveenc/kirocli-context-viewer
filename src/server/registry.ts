@@ -1,5 +1,6 @@
 // One follower per watched session: tailers for the main trace and each child file, one ledger,
 // and the stream clients. The first load reads the file in chunks and reports progress.
+import { randomBytes } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { closeSync, fstatSync, openSync, readSync } from "node:fs";
 import type { ServerResponse } from "node:http";
@@ -28,7 +29,7 @@ interface Client {
   sentChild?: Map<string, string>;
 }
 
-function write(res: ServerResponse, event: string, data: unknown, id?: number): void {
+function write(res: ServerResponse, event: string, data: unknown, id?: string): void {
   res.write(`${id !== undefined ? `id: ${id}\n` : ""}event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
 }
 
@@ -47,6 +48,11 @@ export class Follower extends EventEmitter {
   private sent!: Sent;
   private last!: LedgerView;
   seq = 0;
+  /**
+   * Changes on every rebuild and every server start. Event ids are "<incarnation>.<seq>", so a
+   * client can only resume against the same ledger it last saw; any other id gets a snapshot.
+   */
+  private incarnation = "";
   private ring: { seq: number; delta: unknown }[] = [];
   private readonly clients = new Set<Client>();
   private main: Tailer | undefined;
@@ -73,6 +79,11 @@ export class Follower extends EventEmitter {
     this.st = createLedger({ manifest: this.manifest, session: readSessionMeta(this.entry.dir, this.fs), toolOutputs: listToolOutputs(this.entry.dir, this.fs) });
     this.last = view(this.st);
     this.sent = remember(this.last);
+    this.incarnation = randomBytes(6).toString("hex");
+  }
+
+  private eid(seq = this.seq): string {
+    return `${this.incarnation}.${seq}`;
   }
 
   /** Load the files and start watching. Resolves when the first load is complete. */
@@ -189,7 +200,7 @@ export class Follower extends EventEmitter {
       if (this.ring.length > RING) this.ring.shift();
       for (const c of this.clients) {
         if (c.sub) this.sendChild(c, false);
-        else write(c.res, "delta", d, d.seq);
+        else write(c.res, "delta", d, this.eid(d.seq));
       }
     }
     this.emit("flush", this.seq);
@@ -226,7 +237,7 @@ export class Follower extends EventEmitter {
   private broadcastSnapshot(): void {
     for (const c of this.clients) {
       if (c.sub) this.sendChild(c, true);
-      else write(c.res, "snapshot", this.snapshot(), this.seq);
+      else write(c.res, "snapshot", this.snapshot(), this.eid());
     }
   }
 
@@ -251,7 +262,7 @@ export class Follower extends EventEmitter {
     const summary = this.last.subLedgers.find((s) => s.subExecutionId === id) ?? null;
     if (full || !c.sentChild) {
       c.sentChild = new Map(blocks.map((b) => [b.id, JSON.stringify(b)]));
-      write(c.res, "snapshot", { subExecutionId: id, summary, blocks, seq: this.seq, manifestVersion: this.manifest.version }, this.seq);
+      write(c.res, "snapshot", { subExecutionId: id, summary, blocks, seq: this.seq, manifestVersion: this.manifest.version }, this.eid());
       return;
     }
     const added: Block[] = [];
@@ -267,11 +278,11 @@ export class Follower extends EventEmitter {
     }
     const removed = [...c.sentChild.keys()].filter((k) => !seen.has(k));
     for (const k of removed) c.sentChild.delete(k);
-    if (added.length || updated.length || removed.length) write(c.res, "delta", { seq: this.seq, added, updated, evicted: [], removed, summary }, this.seq);
+    if (added.length || updated.length || removed.length) write(c.res, "delta", { seq: this.seq, added, updated, evicted: [], removed, summary }, this.eid());
   }
 
   /** Attach a stream client. `lastEventId` resumes from a delta still in the ring. */
-  attach(res: ServerResponse, opts: { lastEventId?: number; sub?: string } = {}): void {
+  attach(res: ServerResponse, opts: { lastEventId?: string; sub?: string } = {}): void {
     if (this.graceTimer) {
       clearTimeout(this.graceTimer);
       this.graceTimer = undefined;
@@ -288,12 +299,13 @@ export class Follower extends EventEmitter {
       this.sendChild(c, true);
       return;
     }
-    const from = opts.lastEventId;
+    const m = /^([0-9a-f]{12})\.(\d{1,12})$/.exec(opts.lastEventId ?? "");
+    const from = m && m[1] === this.incarnation ? Number(m[2]) : undefined;
     if (from !== undefined && from <= this.seq && this.ring.length && from >= this.ring[0]!.seq - 1) {
-      for (const r of this.ring) if (r.seq > from) write(res, "delta", r.delta, r.seq);
+      for (const r of this.ring) if (r.seq > from) write(res, "delta", r.delta, this.eid(r.seq));
       return;
     }
-    write(res, "snapshot", this.snapshot(), this.seq);
+    write(res, "snapshot", this.snapshot(), this.eid());
   }
 
   private detach(c: Client): void {
