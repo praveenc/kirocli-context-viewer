@@ -1,5 +1,6 @@
-// The startup budget (FR-11, R-6): every always-on block in the window, largest first. Before the
-// session has an always-on split, an earlier session's split is offered as a labeled preview.
+// The startup budget (FR-11, R-6): every always-on block with its size at the first anchor after the
+// always-on split, largest first. Before that anchor, the current always-on blocks are shown, and an
+// earlier session's split is offered as a labeled preview.
 import { useEffect, useRef, useState, type JSX } from "react";
 import type { Block, Provenance } from "../../core/types.js";
 import { fetchPreview, type Preview } from "../lib/api.js";
@@ -36,7 +37,8 @@ export function StartupBudget(): JSX.Element | null {
     );
   }, [sessionId, needsPreview]);
   if (!data) return null;
-  const rows = data.blocks.filter((b) => b.group === "always-on" && b.inWindow && b.scope === "main").sort(byTokens);
+  const source = data.startup ? data.startup.blocks : data.blocks;
+  const rows = source.filter((b) => b.group === "always-on" && b.inWindow && b.scope === "main").sort(byTokens);
   const chars = rows.reduce((s, b) => s + b.chars, 0);
   const tokens = rows.reduce((s, b) => s + b.tokens, 0);
   const pct = rows.reduce((s, b) => s + b.pctOfWindow, 0);
@@ -44,6 +46,11 @@ export function StartupBudget(): JSX.Element | null {
   const preview = needsPreview ? mine?.preview : null;
   return (
     <Panel title="Startup budget" id="startup">
+      <p className="muted" data-testid="startup-basis">
+        {data.startup
+          ? `Sizes at the first anchor after the always-on split (turn ${data.startup.turnIndex}). Later turns can change these figures.`
+          : "Current sizes. The first anchor with an always-on split has not arrived yet."}
+      </p>
       {rows.length === 0 ? (
         <p className="muted">No always-on blocks yet.</p>
       ) : (

@@ -192,3 +192,18 @@ test("AC-12 ui turns show credits, model, effort and requests, and the timeline 
   await expect(page.locator('[data-testid="turn-row"][data-turn="1"] [data-col="credits"]')).toHaveText(fmtCredits(0.85));
   await expect(page.locator('[data-testid="turn-row"][data-turn="1"] [data-col="tools"]')).toContainText("pass");
 });
+
+test("AC-27 the startup budget shows the first-anchor sizes after later turns change them", async ({ page, kcv }) => {
+  const { BUILTIN } = await import("../../src/core/manifest/index.js");
+  const { loadSessionDir } = await import("../../src/core/ledger/load.js");
+  const { view } = await import("../../src/core/ledger/ledger.js");
+  const { fixtureDir } = await import("../helpers/live-writer.js");
+  const v = view(loadSessionDir(fixtureDir("f04-compaction"), { manifest: BUILTIN }));
+  const want = v.startup!.blocks.reduce((a, b) => a + b.tokens, 0);
+  const endNow = v.blocks.filter((b) => b.inWindow && b.group === "always-on").reduce((a, b) => a + b.tokens, 0);
+  await kcv.open(page, kcv.id("f04-compaction"));
+  const total = page.getByTestId("startup-total");
+  await expect(total).toContainText(Math.round(want).toLocaleString("en-US"));
+  await expect(total).not.toContainText(Math.round(endNow).toLocaleString("en-US"));
+  await expect(page.getByTestId("startup-basis")).toContainText("first anchor");
+});
