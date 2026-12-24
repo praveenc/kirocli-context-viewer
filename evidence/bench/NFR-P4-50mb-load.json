@@ -1,7 +1,7 @@
 {
   "requirement": "NFR-P4",
   "bytes": 52428800,
-  "loadMs": 736,
+  "loadMs": 702,
   "thresholdMs": 3000,
   "states": [
     "Connecting",
@@ -10,10 +10,9 @@
     "Loading 48%",
     "Loading 72%",
     "Loading 88%",
-    "Loading 96%",
     "Loading 100%",
     "Idle: the session is not writing"
   ],
   "pass": true,
-  "date": "2026-12-24T19:57:29.719Z"
+  "date": "2026-12-24T20:05:23.831Z"
 }
