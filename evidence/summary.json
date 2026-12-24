@@ -1,7 +1,7 @@
 {
   "title": "kirocli-context-viewer verification summary",
-  "date": "2026-12-24T16:53:30.463Z",
-  "commit": "ab1e07db6e626a2bcacd29c92f9efd5e0ea75b25",
+  "date": "2026-12-24T17:07:36.200Z",
+  "commit": "aba327f2b2d63cf81a2303d42be58a628c68a700",
   "node": "v24.18.0",
   "scope": "all",
   "ok": true,
@@ -9,37 +9,37 @@
     {
       "name": "tsc",
       "ok": true,
-      "ms": 2676,
+      "ms": 2709,
       "note": ""
     },
     {
       "name": "eslint",
       "ok": true,
-      "ms": 1900,
+      "ms": 1820,
       "note": ""
     },
     {
       "name": "fixture lock",
       "ok": true,
-      "ms": 10,
+      "ms": 11,
       "note": ""
     },
     {
       "name": "vitest",
       "ok": true,
-      "ms": 8117,
+      "ms": 7978,
       "note": ""
     },
     {
       "name": "build",
       "ok": true,
-      "ms": 1912,
+      "ms": 1809,
       "note": ""
     },
     {
       "name": "playwright",
       "ok": true,
-      "ms": 67071,
+      "ms": 75820,
       "note": ""
     }
   ],
@@ -386,8 +386,8 @@
       "milestone": "M4",
       "required": true,
       "result": "passed",
-      "passed": 5,
-      "total": 5,
+      "passed": 6,
+      "total": 6,
       "evidence": [
         "playwright.json"
       ]
@@ -447,7 +447,7 @@
     }
   ],
   "counts": {
-    "testsTotal": 206,
+    "testsTotal": 207,
     "testsFailed": 0,
     "testsWithoutCriterionId": 10
   }

@@ -6,7 +6,7 @@ Updated: 2026-12-24 17:10 UTC. Read this first when you resume. Then read `docs/
 
 - **Released:** `v0.2.0` (tag on ad48507, GitHub release published). `v0.1.0` is on 49d5f5c (M0 to M5, PRs #1 to #6).
 - **On `main` after v0.2.0:** PR #12, one filter picker open at a time (D-67). It is not in a release yet.
-- **Open work:** layout bugs #13 to #21. In progress, one PR per issue, merged in order:
+- **Layout bugs #13 to #21:** all fixed and closed, one PR per issue (one pair), merged in order:
 
 | Issue | PR | State | Test (tests/e2e/layout.spec.ts) | Decision |
 |---|---|---|---|---|
@@ -17,8 +17,8 @@ Updated: 2026-12-24 17:10 UTC. Read this first when you resume. Then read `docs/
 | #18 | #26 | merged | AC-20 Open run button does not cover the title | D-72 |
 | #19 | #27 | merged | AC-20 every picker option can be seen and clicked | D-73 |
 | #20 | #28 | merged | AC-12 every turn label is complete | D-74 |
-| #21 | #29 | open | AC-12 a wide table shows a shadow at the hidden side | D-75 |
-- `npm run verify` exits 0 with all 30 criteria, 197 tests.
+| #21 | #29 | merged | AC-12 a wide table shows a shadow at the hidden side | D-75 |
+- `npm run verify` exits 0 with all 30 criteria, 207 tests.
 - `main` is the only branch. Rebase merges only, and head branches are deleted after merge (D-55). The ruleset `main-only` blocks deletion and force pushes to `main`.
 
 ### Work done after v0.1.0
@@ -34,7 +34,11 @@ Updated: 2026-12-24 17:10 UTC. Read this first when you resume. Then read `docs/
 
 ## Next step
 
-Fix issues #13 to #21 (layout bugs). The seed prompt is `~/projects/kirocli-context-viewer/docs/prompts/03-layout-fixes-prompt.md`. After the fixes merge, cut `v0.2.1` (it also ships PR #12).
+Release `v0.2.1` (PR #30: permanent layout test, refreshed screenshots, version 0.2.1). It ships PRs #12 and #22 to #29. After it merges: tag `v0.2.1` on the merged commit and publish the release (notes in `tmp/release-notes-0.2.1.md`).
+
+After the fixes, the layout audit (`tmp/audit/`) reports no page-hscroll, sibling-overlap or text-spill findings. Only the known float-offscreen noise remains (virtual rows, and open pickers below the fold at 1024 px where the page scrolls).
+
+Open point: the AC-22 drill-down bench (100 ms limit) failed on the CI runner 6 times during this work (100.7 to 107.8 ms), and passed on re-run each time. Locally it is 63 to 92 ms. A/B runs found no cause in the layout changes. The owner decides whether to keep the limit for CI.
 
 ### Layout bugs (issues #13 to #21)
 
@@ -64,7 +68,7 @@ Audit material (git-ignored, local only):
 |---|---|
 | Spec, plan, tasks | `docs/spec.md`, `docs/plan.md`, `docs/tasks.md` |
 | Reducer contract (part of the spec) | `docs/ledger-contract.md` |
-| Decisions D-01 to D-67 | `docs/decisions.md` (the copy in `~/projects/kirocli-context-viewer/docs/` is a symlink) |
+| Decisions D-01 to D-76 | `docs/decisions.md` (the copy in `~/projects/kirocli-context-viewer/docs/` is a symlink) |
 | Store field names (the only place) | `src/core/adapter/kiro3.ts`, `session.ts`, `content.ts` |
 | Ledger reducer and view | `src/core/ledger/ledger.ts` |
 | Server | `src/server/app.ts`, `registry.ts`, `guards.ts` |
