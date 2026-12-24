@@ -1,7 +1,7 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-24T19:46:26.014Z
-- Commit: e2201b1f5584fa14f6d5848721794a239fed7d8f
+- Date: 2026-12-24T19:53:04.680Z
+- Commit: 23992885a01c1ec05c03140af5e26ae0b2df329e
 - Node: v24.18.0
 - Scope: all (30 criteria required)
 - Overall: PASS
@@ -10,18 +10,18 @@
 
 | Step | Result | Duration | Note |
 |---|---|---|---|
-| tsc | pass | 2.7 s |  |
+| tsc | pass | 2.9 s |  |
 | eslint | pass | 1.9 s |  |
 | fixture lock | pass | 0.0 s |  |
 | vitest | pass | 8.1 s |  |
 | build | pass | 1.6 s |  |
-| playwright | pass | 78.7 s |  |
+| playwright | pass | 78.2 s |  |
 
 ## Criteria
 
 | Id | Criterion | Check | Milestone | Result | Tests | Evidence |
 |---|---|---|---|---|---|---|
-| AC-01 | Discovery lists every fixture session and marks the live one | Unit | M1 | passed | 12/12 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
+| AC-01 | Discovery lists every fixture session and marks the live one | Unit | M1 | passed | 13/13 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-02 | A lease that names a dead pid does not mark a session live | Unit | M1 | passed | 6/6 | [vitest.json](vitest.json) |
 | AC-03 | The tailer yields the same events for every chunking of the same bytes | Property | M1 | passed | 3/3 | [vitest.json](vitest.json) |
 | AC-04 | A truncated file resets the tailer without a crash or a duplicate | Unit | M1 | passed | 4/4 | [vitest.json](vitest.json) |
@@ -38,7 +38,7 @@
 | AC-15 | Every secret in the secrets fixture is masked, and reveal returns the original | Unit | M3 | passed | 16/16 | [vitest.json](vitest.json) |
 | AC-16 | The server refuses a foreign Host, a cross-site request and a traversal path, and binds only 127.0.0.1 | Integration | M3 | passed | 11/11 | [vitest.json](vitest.json) |
 | AC-17 | A run over a fixture store changes no byte and no mtime in it, and the tool writes no file that holds fixture content | Integration | M3 | passed | 2/2 | [vitest.json](vitest.json) |
-| AC-18 | An appended line reaches a stream client in 200 ms or less at p95 | Bench | M3 | passed | 7/7 | [vitest.json](vitest.json), [bench/AC-18-stream-latency.json](bench/AC-18-stream-latency.json) |
+| AC-18 | An appended line reaches a stream client in 200 ms or less at p95 | Bench | M3 | passed | 6/6 | [vitest.json](vitest.json), [bench/AC-18-stream-latency.json](bench/AC-18-stream-latency.json) |
 | AC-19 | The live view shows a new block after an append with no reload | End-to-end | M4 | passed | 1/1 | [playwright.json](playwright.json) |
 | AC-20 | Filters by type, status, turn and scope show the right rows and leave the totals unchanged | End-to-end | M4 | passed | 8/8 | [playwright.json](playwright.json) |
 | AC-21 | Largest consumers shows 5, then 20, in the right order | End-to-end | M4 | passed | 1/1 | [playwright.json](playwright.json) |
@@ -50,10 +50,10 @@
 | AC-27 | The startup budget lists every always-on block of the golden session with the right sizes | End-to-end | M4 | passed | 12/12 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
 | AC-28 | kcv doctor reports unknown types and missing fields for the drift fixture and prints no content | Integration | M1 | passed | 4/4 | [vitest.json](vitest.json) |
 | AC-29 | The activity feed shows pass, fail and denied tool calls, a skill load, a steering inclusion and a sub-agent run for the golden session | End-to-end | M4 | passed | 1/1 | [playwright.json](playwright.json) |
-| AC-30 | Type check, lint and the dependency rule (src/core imports neither src/server nor src/web) pass | Static | M0 | passed | 10/10 | [vitest.json](vitest.json) |
+| AC-30 | Type check, lint and the dependency rule (src/core imports neither src/server nor src/web) pass | Static | M0 | passed | 13/13 | [vitest.json](vitest.json) |
 
 ## Counts
 
-- Tests total: 230
+- Tests total: 233
 - Tests failed: 0
 - Tests without a criterion id: 10
