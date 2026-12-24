@@ -30,6 +30,7 @@ button.top-item:hover { background: #f5f6fb; }
 .top-item .rank { color: var(--ink-3); text-align: right; }
 .top-item .name { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; }
 .top-item .name > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.top-item .name > .type-badge { flex: none; }
 .top-item .r { text-align: right; font-variant-numeric: tabular-nums; }
 .top-foot { margin-top: 8px; }
 #top { flex: none; }

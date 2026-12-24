@@ -105,3 +105,36 @@ test("AC-26 ui long names in the window legend do not overlap their counts (#16)
     }
   }
 });
+
+/** Type badges whose icon is squeezed or drawn over the text next to it. */
+function squeezedIcons(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>(".type-badge")].flatMap((b) => {
+      const icon = b.querySelector(".type-icon")!.getBoundingClientRect();
+      if (icon.height === 0) return [];
+      const svg = b.querySelector(".type-icon svg")!.getBoundingClientRect();
+      const next = b.nextElementSibling?.getBoundingClientRect();
+      const where = `${b.closest("[id]")?.id ?? "?"} "${b.parentElement!.textContent!.trim().slice(0, 30)}"`;
+      if (icon.width + 0.5 < svg.width) return [`${where}: icon ${icon.width.toFixed(1)} px < svg ${svg.width} px`];
+      if (next && next.width > 0 && Math.abs(next.top - svg.top) < svg.height && svg.right > next.left + 0.5) return [`${where}: icon over text by ${(svg.right - next.left).toFixed(1)} px`];
+      return [];
+    }),
+  );
+}
+
+test("AC-26 ui type icons keep their width and are not drawn over titles (#17)", async ({ page, kcv }) => {
+  test.setTimeout(120_000);
+  for (const w of WIDTHS) {
+    await size(page, w);
+    for (const f of ["f02-tools", "f03-subagent", "f09-secrets"]) {
+      await page.goto("about:blank");
+      await kcv.open(page, kcv.id(f));
+      expect(await squeezedIcons(page), `${f} at ${w} px`).toEqual([]);
+    }
+    // The drill-down of a block.
+    await page.locator("[data-block]").first().click();
+    await expect(page.locator(".drawer")).toBeVisible();
+    expect(await squeezedIcons(page), `drill-down at ${w} px`).toEqual([]);
+    await page.keyboard.press("Escape");
+  }
+});
