@@ -1,21 +1,21 @@
 {
   "title": "kirocli-context-viewer verification summary",
-  "date": "2026-12-24T19:53:04.680Z",
-  "commit": "23992885a01c1ec05c03140af5e26ae0b2df329e",
+  "date": "2026-12-24T19:58:37.204Z",
+  "commit": "5830cd2d67dd2c9662d1596f2a7179a2f08add2b",
   "node": "v24.18.0",
   "scope": "all",
-  "ok": true,
+  "ok": false,
   "steps": [
     {
       "name": "tsc",
-      "ok": true,
-      "ms": 2876,
-      "note": ""
+      "ok": false,
+      "ms": 2746,
+      "note": "exit 2"
     },
     {
       "name": "eslint",
       "ok": true,
-      "ms": 1899,
+      "ms": 1915,
       "note": ""
     },
     {
@@ -27,19 +27,19 @@
     {
       "name": "vitest",
       "ok": true,
-      "ms": 8120,
+      "ms": 8112,
       "note": ""
     },
     {
       "name": "build",
       "ok": true,
-      "ms": 1559,
+      "ms": 1598,
       "note": ""
     },
     {
       "name": "playwright",
       "ok": true,
-      "ms": 78249,
+      "ms": 78049,
       "note": ""
     }
   ],
@@ -130,8 +130,8 @@
       "milestone": "M2",
       "required": true,
       "result": "passed",
-      "passed": 12,
-      "total": 12,
+      "passed": 13,
+      "total": 13,
       "evidence": [
         "vitest.json",
         "playwright.json"
@@ -439,7 +439,7 @@
       "check": "Static",
       "milestone": "M0",
       "required": true,
-      "result": "passed",
+      "result": "failed",
       "passed": 13,
       "total": 13,
       "evidence": [
@@ -448,7 +448,7 @@
     }
   ],
   "counts": {
-    "testsTotal": 233,
+    "testsTotal": 234,
     "testsFailed": 0,
     "testsWithoutCriterionId": 10
   }
