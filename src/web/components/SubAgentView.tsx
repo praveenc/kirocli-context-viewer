@@ -5,7 +5,7 @@ import { useEffect, useRef, type JSX } from "react";
 import { closeSub, go } from "../lib/api.js";
 import { fmtCredits, fmtInt, fmtTokens, STATUS_LABEL } from "../lib/format.js";
 import { getState, typeOf, useStore } from "../lib/store.js";
-import { Num, TypeBadge } from "./common.js";
+import { Num, Prov, TypeBadge } from "./common.js";
 import { Icon } from "./Icon.js";
 import "./feed.css";
 
@@ -51,7 +51,7 @@ function Body({ subId }: { subId: string }): JSX.Element {
           <dd>{summary ? <Num value={fmtTokens(summary.tokens)} p="estimated" /> : "—"}</dd>
         </dl>
         <p className="note" data-testid="subagent-note">
-          kiro-cli records no context figure and no credits for a sub-agent run, so every number here is an estimate and there is no window gauge. Credits spent by all sub-agent runs of this session are one total: {data?.credits ? fmtCredits(data.credits.delegated) : "unknown"} delegated.
+          kiro-cli records no context figure and no credits for a sub-agent run, so every number here is an estimate and there is no window gauge. Credits spent by all sub-agent runs of this session are one total: {data?.credits ? <>{fmtCredits(data.credits.delegated)} <Prov p="reported" compact /></> : "unknown"} delegated.
         </p>
         {blocks.length === 0 ? (
           <p className="muted">{sub?.id === subId && summary ? "This run has no blocks." : "Loading the run…"}</p>

@@ -3,7 +3,8 @@ import type { JSX } from "react";
 import type { Block } from "../../core/types.js";
 import { fmtPct, fmtTokens } from "../lib/format.js";
 import { getState, setState, typeOf, useStore } from "../lib/store.js";
-import { Num, Panel, Prov, TypeBadge } from "./common.js";
+import { Num, Panel, Prov, TypeBadge, weakest } from "./common.js";
+import type { Provenance } from "../../core/types.js";
 
 interface Seg {
   type: string;
@@ -11,13 +12,15 @@ interface Seg {
   chars: number;
   blocks: number;
   overCounted: boolean;
+  prov: Provenance;
 }
 
 export function segments(blocks: Block[], overCounted: Set<string>): Seg[] {
   const by = new Map<string, Seg>();
   for (const b of blocks) {
     if (!b.inWindow || b.scope !== "main") continue;
-    const s = by.get(b.type) ?? { type: b.type, tokens: 0, chars: 0, blocks: 0, overCounted: false };
+    const s = by.get(b.type) ?? { type: b.type, tokens: 0, chars: 0, blocks: 0, overCounted: false, prov: "reported" as Provenance };
+    s.prov = weakest([s.prov, b.provenance.tokens]);
     s.tokens += b.tokens;
     s.chars += b.chars;
     s.blocks += 1;
@@ -43,6 +46,8 @@ export function WindowBar(): JSX.Element | null {
   const segs = segments(data.blocks, over);
   const size = w.sizeTokens || 1;
   const free = Math.max(0, size - w.usedTokens);
+  // kiro-cli's own percentage when known; after a compaction, the viewer's estimate until the next one.
+  const usageProv: Provenance = w.usageKnown ? "reported" : "estimated";
   return (
     <Panel
       title="Context window"
@@ -57,6 +62,9 @@ export function WindowBar(): JSX.Element | null {
         <span className="big" data-testid="usage-pct">
           {fmtPct(w.usagePercentage)}
         </span>
+        <span data-testid="usage-prov">
+          <Prov p={usageProv} />
+        </span>
         <span className="kv">
           <span className="k">Used</span>
           <span className="v">
@@ -65,7 +73,9 @@ export function WindowBar(): JSX.Element | null {
         </span>
         <span className="kv">
           <span className="k">Free</span>
-          <span className="v">{fmtTokens(free)} tokens</span>
+          <span className="v">
+            <Num value={fmtTokens(free)} p={w.usedProvenance} unit="tokens" />
+          </span>
         </span>
         <span className="kv">
           <span className="k">Usage figure</span>
@@ -78,7 +88,7 @@ export function WindowBar(): JSX.Element | null {
           </span>
         )}
       </div>
-      <div className="wbar" role="img" aria-label={`Context window ${fmtPct(w.usagePercentage)} used`} data-testid="window-bar">
+      <div className="wbar" role="img" aria-label={`Context window ${fmtPct(w.usagePercentage)} used, ${usageProv}`} data-testid="window-bar">
         {segs.map((s) => {
           const def = typeOf(types, s.type);
           const pct = (s.tokens / size) * 100;
@@ -114,7 +124,7 @@ export function WindowBar(): JSX.Element | null {
                 <TypeBadge def={def} />
               </span>
               <span className="n">
-                {fmtTokens(s.tokens)} · {fmtPct((s.tokens / size) * 100)}
+                {fmtTokens(s.tokens)} · {fmtPct((s.tokens / size) * 100)} <Prov p={s.prov} compact />
               </span>
               {s.overCounted && <span className="over" title="The viewer counted more characters than kiro-cli reported for this category; the blocks are scaled down to kiro-cli's figure.">over-counted</span>}
             </button>

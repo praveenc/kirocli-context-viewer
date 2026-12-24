@@ -46,20 +46,20 @@ export function Credits(): JSX.Element | null {
       </span>
       <span className="kv">
         <span className="k">Main</span>
-        <span className="v">{fmtCredits(c?.main)}</span>
+        <span className="v">{fmtCredits(c?.main)} {c && <Prov p="reported" compact />}</span>
       </span>
       <span className="kv">
         <span className="k">Delegated</span>
-        <span className="v">{fmtCredits(c?.delegated)}</span>
+        <span className="v">{fmtCredits(c?.delegated)} {c && <Prov p="reported" compact />}</span>
       </span>
       <span className="kv">
         <span className="k">Auxiliary</span>
-        <span className="v">{fmtCredits(c?.auxiliary)}</span>
+        <span className="v">{fmtCredits(c?.auxiliary)} {c && <Prov p="reported" compact />}</span>
       </span>
       {last && (
         <span className="kv">
           <span className="k">Last turn</span>
-          <span className="v">{fmtCredits(last.credits)}</span>
+          <span className="v">{fmtCredits(last.credits)} {last.credits !== null && <Prov p="reported" compact />}</span>
         </span>
       )}
     </div>
@@ -130,8 +130,8 @@ export function Picker(): JSX.Element | null {
                 </td>
                 <td className="mono">{s.workspace}</td>
                 <td>{fmtAgo(s.lastActivity)}</td>
-                <td className="r">{s.contextPct === null ? "—" : fmtPct(s.contextPct)}</td>
-                <td className="r">{fmtCredits(s.credits?.total)}</td>
+                <td className="r">{s.contextPct === null ? "—" : <>{fmtPct(s.contextPct)} <Prov p="reported" compact /></>}</td>
+                <td className="r">{s.credits ? <>{fmtCredits(s.credits.total)} <Prov p="reported" compact /></> : fmtCredits(null)}</td>
               </tr>
             ))}
           </tbody>

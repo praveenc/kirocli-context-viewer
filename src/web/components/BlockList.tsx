@@ -5,7 +5,7 @@ import type { Block } from "../../core/types.js";
 import { closeSub, go, openSub } from "../lib/api.js";
 import { fmtPct, fmtTokens, STATUS_LABEL } from "../lib/format.js";
 import { filterBlocks, getState, typeOf, useStore } from "../lib/store.js";
-import { Num, Panel, TypeBadge } from "./common.js";
+import { Num, Panel, Prov, TypeBadge } from "./common.js";
 import { Filters } from "./Filters.js";
 import "./list.css";
 
@@ -172,8 +172,8 @@ export function BlockList(): JSX.Element | null {
                   <span role="gridcell" className="r">
                     <Num value={fmtTokens(b.tokens)} p={b.provenance.tokens} />
                   </span>
-                  <span role="gridcell" className="r">{isSub ? "—" : fmtPct(b.pctOfWindow)}</span>
-                  <span role="gridcell" className="r">{fmtPct(b.pctOfUsed)}</span>
+                  <span role="gridcell" className="r">{isSub ? "—" : <>{fmtPct(b.pctOfWindow)} <Prov p={b.provenance.tokens} compact /></>}</span>
+                  <span role="gridcell" className="r">{fmtPct(b.pctOfUsed)} <Prov p={b.provenance.tokens} compact /></span>
                   <span role="gridcell" className="r">{b.turnIndex ?? "—"}</span>
                   <span role="gridcell" className="scope">{b.scope === "main" ? "main" : b.scope.agent}</span>
                 </div>
