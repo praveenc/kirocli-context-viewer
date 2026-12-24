@@ -2,6 +2,7 @@
 // Stream events are queued and applied once per animation frame (T4.1).
 import { useSyncExternalStore } from "react";
 import { EMPTY_BROWSE, type BrowseFilters } from "./sessions.js";
+import { setNumberStyle, type NumberStyle } from "./format.js";
 import type {
   ActivityItem,
   Block,
@@ -76,7 +77,11 @@ export interface State {
   pickerOpen: boolean;
   /** Filters of the session list (FR-1). Kept in memory only. */
   browse: BrowseFilters;
+  /** How token and character counts are shown. A display preference, kept in localStorage (D-63). */
+  numberStyle: NumberStyle;
 }
+
+const NUMBER_STYLE_KEY = "kcv.numberStyle";
 
 let state: State = {
   sessions: [],
@@ -86,7 +91,30 @@ let state: State = {
   filters: EMPTY_FILTERS,
   pickerOpen: false,
   browse: EMPTY_BROWSE,
+  numberStyle: initialNumberStyle(),
 };
+
+function initialNumberStyle(): NumberStyle {
+  let v: string | null = null;
+  try {
+    v = globalThis.localStorage?.getItem(NUMBER_STYLE_KEY) ?? null;
+  } catch {
+    /* storage can be blocked; the default applies */
+  }
+  const s: NumberStyle = v === "compact" ? "compact" : "full";
+  setNumberStyle(s);
+  return s;
+}
+
+export function chooseNumberStyle(s: NumberStyle): void {
+  setNumberStyle(s);
+  try {
+    globalThis.localStorage?.setItem(NUMBER_STYLE_KEY, s);
+  } catch {
+    /* the choice still applies until the page reloads */
+  }
+  setState({ numberStyle: s });
+}
 
 const listeners = new Set<() => void>();
 
