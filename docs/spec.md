@@ -174,6 +174,7 @@ The ledger is the viewer's estimate. Anchors are kiro-cli's own numbers. The vie
 |---|---|
 | Session credits, live | Latest `creditSplit`: `main`, `delegated`, `auxiliary` and their sum |
 | Turn credits | `usage_summary.promptTurnSummaries[].usage`. An empty list shows "unknown" |
+| Request credits | The rise of `creditSplit.main` between two model requests (derived). kiro-cli writes a cumulative `creditSplit` right before each `contextUsage`. A request with no `creditSplit` before it shows "unknown" |
 | Sub-agent credits | `creditSplit.delegated` as one session total. The UI states that no per-child value exists |
 | Session model | `session.json.modelId` and `effortLevel` |
 | Response model | `assistant.reasoningModelId` with `qdev::` removed |
@@ -197,7 +198,7 @@ The ledger is the viewer's estimate. Anchors are kiro-cli's own numbers. The vie
 | FR-10 | Show a live activity feed: tool calls with pass, fail and denied status, skill loads, steering inclusions, hooks, sub-agent starts and ends, compactions |
 | FR-11 | Show a startup budget: every always-on component with its size at the first anchor |
 | FR-12 | Show credits, model, effort and request count for the session and each turn, and the model for each sub-agent run |
-| FR-13 | Show a timeline of the context percentage per model request with turn, compaction and switch markers |
+| FR-13 | Show a timeline of the context percentage per model request with turn, compaction and switch markers, and the credits of each request |
 | FR-14 | Show each sub-agent run as its own ledger, linked from the parent block |
 | FR-15 | Show evicted blocks on request, visually distinct from in-window blocks |
 | FR-16 | Provide `kcv doctor`: a read-only check of the local store that reports schema drift without printing content |

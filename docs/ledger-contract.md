@@ -200,6 +200,7 @@ Evicted blocks show 0 tokens and 0 percent and keep their chars.
 
 - Session credits: the latest `creditSplit` value `{main, delegated, auxiliary}`; `total` is their sum. `null` before the first one.
 - Turn credits: the sum of `usage` over `promptTurnSummaries[]` with `unit: credit`. An empty or missing list gives `null`.
+- Request credits: each usage point carries `credits`, the rise of `creditSplit.main` since the previous point (rounded to 6 decimals, never below 0). With no `creditSplit` since the previous point it is `null`. A `creditSplit` that no point follows before the `usage_summary` adds its rise to the last point of that turn.
 - Model normalization: drop text up to and including the last `::`, trim, lower-case, replace runs of spaces with `-`, replace `-` between two digits with `.`.
 - Session model: normalized `session.json.modelId`. Effort: `effortLevel`. Agent: `agentMode`.
 - Turn model: the first normalized `reasoningModelId` in the turn (main scope), else the previous turn's, else the session model.

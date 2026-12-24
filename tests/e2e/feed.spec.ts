@@ -197,6 +197,29 @@ test("AC-12 ui turns show credits, model, effort and requests, and the timeline 
   await expect(page.locator('[data-testid="turn-row"][data-turn="1"] [data-col="tools"]')).toContainText("pass");
 });
 
+test("AC-12 ui the timeline shows the credits of each model request, and they add up to the turn credits", async ({ page, kcv }) => {
+  await kcv.open(page, kcv.id("f08-switch"));
+  const g = golden("f08-switch");
+  await expect(page.getByTestId("credit-strip")).toBeVisible();
+  await expect(page.getByTestId("credit-legend").locator("[data-provenance]")).toHaveAttribute("data-provenance", "derived");
+  const bars = page.getByTestId("credit-bar");
+  await expect(bars).not.toHaveCount(0);
+  const got = await bars.evaluateAll((els) => els.map((e) => ({ turn: Number(e.getAttribute("data-turn")), c: Number(e.getAttribute("data-credits")) })));
+  for (const t of g.turns) {
+    if (t.credits === null) continue;
+    const sum = got.filter((b) => b.turn === t.index).reduce((a, b) => a + b.c, 0);
+    expect(sum).toBeCloseTo(t.credits as number, 6);
+  }
+  await expect(bars.first().locator("title")).toContainText("credits");
+  await expect(page.getByTestId("timeline-text").locator("th")).toContainText(["Request", "Turn", "Context used", "Credits"]);
+
+  // a session with no creditSplit has no credit strip
+  await page.goto("about:blank");
+  await kcv.open(page, kcv.id("f07-drift"));
+  await expect(page.getByTestId("timeline")).toBeVisible();
+  await expect(page.getByTestId("credit-strip")).toHaveCount(0);
+});
+
 test("AC-27 the startup budget shows the first-anchor sizes after later turns change them", async ({ page, kcv }) => {
   const { BUILTIN } = await import("../../src/core/manifest/index.js");
   const { loadSessionDir } = await import("../../src/core/ledger/load.js");
