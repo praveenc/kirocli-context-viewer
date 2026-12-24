@@ -113,10 +113,10 @@ test("AC-25 with 50,000 blocks filters respond in 100 ms or less (NFR-S1)", asyn
 });
 
 // AC-22 sets 100 ms. The shared GitHub Actions runner measured 62 to 108 ms at p95 over the same
-// build, so CI uses 130 ms (D-77). Every other host keeps the 100 ms of the criterion.
+// build, so CI uses 130 ms (D-77). Every other host keeps 100 ms. The spec states both limits.
 const AC22_LIMIT_MS = process.env.GITHUB_ACTIONS === "true" ? 130 : 100;
 
-test("AC-22 drill-down renders 256 KB of JSON in 100 ms or less at p95 over 30 opens", async ({ page }) => {
+test("AC-22 drill-down renders 256 KB of JSON in 100 ms or less at p95 over 30 opens, 130 ms on the CI runner", async ({ page }) => {
   test.setTimeout(120_000);
   await openSession(page, LARGE.k10);
   const res = await fetch(`${url}api/sessions/${LARGE.k10}/stream`);

@@ -127,7 +127,7 @@
   },
   {
     "id": "AC-22",
-    "text": "Drill-down shows content, percentages and provenance, and renders 256 KB of JSON in 100 ms or less at p95",
+    "text": "Drill-down shows content, percentages and provenance, and renders 256 KB of JSON in 100 ms or less at p95 (130 ms or less on the GitHub Actions runner)",
     "check": "End-to-end, Bench",
     "milestone": "M4"
   },
