@@ -108,3 +108,22 @@ describe("redaction", () => {
     expect(performance.now() - start).toBeLessThan(500);
   });
 });
+
+describe("nested sensitive values (review note)", () => {
+  it("AC-15 values nested in objects and arrays under a sensitive key are masked", async () => {
+    const { redactContent } = await import("../../src/core/redact/index.js");
+    const cases: [unknown, string][] = [
+      [{ password: { value: "hunter2hunter2" } }, "hunter2hunter2"],
+      [{ apiKeys: ["sk-live-0123456789abcdef"] }, "sk-live-0123456789abcdef"],
+      [{ env: [{ name: "DB_PASSWORD", value: "s3cr3t-value" }] }, "s3cr3t-value"],
+      [{ headers: { Authorization: ["Basic aW52ZW50ZWQ="] } }, "aW52ZW50ZWQ="],
+    ];
+    for (const [obj, secret] of cases) {
+      const out = redactContent(JSON.stringify(obj)).text;
+      expect(out).not.toContain(secret);
+      expect(out).toContain("[redacted: secret value");
+    }
+    const plain = redactContent(JSON.stringify({ env: [{ name: "REGION", value: "us-west-2" }] })).text;
+    expect(plain).toContain("us-west-2");
+  });
+});
