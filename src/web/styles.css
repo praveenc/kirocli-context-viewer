@@ -41,7 +41,8 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; }
 .topbar .spacer { flex: 1; }
 .main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 34%); gap: 12px; padding: 12px; min-height: 0; overflow: hidden; }
 .col { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: auto; }
-.col-main { overflow: hidden; }
+/* The left column scrolls when its panels are taller than the window, so the bottom of the Blocks panel stays reachable (#81). */
+.col-main { overflow: auto; }
 @media (max-width: 1100px) {
   .main { grid-template-columns: minmax(0, 1fr); overflow: auto; }
   .col, .col-main { overflow: visible; min-height: auto; }

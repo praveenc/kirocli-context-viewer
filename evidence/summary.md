@@ -1,7 +1,7 @@
 # kirocli-context-viewer verification summary
 
-- Date: 2026-12-25T04:25:04.751Z
-- Commit: 3d7fed3e1b7f22a2694a2a9bb0ba04490bd5d603
+- Date: 2026-12-25T04:41:00.577Z
+- Commit: 22578c99b017fb4b6c9dc55896b65a9f86c8cdb9
 - Node: v24.18.0
 - Scope: all (30 criteria required)
 - Overall: PASS
@@ -13,9 +13,9 @@
 | tsc | pass | 2.7 s |  |
 | eslint | pass | 2.0 s |  |
 | fixture lock | pass | 0.0 s |  |
-| vitest | pass | 8.3 s |  |
+| vitest | pass | 8.2 s |  |
 | build | pass | 1.6 s |  |
-| playwright | pass | 30.5 s |  |
+| playwright | pass | 31.7 s |  |
 
 ## Criteria
 
@@ -40,7 +40,7 @@
 | AC-17 | A run over a fixture store changes no byte and no mtime in it, and the tool writes no file that holds fixture content | Integration | M3 | passed | 2/2 | [vitest.json](vitest.json) |
 | AC-18 | An appended line reaches a stream client in 200 ms or less at p95 | Bench | M3 | passed | 6/6 | [vitest.json](vitest.json), [bench/AC-18-stream-latency.json](bench/AC-18-stream-latency.json) |
 | AC-19 | The live view shows a new block after an append with no reload | End-to-end | M4 | passed | 1/1 | [playwright.json](playwright.json) |
-| AC-20 | Filters by type, status, turn and scope show the right rows and leave the totals unchanged | End-to-end | M4 | passed | 8/8 | [playwright.json](playwright.json) |
+| AC-20 | Filters by type, status, turn and scope show the right rows and leave the totals unchanged | End-to-end | M4 | passed | 12/12 | [playwright.json](playwright.json) |
 | AC-21 | Largest consumers shows 5, then 20, in the right order | End-to-end | M4 | passed | 2/2 | [playwright.json](playwright.json) |
 | AC-22 | Drill-down shows content, percentages and provenance, and renders 256 KB of JSON in 100 ms or less at p95 (130 ms or less on the GitHub Actions runner) | End-to-end, Bench | M4 | passed | 4/4 | [playwright.json](playwright.json), [bench/AC-22-drilldown-256k.json](bench/AC-22-drilldown-256k.json) |
 | AC-23 | The JSON view highlights, collapses and wraps at 120 | Component | M4 | passed | 6/6 | [vitest.json](vitest.json), [playwright.json](playwright.json) |
@@ -54,6 +54,6 @@
 
 ## Counts
 
-- Tests total: 274
+- Tests total: 278
 - Tests failed: 0
 - Tests without a criterion id: 10
