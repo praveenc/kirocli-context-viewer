@@ -38,3 +38,28 @@ test("AC-12 ui the session list wider than its panel shows a shadow at the hidde
   expect(await list.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
   expect(await edgeShade(page, list, "right"), "session list at 1024 px").toBeGreaterThan(8);
 });
+
+for (const [w, h] of [[1280, 720], [1440, 800], [1500, 1000], [1920, 1080]] as const) {
+  test(`AC-20 ui the last block row can be scrolled into view at ${w} x ${h} (#81)`, async ({ page, kcv }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await kcv.open(page, kcv.id("f02-tools"));
+    const last = page.locator('[data-testid="block-rows"] [data-block]').last();
+    // Scroll with the mouse wheel, as a user does. A script could also scroll an overflow: hidden
+    // box (scrollIntoView does), so it would not find this bug.
+    // First the column, with the mouse over the timeline; then the list, with the mouse over it.
+    const tl = (await page.locator("#timeline").boundingBox())!;
+    await page.mouse.move(tl.x + tl.width / 2, tl.y + 20);
+    for (let i = 0; i < 10; i++) await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(200);
+    const box = (await page.getByTestId("block-rows").boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, Math.min(box.y + 40, h - 10));
+    for (let i = 0; i < 30; i++) await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(200);
+    const hit = await last.evaluate((row) => {
+      const b = row.getBoundingClientRect();
+      const e = document.elementFromPoint(b.left + 20, b.top + b.height / 2);
+      return { inWindow: b.bottom <= innerHeight + 0.5 && b.top >= 0, reachable: !!e && row.contains(e) };
+    });
+    expect(hit, `last row at ${w} x ${h}`).toEqual({ inWindow: true, reachable: true });
+  });
+}
