@@ -4,7 +4,9 @@ export default defineConfig({
   testDir: "tests/e2e",
   timeout: 60_000,
   fullyParallel: true,
-  workers: process.env.CI ? 4 : "50%",
+  // A CI runner is CPU bound: more workers made each test slower, not the run shorter. CI splits
+  // the tests across runners instead (.github/workflows/verify.yml).
+  workers: process.env.CI ? 1 : "50%",
   reporter: [["list"]],
   use: { headless: true, trace: "retain-on-failure", screenshot: "only-on-failure" },
   outputDir: "test-results",

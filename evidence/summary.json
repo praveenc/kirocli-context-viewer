@@ -1,7 +1,7 @@
 {
   "title": "kirocli-context-viewer verification summary",
-  "date": "2026-12-25T04:04:02.820Z",
-  "commit": "e5a548fb8307967a60cf34fb0411d41a6cc88378",
+  "date": "2026-12-25T04:16:14.856Z",
+  "commit": "0ba3123005a937e83daf8771b0ff2190d041184d",
   "node": "v24.18.0",
   "scope": "all",
   "ok": true,
@@ -9,37 +9,37 @@
     {
       "name": "tsc",
       "ok": true,
-      "ms": 2860,
+      "ms": 2856,
       "note": ""
     },
     {
       "name": "eslint",
       "ok": true,
-      "ms": 1940,
+      "ms": 1933,
       "note": ""
     },
     {
       "name": "fixture lock",
       "ok": true,
-      "ms": 10,
+      "ms": 11,
       "note": ""
     },
     {
       "name": "vitest",
       "ok": true,
-      "ms": 8280,
+      "ms": 8277,
       "note": ""
     },
     {
       "name": "build",
       "ok": true,
-      "ms": 1569,
+      "ms": 1544,
       "note": ""
     },
     {
       "name": "playwright",
       "ok": true,
-      "ms": 30125,
+      "ms": 30396,
       "note": ""
     }
   ],
@@ -443,15 +443,15 @@
       "milestone": "M0",
       "required": true,
       "result": "passed",
-      "passed": 16,
-      "total": 16,
+      "passed": 17,
+      "total": 17,
       "evidence": [
         "vitest.json"
       ]
     }
   ],
   "counts": {
-    "testsTotal": 271,
+    "testsTotal": 272,
     "testsFailed": 0,
     "testsWithoutCriterionId": 10
   }

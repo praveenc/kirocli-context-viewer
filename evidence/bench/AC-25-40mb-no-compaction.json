@@ -2,15 +2,15 @@
   "criterion": "AC-25",
   "measure": "loadSessionDir on a 40 MB session with no compaction, median ms",
   "bytes": 41953017,
-  "loadMs": 656,
+  "loadMs": 629,
   "runs": [
-    770,
-    656,
-    385
+    782,
+    629,
+    376
   ],
-  "asyncMs": 365,
+  "asyncMs": 358,
   "thresholdMs": 4000,
   "pass": true,
   "node": "v24.18.0",
-  "date": "2026-12-25T04:03:25.613Z"
+  "date": "2026-12-25T04:15:37.359Z"
 }
