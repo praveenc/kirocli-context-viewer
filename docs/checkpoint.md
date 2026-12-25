@@ -1,6 +1,6 @@
 # Checkpoint
 
-Updated: 2026-12-25 04:45 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
+Updated: 2026-12-25 05:00 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
 
 ## State
 
@@ -34,6 +34,8 @@ Updated: 2026-12-25 04:45 UTC. Read this first when you resume. Then read `docs/
 | #12 | Block filter pickers: one open at a time, outside click and Escape close it | D-67 |
 
 ## Next step
+
+Owner bug report (25 December): the Blocks panel was cut off on short windows. Fixed in PR #82 (issue #81, D-104).
 
 Owner request (25 December):
 1. #65: limit 4 s for a 40 MB session with no compaction, then fix it. Branch `fix/quadratic-load`.
@@ -133,6 +135,7 @@ Audit material (git-ignored, local only):
 
 - Before/after screenshots: `tmp/tools/shots.sh <tag>` builds and writes `tmp/shots/<tag>/`; `tmp/tools/diff.sh <a> <b>` prints a pixel diff per image. Both copy a `zz-*.spec.ts` into `tests/e2e/` and remove it. Two runs of one build differ in a relative time ("5 s ago") and a 13 px strip in 1920-f02; that is noise.
 - Do not run `git pull` before the PR merge has really happened: a failed CI skips the merge, and the stash then conflicts with main. Check the merge result first.
+- A layout test that checks whether a user can reach content must scroll with `page.mouse.wheel`, not `scrollIntoView` or `scrollTop`: a script can scroll an `overflow: hidden` box and a user cannot (#19, #81). Chrome keeps the wheel on the box it started on, so scroll the outer box with the mouse over another panel first.
 - Hosted macOS runners were not acquired on 3 tries (24 December). The macOS gate runs after merge (`verify-macos.yml`) so it does not block PRs.
 - Gate the commit and PR steps on `npm run verify` exit 0. On PR #63 a tsc failure in a new test still opened the PR, because the chain did not check the exit code.
 - The AC-22 drill-down bench was near its 100 ms limit on the CI runner (up to 107.8 ms). CI now uses 130 ms (D-77). Locally it is 63 to 92 ms.
