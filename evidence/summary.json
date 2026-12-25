@@ -1,7 +1,7 @@
 {
   "title": "kirocli-context-viewer verification summary",
-  "date": "2026-12-24T21:54:14.519Z",
-  "commit": "417c0204d3811ae62b2631f6918d0dd485bcf762",
+  "date": "2026-12-25T03:41:41.434Z",
+  "commit": "381e8eb6849c7f63b6186d66c1a4888884685fc4",
   "node": "v24.18.0",
   "scope": "all",
   "ok": true,
@@ -9,13 +9,13 @@
     {
       "name": "tsc",
       "ok": true,
-      "ms": 2773,
+      "ms": 2776,
       "note": ""
     },
     {
       "name": "eslint",
       "ok": true,
-      "ms": 1957,
+      "ms": 1915,
       "note": ""
     },
     {
@@ -27,19 +27,19 @@
     {
       "name": "vitest",
       "ok": true,
-      "ms": 12227,
+      "ms": 8389,
       "note": ""
     },
     {
       "name": "build",
       "ok": true,
-      "ms": 1584,
+      "ms": 1690,
       "note": ""
     },
     {
       "name": "playwright",
       "ok": true,
-      "ms": 77613,
+      "ms": 77612,
       "note": ""
     }
   ],
@@ -372,11 +372,13 @@
       "milestone": "M5",
       "required": true,
       "result": "passed",
-      "passed": 2,
-      "total": 2,
+      "passed": 3,
+      "total": 3,
       "evidence": [
+        "vitest.json",
         "playwright.json",
         "bench/AC-25-10k-blocks.json",
+        "bench/AC-25-40mb-no-compaction.json",
         "bench/AC-25-50k-blocks.json"
       ]
     },
@@ -449,7 +451,7 @@
     }
   ],
   "counts": {
-    "testsTotal": 248,
+    "testsTotal": 249,
     "testsFailed": 0,
     "testsWithoutCriterionId": 10
   }

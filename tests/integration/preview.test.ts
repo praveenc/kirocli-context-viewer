@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
+import { utimesSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Preview } from "../../src/core/types.js";
@@ -7,6 +7,7 @@ import { loadSessionDir, loadSessionDirAsync } from "../../src/core/ledger/load.
 import { BUILTIN } from "../../src/core/manifest/index.js";
 import { nodeFs, type FsPort } from "../../src/core/store/fsport.js";
 import { get, SseClient, start, type Started } from "../helpers/http.js";
+import { writeRepeatedSession } from "../helpers/large-session.js";
 import { listing, removeHome, tempHome } from "../helpers/live-writer.js";
 
 let home = "";
@@ -107,13 +108,7 @@ describe("startup preview cache (#45)", () => {
       const target = id("f06-first-turn");
       const sourceId = "sess_0b000000-0000-4000-8000-00000000004b";
       const dir = join(home, "sessions", "0b0000000000004b", sourceId);
-      const f01 = join(home, listing().fixtures["f01-single-turn"]!.path);
-      mkdirSync(dir, { recursive: true });
-      const header = JSON.parse(readFileSync(join(f01, "session.json"), "utf8")) as Record<string, unknown>;
-      writeFileSync(join(dir, "session.json"), JSON.stringify({ ...header, id: sourceId, title: "Large earlier session", createdAt: "2026-11-07T09:00:00.000Z" }));
-      const once = readFileSync(join(f01, "messages.jsonl"));
-      const copies = Math.ceil((40 * 1024 * 1024) / once.length);
-      writeFileSync(join(dir, "messages.jsonl"), Buffer.concat(Array.from({ length: copies }, () => once)));
+      writeRepeatedSession(home, "f01-single-turn", dir, { id: sourceId, title: "Large earlier session", createdAt: "2026-11-07T09:00:00.000Z" });
 
       s = await start(home);
       c = new SseClient(s.port, `/api/sessions/${id("f02-tools")}/stream`);
