@@ -54,14 +54,17 @@ test("AC-26 each block type renders with a distinct color and an icon with a lab
   expect(new Set(BUILTIN_MANIFEST.types.map((t) => t.color)).size).toBe(BUILTIN_MANIFEST.types.length);
 });
 
-test("AC-26 the page has no critical accessibility violation", async ({ page, kcv }) => {
-  for (const f of ["f02-tools", "f03-subagent", "f04-compaction"]) {
+for (const f of ["f02-tools", "f03-subagent", "f04-compaction"])
+  test(`AC-26 the page has no critical accessibility violation in ${f}`, async ({ page, kcv }) => {
     await kcv.open(page, kcv.id(f));
     const r = await new AxeBuilder({ page }).analyze();
     const bad = r.violations.filter((v) => v.impact === "critical" || v.impact === "serious");
     expect(bad.map((v) => `${f}: ${v.id} ${v.nodes.length}`)).toEqual([]);
-  }
-  // The picker and the drill-down too.
+  });
+
+test("AC-26 the picker and the drill-down have no critical accessibility violation", async ({ page, kcv }) => {
+  await kcv.open(page, kcv.id("f02-tools"));
+  // The picker and the drill-down.
   await page.getByTestId("open-picker").click();
   let r = await new AxeBuilder({ page }).include("[data-testid=picker]").analyze();
   expect(r.violations.filter((v) => v.impact === "critical" || v.impact === "serious").map((v) => v.id)).toEqual([]);

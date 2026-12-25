@@ -15,9 +15,8 @@ function sideways(page: Page): Promise<number> {
   return page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 }
 
-test("AC-07 ui hidden provenance text does not make the page scroll sideways (#13)", async ({ page, kcv }) => {
-  test.setTimeout(120_000);
-  for (const w of WIDTHS) {
+for (const w of WIDTHS)
+  test(`AC-07 ui hidden provenance text does not make the page scroll sideways at ${w} px (#13)`, async ({ page, kcv }) => {
     await size(page, w);
     await page.goto(kcv.url);
     await expect(page.getByTestId("picker")).toBeVisible();
@@ -27,10 +26,9 @@ test("AC-07 ui hidden provenance text does not make the page scroll sideways (#1
       await kcv.open(page, kcv.id(f));
       expect(await sideways(page), `${f} at ${w} px`).toBe(0);
     }
-  }
-  // Screen readers still get the full word of a compact tag.
-  await expect(page.locator(".prov .sr-only").first()).toHaveText(/^(reported|derived|estimated)$/);
-});
+    // Screen readers still get the full word of a compact tag.
+    await expect(page.locator(".prov .sr-only").first()).toHaveText(/^(reported|derived|estimated)$/);
+  });
 
 test("AC-20 ui at 1024 px every panel fits in the window and the block table scrolls in its panel (#14)", async ({ page, kcv }) => {
   await size(page, 1024);
@@ -87,9 +85,9 @@ test("AC-20 ui at 1024 px no two panels overlap and each panel shows its body (#
   }
 });
 
-test("AC-26 ui long names in the window legend do not overlap their counts (#16)", async ({ page, kcv }) => {
-  // 1320 and 1760 px put a legend column near its 260 px minimum.
-  for (const w of [...WIDTHS, 1320, 1760]) {
+// 1320 and 1760 px put a legend column near its 260 px minimum.
+for (const w of [...WIDTHS, 1320, 1760])
+  test(`AC-26 ui long names in the window legend do not overlap their counts at ${w} px (#16)`, async ({ page, kcv }) => {
     await page.setViewportSize({ width: w, height: 900 });
     for (const f of ["f02-tools", "f03-subagent"]) {
       await page.goto("about:blank");
@@ -103,8 +101,7 @@ test("AC-26 ui long names in the window legend do not overlap their counts (#16)
       );
       expect(bad, `${f} at ${w} px`).toEqual([]);
     }
-  }
-});
+  });
 
 /** Type badges whose icon is squeezed or drawn over the text next to it. */
 function squeezedIcons(page: Page): Promise<string[]> {
@@ -122,9 +119,8 @@ function squeezedIcons(page: Page): Promise<string[]> {
   );
 }
 
-test("AC-26 ui type icons keep their width and are not drawn over titles (#17)", async ({ page, kcv }) => {
-  test.setTimeout(120_000);
-  for (const w of WIDTHS) {
+for (const w of WIDTHS)
+  test(`AC-26 ui type icons keep their width and are not drawn over titles at ${w} px (#17)`, async ({ page, kcv }) => {
     await size(page, w);
     for (const f of ["f02-tools", "f03-subagent", "f09-secrets"]) {
       await page.goto("about:blank");
@@ -136,8 +132,7 @@ test("AC-26 ui type icons keep their width and are not drawn over titles (#17)",
     await expect(page.locator(".drawer")).toBeVisible();
     expect(await squeezedIcons(page), `drill-down at ${w} px`).toEqual([]);
     await page.keyboard.press("Escape");
-  }
-});
+  });
 
 test("AC-20 ui the Open run button does not cover the title of a sub-agent row (#18)", async ({ page, kcv }) => {
   for (const w of [1280, 1440, 1920]) {
@@ -195,8 +190,8 @@ test("AC-20 ui every option of each filter picker can be seen and clicked (#19)"
   }
 });
 
-test("AC-12 ui every turn label under Context over time is complete (#20)", async ({ page, kcv }) => {
-  for (const w of [1024, 1440, 1920]) {
+for (const w of [1024, 1440, 1920])
+  test(`AC-12 ui every turn label under Context over time is complete at ${w} px (#20)`, async ({ page, kcv }) => {
     await page.setViewportSize({ width: w, height: 1000 });
     for (const f of ["f01-single-turn", "f04-compaction", "f08-switch"]) {
       await page.goto("about:blank");
@@ -215,8 +210,7 @@ test("AC-12 ui every turn label under Context over time is complete (#20)", asyn
       expect(r.n, `${f} at ${w} px: turn labels`).toBeGreaterThan(0);
       expect(r.cut, `${f} at ${w} px`).toEqual([]);
     }
-  }
-});
+  });
 
 /**
  * How dark the inner edge of a scroll box is with its content hidden: 0 is the panel color.
@@ -249,9 +243,8 @@ async function edgeShade(page: Page, box: Locator, side: "left" | "right"): Prom
   }, png.toString("base64"));
 }
 
-test("AC-12 ui a table that is wider than its panel shows a shadow at the hidden side (#21)", async ({ page, kcv }) => {
-  test.setTimeout(120_000);
-  for (const [w, h] of [[1280, 800], [1440, 900], [1920, 1080]] as const) {
+for (const [w, h] of [[1280, 800], [1440, 900], [1920, 1080]] as const)
+  test(`AC-12 ui a table that is wider than its panel shows a shadow at the hidden side at ${w} px (#21)`, async ({ page, kcv }) => {
     await page.setViewportSize({ width: w, height: h });
     for (const f of ["f02-tools", "f08-switch"]) {
       await page.goto("about:blank");
@@ -275,7 +268,9 @@ test("AC-12 ui a table that is wider than its panel shows a shadow at the hidden
         expect(await edgeShade(page, box, "left"), `${where}: shadow at the left at the end`).toBeGreaterThan(8);
       }
     }
-  }
+  });
+
+test("AC-12 ui the session list wider than its panel shows a shadow at the hidden side at 1024 px (#21)", async ({ page, kcv }) => {
   // The session list at 1024 px has the same cue.
   await size(page, 1024);
   await page.goto(kcv.url);
@@ -312,9 +307,8 @@ function layoutFaults(page: Page): Promise<string[]> {
   });
 }
 
-test("AC-26 ui no sideways page scroll, overlapping boxes or spilled text at 1024 to 1920 px", async ({ page, kcv }) => {
-  test.setTimeout(180_000);
-  for (const w of WIDTHS) {
+for (const w of WIDTHS)
+  test(`AC-26 ui no sideways page scroll, overlapping boxes or spilled text at ${w} px`, async ({ page, kcv }) => {
     await size(page, w);
     await page.goto(kcv.url);
     await expect(page.getByTestId("picker")).toBeVisible();
@@ -335,5 +329,4 @@ test("AC-26 ui no sideways page scroll, overlapping boxes or spilled text at 102
     await page.locator("[data-block]").first().click();
     await expect(page.locator(".drawer")).toBeVisible();
     expect(await layoutFaults(page), `drill-down at ${w} px`).toEqual([]);
-  }
-});
+  });
