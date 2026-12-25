@@ -1,7 +1,11 @@
 // The single gate: static checks, lock check, tests, then a per-criterion summary under evidence/.
-// Usage: node scripts/verify.mjs [--through M0..M5]
+// Usage:
+//   node scripts/verify.mjs [--through M0..M5]           every step, then the summary (local use)
+//   node scripts/verify.mjs --part static|unit|e2e|timing [--shard i/n]
+//                                                        one part only; writes evidence/steps-<part>.json
+//   node scripts/verify.mjs --collect [--through M0..M5] no tests; the summary from the part reports (CI gate)
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkLock } from "./lock.mjs";
@@ -12,15 +16,30 @@ const bin = (n) => join(ROOT, "node_modules", ".bin", n);
 const criteria = JSON.parse(readFileSync(join(ROOT, "scripts", "criteria.json"), "utf8"));
 
 // --- arguments ---
+const USAGE = "usage: node scripts/verify.mjs [--through M0..M5] | --part static|unit|e2e|timing [--shard i/n] | --collect [--through M0..M5]";
+const PARTS = ["static", "unit", "e2e", "timing"];
 const args = process.argv.slice(2);
+const opt = (n) => {
+  const i = args.indexOf(n);
+  return i >= 0 ? (args[i + 1] ?? "") : null;
+};
+function usage() {
+  console.error(USAGE);
+  process.exit(2);
+}
 let through = "all";
-const ti = args.indexOf("--through");
-if (ti >= 0) {
-  through = (args[ti + 1] ?? "").toUpperCase();
-  if (!/^M[0-5]$/.test(through)) {
-    console.error("usage: node scripts/verify.mjs [--through M0..M5]");
-    process.exit(2);
-  }
+if (opt("--through") !== null) {
+  through = opt("--through").toUpperCase();
+  if (!/^M[0-5]$/.test(through)) usage();
+}
+const part = opt("--part");
+const shard = opt("--shard");
+const collect = args.includes("--collect");
+if (part !== null && !PARTS.includes(part)) usage();
+if (part !== null && collect) usage();
+if (shard !== null) {
+  const m = /^(\d+)\/(\d+)$/.exec(shard);
+  if (part !== "e2e" || !m || Number(m[1]) < 1 || Number(m[1]) > Number(m[2])) usage();
 }
 const maxMs = through === "all" ? 5 : Number(through.slice(1));
 const required = (c) => Number(c.milestone.slice(1)) <= maxMs;
@@ -47,33 +66,55 @@ function hasSpecs(dir) {
     return statSync(p).isDirectory() ? hasSpecs(p) : /\.spec\.ts$/.test(e);
   });
 }
-
-run("tsc", bin("tsc"), ["-p", "tsconfig.json", "--noEmit"]);
-run("eslint", bin("eslint"), ["."]);
-
-{
+function lockStep() {
   const t0 = Date.now();
   const r = checkLock(ROOT);
   if (!r.ok) console.error(r.problems.join("\n"));
   steps.push({ name: "fixture lock", ok: r.ok, ms: Date.now() - t0, note: r.ok ? "" : r.problems.slice(0, 3).join("; ") });
 }
-
-run("vitest", bin("vitest"), [
-  "run", "--passWithNoTests",
-  "--reporter=default", "--reporter=json", "--reporter=junit",
-  "--outputFile.json=evidence/vitest.json", "--outputFile.junit=evidence/junit.xml",
-]);
-
+function vitestStep() {
+  run("vitest", bin("vitest"), [
+    "run", "--passWithNoTests",
+    "--reporter=default", "--reporter=json", "--reporter=junit",
+    "--outputFile.json=evidence/vitest.json", "--outputFile.junit=evidence/junit.xml",
+  ]);
+}
 const e2e = hasSpecs(join(ROOT, "tests", "e2e"));
-if (e2e) {
-  if (run("build", "npm", ["run", "build"])) {
-    run("playwright", bin("playwright"), ["test", "--reporter=json"], { PLAYWRIGHT_JSON_OUTPUT_NAME: "evidence/playwright.json" });
-  }
+function printSteps() {
+  console.log("\nSteps");
+  for (const s of steps) console.log(`  ${s.ok ? "pass" : "FAIL"}  ${s.name.padEnd(14)} ${(s.ms / 1000).toFixed(1)} s${s.note ? `  ${s.note}` : ""}`);
 }
 
-// --- collect tests ---
-// Each test: { name, status: passed|failed|skipped, source: "vitest.json"|"playwright.json" }
-const tests = [];
+// --- one part (a CI job): run it, write evidence/steps-<part>.json, no summary ---
+if (part !== null) {
+  const tag = part === "e2e" && shard ? `e2e-${shard.split("/")[0]}` : part;
+  const pwOut = (f) => {
+    rmSync(join(EV, f), { force: true });
+    return { PLAYWRIGHT_JSON_OUTPUT_NAME: `evidence/${f}` };
+  };
+  const buildIfMissing = () => existsSync(join(ROOT, "dist", "web")) || run("build", "npm", ["run", "build"]);
+  if (part === "static") {
+    run("tsc", bin("tsc"), ["-p", "tsconfig.json", "--noEmit"]);
+    run("eslint", bin("eslint"), ["."]);
+    lockStep();
+  } else if (part === "unit") {
+    for (const f of ["vitest.json", "junit.xml"]) rmSync(join(EV, f), { force: true });
+    vitestStep();
+  } else if (e2e && buildIfMissing()) {
+    if (part === "e2e") {
+      run(`playwright e2e${shard ? ` ${shard}` : ""}`, bin("playwright"), ["test", "--project=e2e", "--reporter=json", ...(shard ? [`--shard=${shard}`] : [])], pwOut(`playwright-${tag}.json`));
+    } else {
+      // The @timing tests and the benches, one at a time, with nothing else on the machine.
+      run("playwright timing", bin("playwright"), ["test", "--project=timing", "--project=bench", "--no-deps", "--workers=1", "--reporter=json"], pwOut("playwright-timing.json"));
+    }
+  }
+  writeFileSync(join(EV, `steps-${tag}.json`), JSON.stringify({ part, shard, steps }, null, 2) + "\n");
+  printSteps();
+  const partOk = steps.every((s) => s.ok);
+  console.log(`Part: ${part}${shard ? ` ${shard}` : ""}   Result: ${partOk ? "PASS" : "FAIL"}   Steps: evidence/steps-${tag}.json`);
+  process.exit(partOk ? 0 : 1);
+}
+
 function readJson(file) {
   try {
     return JSON.parse(readFileSync(join(EV, file), "utf8"));
@@ -81,6 +122,43 @@ function readJson(file) {
     return null;
   }
 }
+const evFiles = readdirSync(EV).sort();
+let pwFiles;
+if (collect) {
+  // The CI gate: the steps come from the part reports, in part order, then shard order.
+  const rank = (f) => {
+    const m = /^steps-([a-z0-9]+)(?:-(\d+))?\.json$/.exec(f);
+    return [PARTS.indexOf(m[1]), Number(m[2] ?? 0)];
+  };
+  const stepFiles = evFiles.filter((f) => /^steps-[a-z0-9]+(-\d+)?\.json$/.test(f) && PARTS.includes(/^steps-([a-z0-9]+)/.exec(f)[1]));
+  stepFiles.sort((a, b) => {
+    const [pa, sa] = rank(a);
+    const [pb, sb] = rank(b);
+    return pa - pb || sa - sb;
+  });
+  for (const f of stepFiles) {
+    const r = readJson(f);
+    if (!Array.isArray(r?.steps)) steps.push({ name: f, ok: false, ms: 0, note: "unreadable step report" });
+    else steps.push(...r.steps);
+  }
+  console.log(`Collected ${stepFiles.length} step reports: ${stepFiles.join(", ") || "none"}`);
+  pwFiles = evFiles.filter((f) => /^playwright.*\.json$/.test(f));
+} else {
+  run("tsc", bin("tsc"), ["-p", "tsconfig.json", "--noEmit"]);
+  run("eslint", bin("eslint"), ["."]);
+  lockStep();
+  vitestStep();
+  if (e2e) {
+    if (run("build", "npm", ["run", "build"])) {
+      run("playwright", bin("playwright"), ["test", "--reporter=json"], { PLAYWRIGHT_JSON_OUTPUT_NAME: "evidence/playwright.json" });
+    }
+  }
+  pwFiles = e2e ? ["playwright.json"] : [];
+}
+
+// --- collect tests ---
+// Each test: { name, status: passed|failed|skipped, source: "vitest.json"|"playwright*.json" }
+const tests = [];
 const vt = readJson("vitest.json");
 for (const f of vt?.testResults ?? []) {
   for (const a of f.assertionResults ?? []) {
@@ -89,16 +167,16 @@ for (const f of vt?.testResults ?? []) {
     tests.push({ name, status, source: "vitest.json" });
   }
 }
-function walkPw(suite, path) {
+function walkPw(suite, path, source) {
   const here = suite.title && !/\.spec\.ts$/.test(suite.title) ? [...path, suite.title] : path;
   for (const s of suite.specs ?? []) {
     const skipped = (s.tests ?? []).every((t) => t.status === "skipped");
     const status = skipped ? "skipped" : s.ok ? "passed" : "failed";
-    tests.push({ name: [...here, s.title].join(" "), status, source: "playwright.json" });
+    tests.push({ name: [...here, s.title].join(" "), status, source });
   }
-  for (const c of suite.suites ?? []) walkPw(c, here);
+  for (const c of suite.suites ?? []) walkPw(c, here, source);
 }
-if (e2e) for (const s of readJson("playwright.json")?.suites ?? []) walkPw(s, []);
+for (const f of pwFiles) for (const s of readJson(f)?.suites ?? []) walkPw(s, [], f);
 
 // --- map to criteria ---
 const stepOk = (n) => steps.find((s) => s.name === n)?.ok === true;
@@ -143,6 +221,7 @@ const summary = {
   commit: gitCommit(),
   node: process.version,
   scope: through,
+  ...(collect ? { mode: "collect" } : {}),
   ok,
   steps,
   criteria: rows,
@@ -158,6 +237,7 @@ const md = [
   `- Commit: ${summary.commit}`,
   `- Node: ${summary.node}`,
   `- Scope: ${through === "all" ? "all (30 criteria required)" : `through ${through}`}`,
+  ...(collect ? ["- Mode: collected from the CI jobs (`--collect`)"] : []),
   `- Overall: ${ok ? "PASS" : "FAIL"}`,
   "",
   "## Steps",
@@ -182,8 +262,7 @@ const md = [
 writeFileSync(join(EV, "summary.md"), md.join("\n"));
 
 // --- stdout ---
-console.log("\nSteps");
-for (const s of steps) console.log(`  ${s.ok ? "pass" : "FAIL"}  ${s.name.padEnd(14)} ${(s.ms / 1000).toFixed(1)} s${s.note ? `  ${s.note}` : ""}`);
+printSteps();
 console.log("\nCriteria");
 for (const r of rows) console.log(`  ${r.id}  ${r.milestone}  ${r.result.padEnd(15)} ${r.passed}/${r.total}${r.required ? "" : "  (out of scope)"}`);
 console.log(`\nTests: ${tests.length} total, ${failedTests.length} failed, ${noId} without a criterion id`);

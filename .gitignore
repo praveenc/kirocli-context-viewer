@@ -20,3 +20,6 @@ playwright-report/
 evidence/vitest.json
 evidence/junit.xml
 evidence/playwright.json
+# Per-job reports of the split CI gate (scripts/verify.mjs --part); the gate merges them.
+evidence/playwright-*.json
+evidence/steps-*.json
