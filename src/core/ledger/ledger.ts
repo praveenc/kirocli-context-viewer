@@ -85,10 +85,10 @@ interface Rec {
   file: string;
   ref?: { file: string; byteOffset: number; byteLength: number };
   meta: Record<string, string | number | boolean>;
-  /** Anchored value a(b), set at the last allocation. */
+  /** Value of `Lines.clock` when the block last entered the window index (see `anchorOf`). */
+  entered?: number;
+  /** Anchored value a(b) of an unattributed block, set at the last allocation. Other blocks use `anchorOf`. */
   a?: number;
-  /** The only block of its category at the last allocation. */
-  sole?: boolean;
 }
 
 interface CallRec {
@@ -135,11 +135,47 @@ interface Anchor {
   R: Map<CategoryId, number>;
 }
 
+/**
+ * The in-window blocks of one category, without its `unattributed:<c>` block, with their summed
+ * chars (F_c in contract section 8.1). Kept up to date on every change so that a breakdown does not
+ * scan every block of the session (#65). `intChars` sums only integer chars, which is exact in any
+ * order; while a block with fractional chars is in the set, `fractional` > 0 and F_c is summed the
+ * slow way, in block order, as before.
+ */
+interface CatIndex {
+  recs: Set<Rec>;
+  intChars: number;
+  fractional: number;
+}
+
+/**
+ * The last allocation of a category: a(b) = chars(b) / denom * K for each block that was in the
+ * window then (contract 8.1). Stored once per category instead of on each block, so a breakdown
+ * does not touch every block (#65); `anchorOf` computes a(b) when the view needs it. A block's
+ * chars change only through `setChars`, which re-stamps it, so chars(b) is the value it had then.
+ */
+interface Alloc {
+  at: number;
+  denom: number;
+  K: number;
+  /** The category had exactly one block and no unattributed block. */
+  sole: boolean;
+}
+
 /** Block-making state shared by the main ledger and each child ledger. */
 interface Lines {
   recs: Map<string, Rec>;
   calls: Map<string, CallRec>;
   skipped: Set<string>;
+  /** In-window blocks by category (see CatIndex). Change `inWindow` and `chars` only through `put`, `setChars` and `evict`. */
+  inWin: Map<CategoryId, CatIndex>;
+  /** Blocks whose id starts with `steering:`, in or out of the window. */
+  steering: Set<Rec>;
+  /** Calls in `calls` whose status is pending, so turn_end does not scan every call. */
+  pendingCalls: Set<CallRec>;
+  alloc: Map<CategoryId, Alloc>;
+  /** Ticks at each index entry and each allocation: a block is anchored when it entered before its category's last allocation. */
+  clock: number;
 }
 
 export interface LedgerState {
@@ -185,7 +221,7 @@ export interface LedgerState {
   startup: StartupSnapshot | null;
 }
 
-const emptyLines = (): Lines => ({ recs: new Map(), calls: new Map(), skipped: new Set() });
+const emptyLines = (): Lines => ({ recs: new Map(), calls: new Map(), skipped: new Set(), inWin: new Map(), steering: new Set(), pendingCalls: new Set(), alloc: new Map(), clock: 0 });
 
 export function emptyDiagnostics(): Diagnostics {
   return { lines: 0, malformedLines: 0, unknownTypes: {}, missingFields: {}, eventTypes: {} };
@@ -306,9 +342,70 @@ function linesOf(st: LedgerState, ev: Event): Lines {
   return l;
 }
 
+// The index holds every in-window block except unattributed ones, which allocate() manages itself.
+function enter(lines: Lines, r: Rec): void {
+  if (r.id.startsWith("unattributed:")) return;
+  let idx = lines.inWin.get(r.category);
+  if (!idx) {
+    idx = { recs: new Set(), intChars: 0, fractional: 0 };
+    lines.inWin.set(r.category, idx);
+  }
+  idx.recs.add(r);
+  r.entered = ++lines.clock;
+  if (Number.isInteger(r.chars)) idx.intChars += r.chars;
+  else idx.fractional += 1;
+}
+
+function leave(lines: Lines, r: Rec): void {
+  const idx = lines.inWin.get(r.category);
+  if (!idx?.recs.delete(r)) return;
+  if (Number.isInteger(r.chars)) idx.intChars -= r.chars;
+  else idx.fractional -= 1;
+}
+
 function put(lines: Lines, r: Rec): Rec {
+  const old = lines.recs.get(r.id);
+  if (old) {
+    leave(lines, old);
+    lines.steering.delete(old);
+  }
   lines.recs.set(r.id, r);
+  if (r.inWindow) enter(lines, r);
+  if (r.id.startsWith("steering:")) lines.steering.add(r);
   return r;
+}
+
+/** Set a block's chars and bring it (back) into the window. */
+function setChars(lines: Lines, r: Rec, chars: number): void {
+  if (r.inWindow) leave(lines, r);
+  r.chars = chars;
+  r.inWindow = true;
+  if (lines.recs.get(r.id) === r) enter(lines, r);
+}
+
+/** Keep `pendingCalls` in step with a call's status. */
+function syncPending(lines: Lines, call: CallRec): void {
+  if (call.status === "pending") lines.pendingCalls.add(call);
+  else lines.pendingCalls.delete(call);
+}
+
+/** a(b) and the sole flag of an in-window main block, or undefined when it is not anchored. */
+function anchorOf(lines: Lines, r: Rec): { a: number; sole: boolean } | undefined {
+  if (!r.inWindow) return undefined;
+  if (r.a !== undefined) return { a: r.a, sole: false };
+  const al = lines.alloc.get(r.category);
+  if (!al || r.entered === undefined || r.entered > al.at) return undefined;
+  return { a: al.denom > 0 ? (r.chars / al.denom) * al.K : 0, sole: al.sole };
+}
+
+/** F_c: summed chars of the in-window blocks of `c`, without `unattributed:<c>`. */
+function countedChars(lines: Lines, c: CategoryId): number {
+  const idx = lines.inWin.get(c);
+  if (!idx) return 0;
+  if (idx.fractional === 0) return idx.intChars;
+  let F = 0;
+  for (const r of lines.recs.values()) if (r.inWindow && r.category === c && r.id !== `unattributed:${c}`) F += r.chars;
+  return F;
 }
 
 function trackAgent(st: LedgerState, ev: Event, agentMode: string | undefined): void {
@@ -339,10 +436,9 @@ function activity(st: LedgerState, ev: Event, item: Omit<ActivityItem, "id" | "l
   return a;
 }
 
-function evict(r: Rec): void {
+function evict(lines: Lines, r: Rec): void {
+  if (r.inWindow) leave(lines, r);
   r.inWindow = false;
-  delete r.a;
-  delete r.sole;
 }
 
 // ---------- breakdown and allocation (contract section 8.1) ----------
@@ -350,18 +446,11 @@ function evict(r: Rec): void {
 function allocate(st: LedgerState, cats: Iterable<CategoryId>): void {
   const B = st.B;
   if (!B) return;
-  const byCat = new Map<CategoryId, Rec[]>();
-  for (const r of st.main.recs.values()) {
-    if (!r.inWindow || r.id === `unattributed:${r.category}`) continue;
-    const list = byCat.get(r.category);
-    if (list) list.push(r);
-    else byCat.set(r.category, [r]);
-  }
   for (const c of cats) {
     const R = B.R.get(c) ?? 0;
     const K = B.total > 0 ? (R / B.total) * B.T : 0;
-    const blocks = byCat.get(c) ?? [];
-    const F = blocks.reduce((s, r) => s + r.chars, 0);
+    const n = st.main.inWin.get(c)?.recs.size ?? 0;
+    const F = countedChars(st.main, c);
     const uid = `unattributed:${c}`;
     let ua: Rec | undefined;
     if (F < R) {
@@ -389,11 +478,9 @@ function allocate(st: LedgerState, cats: Iterable<CategoryId>): void {
       st.main.recs.delete(uid);
     }
     const denom = Math.max(R, F);
-    const all = ua ? [...blocks, ua] : blocks;
-    for (const r of all) {
-      r.a = denom > 0 ? (r.chars / denom) * K : 0;
-      r.sole = all.length === 1 && !ua;
-    }
+    // Every in-window block of c is anchored by this allocation; anchorOf reads it.
+    st.main.alloc.set(c, { at: ++st.main.clock, denom, K, sole: n === 1 && !ua });
+    if (ua) ua.a = denom > 0 ? (ua.chars / denom) * K : 0;
     if (F > R) st.overCounted.add(c);
     else st.overCounted.delete(c);
   }
@@ -407,11 +494,10 @@ function upsertCategoryBlock(st: LedgerState, cat: CategoryId, chars: number, li
     if (chars <= 0) return;
     const def = typeDef(st, spec.type);
     r = { id: spec.id, type: def.id, group: def.group, category: cat, title: def.label, chars, charsProv: "reported", inWindow: true, line, file: "m", meta: {} };
-    st.main.recs.set(spec.id, r);
+    put(st.main, r);
   }
-  r.chars = Math.max(0, chars);
+  setChars(st.main, r, Math.max(0, chars));
   r.charsProv = "reported";
-  r.inWindow = true;
   Object.assign(r.meta, meta);
 }
 
@@ -445,13 +531,17 @@ function applyBreakdown(st: LedgerState, b: Breakdown, ev: Event): void {
     for (const [k, v] of Object.entries(c?.sub ?? {})) meta[k] = v;
     upsertCategoryBlock(st, cat, chars, line, meta);
   }
+  // Categories to allocate: the reported ones, then any with an in-window block or an
+  // unattributed block left from an earlier breakdown. Only reported categories can create an
+  // unattributed block, so the order of the others does not matter.
   const cats = new Set<CategoryId>(R.keys());
-  for (const r of st.main.recs.values()) if (r.inWindow) cats.add(r.category);
+  for (const [c, idx] of st.main.inWin) if (idx.recs.size > 0) cats.add(c);
+  for (const c of CATEGORY_IDS) if (st.main.recs.has(`unattributed:${c}`)) cats.add(c);
   allocate(st, cats);
   st.residuals = [...R.keys()].map((c) => ({
     category: c,
     reported: R.get(c) ?? 0,
-    counted: [...st.main.recs.values()].filter((r) => r.inWindow && r.category === c && r.id !== `unattributed:${c}`).reduce((s, r) => s + r.chars, 0),
+    counted: countedChars(st.main, c),
   }));
   const t = currentTurn(st) ?? st.turns[st.cur - 1];
   if (t) t.lastU = b.usagePercentage as number;
@@ -563,7 +653,10 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
       if (ev.skill) call.skill = ev.skill.name;
       const a = activity(st, ev, { kind: "tool", tool, status: pre.status, blockId: r.id });
       if (a) call.activity = a;
+      const old = lines.calls.get(ev.callId);
+      if (old) lines.pendingCalls.delete(old);
       lines.calls.set(ev.callId, call);
+      syncPending(lines, call);
       break;
     }
 
@@ -591,6 +684,7 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
       if (ev.spillName) r.meta.spill = ev.spillName;
       if (call) {
         call.status = out.status;
+        syncPending(lines, call);
         if (out.reason) call.reason = out.reason;
         const cb = lines.recs.get(call.blockId);
         if (cb) {
@@ -669,9 +763,10 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
         if (ev.stopReason) t.stopReason = ev.stopReason;
         if (ev.pos.timestamp) t.endedAt = ev.pos.timestamp;
         t.ended = true;
-        for (const call of st.main.calls.values()) {
-          if (call.turn !== t.index || call.status !== "pending") continue;
+        for (const call of st.main.pendingCalls) {
+          if (call.turn !== t.index) continue;
           call.status = "missing";
+          st.main.pendingCalls.delete(call);
           const cb = st.main.recs.get(call.blockId);
           if (cb) cb.status = "missing";
           if (call.activity) call.activity.status = "missing";
@@ -729,9 +824,8 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
         sys = newRec(st, ev, sysDef, instructions, sysDef.label, { id: "kiroInstructions:system", turn: false });
         put(st.main, sys);
       }
-      sys.chars = instructions;
+      setChars(st.main, sys, instructions);
       sys.charsProv = "derived";
-      sys.inWindow = true;
       sys.ref = refOf(ev);
       for (const d of ev.steeringDocuments) {
         const id = `steering:${d.id}`;
@@ -740,8 +834,7 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
         const def = classify(st, { event: "steering_doc", scope: d.scope }, d.scope === "workspace" ? "steering.workspace" : "steering.global");
         const existing = st.main.recs.get(id);
         if (existing) {
-          existing.chars = d.chars;
-          existing.inWindow = true;
+          setChars(st.main, existing, d.chars);
         } else {
           const r = newRec(st, ev, def, d.chars, d.displayName, { id, turn: false });
           r.meta.docId = d.id;
@@ -754,9 +847,8 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
         listed.add(id);
         const existing = st.main.recs.get(id);
         if (existing) {
-          existing.chars = f.chars;
+          setChars(st.main, existing, f.chars);
           existing.charsProv = "reported";
-          existing.inWindow = true;
         } else {
           const r = newRec(st, ev, fileDef, f.chars, f.name, { id, turn: false });
           r.charsProv = "reported";
@@ -765,8 +857,8 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
         }
       }
       if (st.sessionStarts > 1) {
-        for (const r of st.main.recs.values()) {
-          if (r.id.startsWith("steering:") && !listed.has(r.id) && r.inWindow) evict(r);
+        for (const r of st.main.steering) {
+          if (!listed.has(r.id) && r.inWindow) evict(st.main, r);
         }
       }
       if (st.B) allocate(st, ["kiroInstructions", "steering"]);
@@ -779,8 +871,9 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
       const L = ev.effectiveFrom !== undefined ? st.envLine.get(ev.effectiveFrom) : undefined;
       if (ev.tombstone === "summarization") {
         const before = L ?? ev.pos.line;
-        for (const r of st.main.recs.values()) {
-          if (r.inWindow && (r.group === "conversation" || r.group === "tool-io") && r.line >= 0 && r.line < before && !r.id.startsWith("unattributed:")) evict(r);
+        // The index holds exactly the in-window blocks that are not unattributed.
+        for (const idx of st.main.inWin.values()) {
+          for (const r of idx.recs) if ((r.group === "conversation" || r.group === "tool-io") && r.line >= 0 && r.line < before) evict(st.main, r);
         }
         st.main.recs.delete("unattributed:history");
         st.main.recs.delete("unattributed:toolIO");
@@ -790,8 +883,8 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
         activity(st, ev, { kind: "compaction" });
       } else if (ev.tombstone === "checkpoint_revert") {
         if (L !== undefined) {
-          for (const r of st.main.recs.values()) {
-            if (r.inWindow && r.group !== "always-on" && r.line >= L && r.line <= ev.pos.line && !r.id.startsWith("unattributed:")) evict(r);
+          for (const idx of st.main.inWin.values()) {
+            for (const r of idx.recs) if (r.group !== "always-on" && r.line >= L && r.line <= ev.pos.line) evict(st.main, r);
           }
         }
         activity(st, ev, { kind: "revert" });
@@ -910,24 +1003,30 @@ export function view(st: LedgerState): LedgerView {
   const T = known ? (st.U! / 100) * S : 0;
   const extra: Rec[] = [];
 
-  const anchored = inWin.filter((r) => r.a !== undefined);
-  const free = inWin.filter((r) => r.a === undefined);
+  const anc = new Map<Rec, { a: number; sole: boolean }>();
+  for (const r of inWin) {
+    const x = anchorOf(st.main, r);
+    if (x) anc.set(r, x);
+  }
+  const aOf = (r: Rec) => anc.get(r)!.a;
+  const anchored = inWin.filter((r) => anc.has(r));
+  const free = inWin.filter((r) => !anc.has(r));
   const covered = known ? free.filter((r) => r.line < st.seqU) : [];
   const fresh = known ? free.filter((r) => r.line >= st.seqU) : free;
   for (const r of fresh) tok.set(r.id, est(r.chars));
 
   if (!known) {
-    for (const r of anchored) tok.set(r.id, r.a!);
+    for (const r of anchored) tok.set(r.id, aOf(r));
     if (st.alwaysOnPlaceholder && !st.B) {
       const p = placeholderRec(ALWAYS_ON_PLACEHOLDER, "always-on", "kiroInstructions", "Always-on, not yet split", -1);
       extra.push(p);
       tok.set(p.id, 0);
     }
   } else if (st.B) {
-    const A = anchored.reduce((s, r) => s + r.a!, 0);
+    const A = anchored.reduce((s, r) => s + aOf(r), 0);
     const Pc = covered.reduce((s, r) => s + est(r.chars), 0);
     if (T >= A) {
-      for (const r of anchored) tok.set(r.id, r.a!);
+      for (const r of anchored) tok.set(r.id, aOf(r));
       for (const r of covered) tok.set(r.id, Pc > 0 ? (est(r.chars) * (T - A)) / Pc : 0);
       if (Pc === 0 && T - A > EPS) {
         const p = placeholderRec(SINCE_ANCHOR, "conversation", "history", "Not yet attributed since the last breakdown", st.seqU);
@@ -936,11 +1035,11 @@ export function view(st: LedgerState): LedgerView {
       }
     } else {
       for (const r of covered) tok.set(r.id, 0);
-      const AO = anchored.filter((r) => r.group === "always-on").reduce((s, r) => s + r.a!, 0);
+      const AO = anchored.filter((r) => r.group === "always-on").reduce((s, r) => s + aOf(r), 0);
       const D = A - AO;
       for (const r of anchored) {
-        if (r.group === "always-on") tok.set(r.id, T >= AO ? r.a! : AO > 0 ? (r.a! * T) / AO : 0);
-        else tok.set(r.id, T >= AO && D > 0 ? (r.a! * (T - AO)) / D : 0);
+        if (r.group === "always-on") tok.set(r.id, T >= AO ? aOf(r) : AO > 0 ? (aOf(r) * T) / AO : 0);
+        else tok.set(r.id, T >= AO && D > 0 ? (aOf(r) * (T - AO)) / D : 0);
       }
     }
   } else {
@@ -962,7 +1061,7 @@ export function view(st: LedgerState): LedgerView {
   const blocks: Block[] = [];
   for (const r of [...recs, ...extra]) {
     const tokens = r.inWindow ? (tok.get(r.id) ?? 0) : 0;
-    const prov: Provenance = r.inWindow && r.a !== undefined && r.sole ? "derived" : "estimated";
+    const prov: Provenance = anc.get(r)?.sole ? "derived" : "estimated";
     blocks.push(toBlock(r, tokens, S, used, prov, "main"));
   }
 
