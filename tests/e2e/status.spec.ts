@@ -5,7 +5,7 @@ import { test, expect } from "./harness.js";
 import { REPO } from "../helpers/live-writer.js";
 import { BUILTIN_MANIFEST } from "../../src/core/manifest/builtin.js";
 
-test("AC-24 the stale indicator appears 2 to 3 s after the stream stops and clears on recovery", async ({ page, kcv }) => {
+test("AC-24 the stale indicator appears 2 to 3 s after the stream stops and clears on recovery", { tag: "@timing" }, async ({ page, kcv }) => {
   const sid = kcv.id("f02-tools");
   await kcv.open(page, sid);
   const status = page.getByTestId("stream-status");
