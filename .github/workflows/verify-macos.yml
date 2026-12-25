@@ -15,6 +15,7 @@ permissions:
 jobs:
   verify:
     runs-on: macos-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -22,7 +23,22 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # Cache the Chromium headless shell per Playwright version (CI Win). On a hit, install the
+      # system libraries only when the browser is missing one (ldd), as T3 Code does.
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: pw-cache
+        with:
+          path: ${{ runner.os == 'macOS' && '~/Library/Caches/ms-playwright' || '~/.cache/ms-playwright' }}
+          key: playwright-shell-${{ runner.os }}-${{ runner.arch }}-${{ steps.pw.outputs.version }}
+      - if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps --only-shell chromium
+      - if: steps.pw-cache.outputs.cache-hit == 'true' && runner.os == 'Linux'
+        run: |
+          shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
+          if ldd "$shell" | grep -q "not found"; then npx playwright install-deps chromium; fi
       # Each milestone branch requires the criteria of its milestone and the ones before it.
       # main, the release branch and any other branch require all 30.
       - name: Choose the criteria scope
