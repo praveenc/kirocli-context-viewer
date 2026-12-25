@@ -1,6 +1,6 @@
 # Checkpoint
 
-Updated: 2026-12-24 23:40 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
+Updated: 2026-12-25 03:40 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
 
 ## State
 
@@ -35,8 +35,11 @@ Updated: 2026-12-24 23:40 UTC. Read this first when you resume. Then read `docs/
 
 ## Next step
 
-1. Owner decides #65 (a load-time limit for a 40 MB session with no compaction), then fix it.
-2. Cut a release for PRs #52 to #73. It adds a feature (the version note, #49), so semver says 0.3.0.
+Owner request (25 December):
+1. #65: limit 4 s for a 40 MB session with no compaction, then fix it. Branch `fix/quadratic-load`.
+2. CI 2x faster, aim 4x. One PR per win, description starts with "CI Win", then: the measured change ("2m22s -> 1m10s (x% reduction)"), the 30-day saving in runner hours and cost, and the risk (high, medium, low). Baseline (run 51674105581): job 2m22s; steps: setup and npm ci 13 s, playwright install 25 s, verify 100 s (tsc 3, eslint 2, vitest 17, build 1.5, playwright 76). Slowest e2e file: layout.spec.ts 36 s (one test loops 4 widths). Slowest vitest file: preview.test.ts 11.6 s (40 MB load, the #65 cost). Playwright config: workers 1, fullyParallel false.
+   Planned wins: cache the Playwright browser; parallel Playwright workers with the benches in a serial project after the rest; split the gate into parallel jobs (static, unit, e2e) with a gate job that maps the reports to criteria (`scripts/verify.mjs` modes); keep local `npm run verify` the same.
+3. Explain the Dependabot PRs #74 to #76 (actions v4 -> v7) in plain words. Do not merge them without the owner.
 
 Progress on the review fixes (branch names `fix/`, `feat/` or `refactor/` only; one PR each, rebase merge, `tmp/tools/merge.sh <pr> <next-branch>` waits for CI, merges and starts the next branch):
 
