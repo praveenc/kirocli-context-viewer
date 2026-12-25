@@ -1,6 +1,6 @@
 # Checkpoint
 
-Updated: 2026-12-25 04:25 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
+Updated: 2026-12-25 04:45 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
 
 ## State
 
@@ -39,8 +39,8 @@ Owner request (25 December):
 1. #65: limit 4 s for a 40 MB session with no compaction, then fix it. Branch `fix/quadratic-load`.
 2. CI 2x faster, aim 4x. One PR per win, description starts with "CI Win", then: the measured change ("2m22s -> 1m10s (x% reduction)"), the 30-day saving in runner hours and cost, and the risk (high, medium, low). Baseline (run 51674105581): job 2m22s; steps: setup and npm ci 13 s, playwright install 25 s, verify 100 s (tsc 3, eslint 2, vitest 17, build 1.5, playwright 76). Slowest e2e file: layout.spec.ts 36 s (one test loops 4 widths). Slowest vitest file: preview.test.ts 11.6 s (40 MB load, the #65 cost). Playwright config: workers 1, fullyParallel false.
    Planned wins: cache the Playwright browser; parallel Playwright workers with the benches in a serial project after the rest; split the gate into parallel jobs (static, unit, e2e) with a gate job that maps the reports to criteria (`scripts/verify.mjs` modes); keep local `npm run verify` the same.
-   Done: #65 fixed in PR #77 (D-100, 40 MB no-compaction load 9.0 s -> 0.47 s). CI Win PR #78 (Playwright browser cache, concurrency, timeouts): 2m29s -> 2m02s. CI Win PR #79 (parallel jobs: static, unit, e2e x4 shards, timing, gate `verify` that runs `verify.mjs --collect`): 2m02s -> 1m11s. Parallel Playwright workers on one runner gave no gain (CPU bound, each test 3.7x slower). Next: balance the e2e shards (shard 3 52 s, others 30 to 36 s) by splitting the heavy layout tests; maybe cache node_modules. Helpers: `tmp/tools/jobtime.sh <run> [attempt]` prints job and step times; `tmp/tools/merge.sh` now reads check buckets.
-3. Explain the Dependabot PRs #74 to #76 (actions v4 -> v7) in plain words. Do not merge them without the owner.
+   Done: #65 fixed in PR #77 (D-100, 40 MB no-compaction load 9.0 s -> 0.47 s). CI Win PR #78 (Playwright browser cache, concurrency, timeouts): 2m29s -> 2m02s. CI Win PR #79 (parallel jobs: static, unit, e2e x4 shards, timing, gate `verify` that runs `verify.mjs --collect`): 2m02s -> 1m11s. Parallel Playwright workers on one runner gave no gain (CPU bound, each test 3.7x slower). CI Win PR #80 (balanced shards, node_modules cache, static in the unit job): 1m11s -> 1m01s. Total 2m29s -> about 1m (2.4x). D-101 to D-103. 4x (37 s) is not reached: the fixed overhead (runner start, per-job setup, gate) is about 30 s. Helpers: `tmp/tools/jobtime.sh <run> [attempt]` prints job and step times; `tmp/tools/merge.sh` now reads check buckets.
+3. Dependabot PRs #74 to #76 (actions v4 -> v7): explained to the owner, all safe; they conflict after the CI PRs and Dependabot rebases them. Merge order #75, #76, #74. Not merged without the owner.
 
 Progress on the review fixes (branch names `fix/`, `feat/` or `refactor/` only; one PR each, rebase merge, `tmp/tools/merge.sh <pr> <next-branch>` waits for CI, merges and starts the next branch):
 
