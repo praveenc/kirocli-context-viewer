@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wri
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkLock } from "./lock.mjs";
+import { planShards } from "./shards.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const EV = join(ROOT, "evidence");
@@ -102,7 +103,15 @@ if (part !== null) {
     vitestStep();
   } else if (e2e && buildIfMissing()) {
     if (part === "e2e") {
-      run(`playwright e2e${shard ? ` ${shard}` : ""}`, bin("playwright"), ["test", "--project=e2e", "--reporter=json", ...(shard ? [`--shard=${shard}`] : [])], pwOut(`playwright-${tag}.json`));
+      // A shard runs whole spec files, split by their CI time (scripts/shards.mjs), not Playwright's --shard.
+      let files = [];
+      if (shard) {
+        const [i, n] = shard.split("/").map(Number);
+        const mine = planShards(ROOT, n)[i - 1];
+        files = mine.files.map((f) => `tests/e2e/${f}`);
+        console.log(`Shard ${shard}: ${mine.files.join(" ")} (planned ${mine.seconds.toFixed(1)} s)`);
+      }
+      run(`playwright e2e${shard ? ` ${shard}` : ""}`, bin("playwright"), ["test", "--project=e2e", "--reporter=json", ...files], pwOut(`playwright-${tag}.json`));
     } else {
       // The @timing tests and the benches, one at a time, with nothing else on the machine.
       run("playwright timing", bin("playwright"), ["test", "--project=timing", "--project=bench", "--no-deps", "--workers=1", "--reporter=json"], pwOut("playwright-timing.json"));
