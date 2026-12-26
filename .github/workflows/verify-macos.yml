@@ -5,6 +5,8 @@ name: verify-macos
 on:
   push:
     branches: [main]
+    # The documentation paths of scripts/docs-only.mjs.
+    paths-ignore: ["docs/**", "*.md", ".github/images/**", ".claude/rules/**"]
   schedule:
     - cron: "0 6 * * 1"
   workflow_dispatch:

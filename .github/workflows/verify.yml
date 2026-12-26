@@ -56,39 +56,58 @@ jobs:
         shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          fetch-depth: 2
+      # A change to documentation only skips every step after this one (scripts/docs-only.mjs). The check
+      # is a step, not a job of its own, so that a code change does not wait for one more runner.
+      - name: Documentation only?
+        id: docs
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base="HEAD^1"
+          if [ -n "$BEFORE" ] && [ "$GITHUB_EVENT_NAME" = push ]; then base="$BEFORE"; git fetch --no-tags --depth=1 origin "$BEFORE" || true; fi
+          node scripts/docs-only.mjs "$base" | tee -a "$GITHUB_OUTPUT"
+      - if: steps.docs.outputs.only != 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       # node_modules is cached on the lock file, so a hit skips npm ci (CI Win).
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - if: steps.docs.outputs.only != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: nm-cache
         with:
           path: node_modules
           key: node-modules-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('package-lock.json') }}
-      - if: steps.nm-cache.outputs.cache-hit != 'true'
+      - if: steps.nm-cache.outputs.cache-hit != 'true' && steps.docs.outputs.only != 'true'
         run: npm ci --ignore-scripts
       # dist/ serves the UI under test.
-      - run: npm run build
+      - if: steps.docs.outputs.only != 'true'
+        run: npm run build
       # Cache the Chromium headless shell per Playwright version (CI Win). On a hit, install the
       # system libraries only when the browser is missing one (ldd), as T3 Code does.
-      - name: Playwright version
+      - if: steps.docs.outputs.only != 'true'
+        name: Playwright version
         id: pw
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - if: steps.docs.outputs.only != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: pw-cache
         with:
           path: ${{ runner.os == 'macOS' && '~/Library/Caches/ms-playwright' || '~/.cache/ms-playwright' }}
           key: playwright-shell-${{ runner.os }}-${{ runner.arch }}-${{ steps.pw.outputs.version }}
-      - if: steps.pw-cache.outputs.cache-hit != 'true'
+      - if: steps.pw-cache.outputs.cache-hit != 'true' && steps.docs.outputs.only != 'true'
         run: npx playwright install --with-deps --only-shell chromium
-      - if: steps.pw-cache.outputs.cache-hit == 'true' && runner.os == 'Linux'
+      - if: steps.pw-cache.outputs.cache-hit == 'true' && runner.os == 'Linux' && steps.docs.outputs.only != 'true'
         run: |
           shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
           if ldd "$shell" | grep -q "not found"; then npx playwright install-deps chromium; fi
-      - run: rm -rf evidence && mkdir evidence
-      - run: node scripts/verify.mjs --part e2e --shard ${{ matrix.shard }}/8
+      - if: steps.docs.outputs.only != 'true'
+        run: rm -rf evidence && mkdir evidence
+      - if: steps.docs.outputs.only != 'true'
+        run: node scripts/verify.mjs --part e2e --shard ${{ matrix.shard }}/8
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always()
+        if: always() && steps.docs.outputs.only != 'true'
         with:
           name: evidence-e2e-${{ matrix.shard }}
           path: evidence/
@@ -100,36 +119,53 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          fetch-depth: 2
+      - name: Documentation only?
+        id: docs
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base="HEAD^1"
+          if [ -n "$BEFORE" ] && [ "$GITHUB_EVENT_NAME" = push ]; then base="$BEFORE"; git fetch --no-tags --depth=1 origin "$BEFORE" || true; fi
+          node scripts/docs-only.mjs "$base" | tee -a "$GITHUB_OUTPUT"
+      - if: steps.docs.outputs.only != 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       # node_modules is cached on the lock file, so a hit skips npm ci (CI Win).
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - if: steps.docs.outputs.only != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: nm-cache
         with:
           path: node_modules
           key: node-modules-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('package-lock.json') }}
-      - if: steps.nm-cache.outputs.cache-hit != 'true'
+      - if: steps.nm-cache.outputs.cache-hit != 'true' && steps.docs.outputs.only != 'true'
         run: npm ci --ignore-scripts
-      - run: npm run build
-      - name: Playwright version
+      - if: steps.docs.outputs.only != 'true'
+        run: npm run build
+      - if: steps.docs.outputs.only != 'true'
+        name: Playwright version
         id: pw
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - if: steps.docs.outputs.only != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: pw-cache
         with:
           path: ${{ runner.os == 'macOS' && '~/Library/Caches/ms-playwright' || '~/.cache/ms-playwright' }}
           key: playwright-shell-${{ runner.os }}-${{ runner.arch }}-${{ steps.pw.outputs.version }}
-      - if: steps.pw-cache.outputs.cache-hit != 'true'
+      - if: steps.pw-cache.outputs.cache-hit != 'true' && steps.docs.outputs.only != 'true'
         run: npx playwright install --with-deps --only-shell chromium
-      - if: steps.pw-cache.outputs.cache-hit == 'true' && runner.os == 'Linux'
+      - if: steps.pw-cache.outputs.cache-hit == 'true' && runner.os == 'Linux' && steps.docs.outputs.only != 'true'
         run: |
           shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
           if ldd "$shell" | grep -q "not found"; then npx playwright install-deps chromium; fi
-      - run: rm -rf evidence && mkdir evidence
-      - run: node scripts/verify.mjs --part timing
+      - if: steps.docs.outputs.only != 'true'
+        run: rm -rf evidence && mkdir evidence
+      - if: steps.docs.outputs.only != 'true'
+        run: node scripts/verify.mjs --part timing
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always()
+        if: always() && steps.docs.outputs.only != 'true'
         with:
           name: evidence-timing
           path: evidence/
@@ -143,6 +179,16 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 2
+      - name: Documentation only?
+        id: docs
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base="HEAD^1"
+          if [ -n "$BEFORE" ] && [ "$GITHUB_EVENT_NAME" = push ]; then base="$BEFORE"; git fetch --no-tags --depth=1 origin "$BEFORE" || true; fi
+          node scripts/docs-only.mjs "$base" | tee -a "$GITHUB_OUTPUT"
       # verify.mjs --collect needs only node builtins and repo files, so the runner's own Node is enough.
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -167,7 +213,7 @@ jobs:
           echo "args=$scope" >> "$GITHUB_OUTPUT"
       - name: Map the reports to criteria
         if: always()
-        run: node scripts/verify.mjs --collect ${{ steps.scope.outputs.args }}
+        run: node scripts/verify.mjs --collect ${{ steps.docs.outputs.only == 'true' && '--docs-only' || '' }} ${{ steps.scope.outputs.args }}
       # A failed, cancelled or skipped job fails the gate even when the reports it left pass.
       - name: Every needed job succeeded
         if: always()
