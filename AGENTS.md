@@ -28,7 +28,7 @@ A local, read-only web app that shows what fills the context window of a Kiro CL
 ## Done
 
 - These need no browser and must exit 0 locally: `node scripts/verify.mjs --part static`, `node scripts/verify.mjs --part unit` and `npm run build`.
-- CI runs the browser tests and the benches on each pull request. Merge only when its `verify` check is green. Until then, report them as not run.
+- CI runs the browser tests and the benches on each pull request, except one that changes documentation only (D-120). Merge only when its `verify` check is green. Until then, report them as not run.
 - Do not install a test browser on the owner's machine. `npm run verify` is the full gate, for a host that already has one.
 - For a quick loop: `npm run typecheck`, `npm run lint`, `npx vitest run <file>`.
 - Say what you did not check. Never report a step that did not run as passed.

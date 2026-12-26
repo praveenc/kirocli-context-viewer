@@ -4,6 +4,7 @@
 //   node scripts/verify.mjs --part static|unit|e2e|timing [--shard i/n]
 //                                                        one part only; writes evidence/steps-<part>.json
 //   node scripts/verify.mjs --collect [--through M0..M5] no tests; the summary from the part reports (CI gate)
+//     --docs-only: the browser tests were skipped, so a criterion that only they check is "not run"
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -17,7 +18,7 @@ const bin = (n) => join(ROOT, "node_modules", ".bin", n);
 const criteria = JSON.parse(readFileSync(join(ROOT, "scripts", "criteria.json"), "utf8"));
 
 // --- arguments ---
-const USAGE = "usage: node scripts/verify.mjs [--through M0..M5] | --part static|unit|e2e|timing [--shard i/n] | --collect [--through M0..M5]";
+const USAGE = "usage: node scripts/verify.mjs [--through M0..M5] | --part static|unit|e2e|timing [--shard i/n] | --collect [--docs-only] [--through M0..M5]";
 const PARTS = ["static", "unit", "e2e", "timing"];
 const args = process.argv.slice(2);
 const opt = (n) => {
@@ -36,6 +37,8 @@ if (opt("--through") !== null) {
 const part = opt("--part");
 const shard = opt("--shard");
 const collect = args.includes("--collect");
+const docsOnly = args.includes("--docs-only");
+if (docsOnly && !collect) usage();
 if (part !== null && !PARTS.includes(part)) usage();
 if (part !== null && collect) usage();
 if (shard !== null) {
@@ -189,13 +192,14 @@ for (const f of pwFiles) for (const s of readJson(f)?.suites ?? []) walkPw(s, []
 
 // --- map to criteria ---
 const stepOk = (n) => steps.find((s) => s.name === n)?.ok === true;
-const benchFiles = existsSync(join(EV, "bench")) ? readdirSync(join(EV, "bench")) : [];
+// Without the benches, evidence/bench holds only the committed files of an older run.
+const benchFiles = !docsOnly && existsSync(join(EV, "bench")) ? readdirSync(join(EV, "bench")) : [];
 const rows = criteria.map((c) => {
   const mine = tests.filter((t) => (t.name.match(/AC-\d{2}/g) ?? []).includes(c.id));
   const passed = mine.filter((t) => t.status === "passed").length;
   const failed = mine.filter((t) => t.status === "failed").length;
   let result;
-  if (mine.length === 0) result = "not implemented";
+  if (mine.length === 0) result = docsOnly ? "not run" : "not implemented";
   else if (failed > 0) result = "failed";
   else if (passed === 0) result = "skipped";
   else result = "passed";
@@ -207,8 +211,10 @@ const rows = criteria.map((c) => {
 
 const failedTests = tests.filter((t) => t.status === "failed");
 const noId = tests.filter((t) => !/AC-\d{2}/.test(t.name)).length;
-const badRequired = rows.filter((r) => r.required && r.result !== "passed");
-const ok = steps.every((s) => s.ok) && failedTests.length === 0 && badRequired.length === 0;
+const badRequired = rows.filter((r) => r.required && r.result !== "passed" && r.result !== "not run");
+// "not run" is accepted only when the static checks and the unit tests did run.
+const ranRest = !docsOnly || (["tsc", "eslint", "fixture lock", "vitest"].every(stepOk) && tests.length > 0);
+const ok = ranRest && steps.every((s) => s.ok) && failedTests.length === 0 && badRequired.length === 0;
 
 // --- evidence ---
 function gitCommit() {
@@ -231,6 +237,7 @@ const summary = {
   node: process.version,
   scope: through,
   ...(collect ? { mode: "collect" } : {}),
+  ...(docsOnly ? { docsOnly } : {}),
   ok,
   steps,
   criteria: rows,
@@ -247,6 +254,7 @@ const md = [
   `- Node: ${summary.node}`,
   `- Scope: ${through === "all" ? "all (30 criteria required)" : `through ${through}`}`,
   ...(collect ? ["- Mode: collected from the CI jobs (`--collect`)"] : []),
+  ...(docsOnly ? ["- Documentation-only change: the browser tests and the benches did not run"] : []),
   `- Overall: ${ok ? "PASS" : "FAIL"}`,
   "",
   "## Steps",
@@ -275,5 +283,6 @@ printSteps();
 console.log("\nCriteria");
 for (const r of rows) console.log(`  ${r.id}  ${r.milestone}  ${r.result.padEnd(15)} ${r.passed}/${r.total}${r.required ? "" : "  (out of scope)"}`);
 console.log(`\nTests: ${tests.length} total, ${failedTests.length} failed, ${noId} without a criterion id`);
+if (docsOnly) console.log(`Documentation-only change: ${rows.filter((r) => r.result === "not run").length} criteria not run (browser tests and benches skipped)`);
 console.log(`Scope: ${through}   Result: ${ok ? "PASS" : "FAIL"}   Summary: evidence/summary.md`);
 process.exit(ok ? 0 : 1);
