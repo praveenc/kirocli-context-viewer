@@ -26,9 +26,10 @@ function showList(): void {
 }
 
 function Body({ data }: { data: SessionData }): JSX.Element {
-  useNumberStyle();
+  const unit = useNumberStyle();
   const { window: w, blocks, usage } = data;
-  const finding = useMemo(() => findingOf(data), [data]);
+  // The sentences hold token counts, so they follow the unit.
+  const finding = useMemo(() => findingOf(data), [data, unit]);
   const failures = useMemo(() => failuresOf(blocks), [blocks]);
   const jump = useMemo(() => biggestJump(columnsOf(usage, w)), [usage, w]);
   const top = useMemo(() => (jump ? topBlocks(blocks).get(jump.request) : undefined), [blocks, jump]);
@@ -59,9 +60,9 @@ function Body({ data }: { data: SessionData }): JSX.Element {
         <Figure
           id="jump"
           label="Biggest jump"
-          value={jump ? `+${fmtTokens(jump.added)}` : "None yet"}
+          value={jump ? <>{`+${fmtTokens(jump.added)}`}<span className="num-unit"> tokens</span></> : "None yet"}
           bad={Boolean(jump)}
-          detail={jump ? <>Turn {jump.turn}{topName && <>, <code>{topName}</code></>}</> : "The first request has not ended"}
+          detail={jump ? <>In one request, turn {jump.turn}{topName && <>: <code>{topName}</code></>}</> : "The first request has not ended"}
           onClick={() => {
             if (!jump) return;
             setState({ sel: { k: "turn", turn: jump.turn } });
@@ -75,15 +76,16 @@ function Body({ data }: { data: SessionData }): JSX.Element {
           bad={failures.calls > 0}
           detail={failures.calls ? <>About {fmtTokens(failures.tokens)} tokens wasted{failures.toolCalls > 1 && <>, {failures.toolCalls} by <code>{failures.tool}</code></>}</> : "Nothing has failed"}
           onClick={() => {
-            setState({ sel: failures.calls ? { k: "failed" } : undefined });
+            // By item, each row is one failed call or one tool's failures, with its fix hint.
+            setState(failures.calls ? { sel: { k: "failed" }, mode: "item" } : { sel: undefined });
             showList();
           }}
         />
         <Figure
           id="startup"
-          label="Startup cost"
-          value={<Num value={fmtTokens(startup)} p="estimated" />}
-          detail={`${fmtShare((startup / size) * 100)} of the window before the first prompt`}
+          label="Startup size"
+          value={<Num value={fmtTokens(startup)} p="estimated" unit="tokens" />}
+          detail={`Loaded before the first prompt, ${fmtShare((startup / size) * 100)} of the window`}
           onClick={() => setState({ drawer: "startup" })}
         />
       </div>

@@ -61,6 +61,11 @@ export function axisTop(maxPct: number): number {
   return [4, 10, 20, 40, 60, 80].find((s) => maxPct <= s * 0.97) ?? 100;
 }
 
+/** Milliseconds per column in a replay: a readable step, and no more than about 12 s in all. */
+export function replayStep(columns: number): number {
+  return Math.max(40, Math.min(700, 12_000 / Math.max(1, columns)));
+}
+
 /** Columns that one mark stands for, so a mark is never thinner than `minWidth` px. */
 export function binSize(columns: number, width: number, minWidth = 2.5): number {
   return Math.max(1, Math.ceil((columns * minWidth) / Math.max(1, width)));

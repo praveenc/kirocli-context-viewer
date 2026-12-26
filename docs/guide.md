@@ -24,9 +24,13 @@ Four figures follow. Click one to see what is behind it:
 | Figure | What it shows | A click |
 |---|---|---|
 | Window used | The share of the window in use, as Kiro CLI records it. After a compaction it is an estimate until the next model request. | Clears the filter |
-| Biggest jump | The request that added the most tokens, and its largest item | Opens that item and filters to its turn |
-| Failed or blocked calls | How many calls failed, were blocked or were cancelled, and the tokens they still take | Filters to those calls |
-| Startup cost | What loads before your first prompt | Opens the startup budget |
+| Biggest jump | The most tokens that one request added, with its turn and its largest item | Opens that item and filters to its turn |
+| Failed or blocked calls | How many calls failed, were blocked or were cancelled, and the tokens they still take | Filters to those calls, by item |
+| Startup size | The tokens that load before your first prompt | Opens the startup budget |
+
+### Units
+
+Token and character counts are in thousands: `12.3k`, and `0.15k` for 147. To change the unit, use **k**, **M** or **Raw** in the top bar. **Raw** shows every digit. The switch changes every panel, and the viewer keeps your choice. Percentages and credits do not change.
 
 ### Context over time
 
@@ -38,13 +42,15 @@ The chart has three lanes on one axis. Each column is one model request, and the
 
 Click a band to filter the list to its group. Click a bar to open what that request added, or a mark to open the call. The letters C, R, M and A mark a compaction, a revert, a model switch and an agent switch.
 
+Click **Replay** to draw the chart request by request, from startup to now. You can pause, resume or stop it. A replay changes this panel only: the figures, the list and the inspector stay at the latest state.
+
 With the keyboard, move to the chart, press the left and right arrows to read each request, and press Enter to open it.
 
 ### What's using the context
 
-The list ranks what takes the most tokens. It shows 8 rows, and a button shows the rest. Group it by item, tool, MCP server or block type.
+The list ranks what takes the most tokens. It shows 8 rows, and a button shows the rest. It opens grouped by block type. Click a type to see its blocks, or group the list by item, tool or MCP server.
 
-Repeated calls with the same tool and target are one row, and so are all failures of one tool. Under many rows, a hint says what you can do.
+Repeated calls with the same tool and target are one row, and so are all failures of one tool. When you group by item, a hint under many rows says what you can do.
 
 ### The inspector
 
@@ -90,7 +96,7 @@ Activity lists tool calls with their result (pass, fail, denied), skill loads, s
 
 ![The window split by block type, and the legend](images/window-panel.png)
 
-The bar splits the used part of the window by block type. Each type has its own color and its own icon with a label. Click a type in the legend to show only that type in the table. To change how counts are shown, use the switch at the top right. **1,234** shows every digit. **1.2k** shows thousands as k and millions as M. The choice applies everywhere, and the browser keeps it for your next visit.
+The bar splits the used part of the window by block type. Each type has its own color and its own icon with a label. Click a type in the legend to show only that type in the table. The unit switch at the top right is the same one as in the top bar.
 
 The table lists every block in window order. Filter by type, group, status, turn, sub-agent run or title. Filters change the table only. The totals stay the same. A table that is wider than the drawer scrolls sideways, and a shadow at its edge shows that more columns are on that side.
 
@@ -126,7 +132,7 @@ kcv doctor
 
 The command reads your newest sessions and reports unknown event types, missing fields and fields the viewer does not read. It also compares the viewer's counts with Kiro CLI's figures for each category. It prints key names, types and numbers only, never content. Add `--json` for machine-readable output or `--limit 50` to read fewer sessions.
 
-The top bar shows the viewer version and the Kiro CLI version that the viewer was checked with, for example `kcv 0.2.2 · checked with Kiro CLI 3.14`. Kiro CLI does not write its version in the session files. If your Kiro CLI version is different, run `kcv doctor`.
+The page footer shows the viewer version and the Kiro CLI version that the viewer was checked with, for example `kcv 0.2.2 · checked with Kiro CLI 3.14`. Kiro CLI does not write its version in the session files. If your Kiro CLI version is different, run `kcv doctor`.
 
 ## Add a block type
 

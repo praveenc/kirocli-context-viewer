@@ -56,6 +56,7 @@ for (const w of [390, 768, ...WIDTHS])
     await page.getByTestId("open-picker").click();
     expect(await layoutFaults(page), `session dialog at ${w} px`).toEqual([]);
     await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Item", exact: true }).click();
     const rows = page.getByTestId("consumer");
     for (let i = 0; i < Math.min(8, await rows.count()); i++) {
       await rows.nth(i).getByRole("button").click();

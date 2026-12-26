@@ -1,4 +1,4 @@
-// The home button, the number style and the credits in the window panel.
+// The home button, the unit of token counts and the credits in the window panel.
 import { test, expect } from "./harness.js";
 import { fmtCredits } from "../../src/web/lib/format.js";
 import { listing } from "../helpers/live-writer.js";
@@ -17,22 +17,27 @@ test("AC-01 ui the home button closes the session and shows the list", async ({ 
   await expect(page.getByTestId("dashboard")).toBeVisible();
 });
 
-test("counts switch between full digits and k or M, and the choice is kept", async ({ page, kcv }) => {
+test("AC-21 ui token counts switch between k, M and raw, and the choice is kept", async ({ page, kcv }) => {
   // f02 has a 1,000,000-token window.
   await kcv.open(page, kcv.id("f02-tools"));
-  await kcv.details(page, "blocks");
-  const full = page.getByTestId("legend");
-  await expect(full).toContainText(/\d,\d{3}/);
-  await page.getByTestId("number-style").getByRole("button", { name: "1.2k" }).click();
-  await expect(page.getByTestId("number-style").getByRole("button", { name: "1.2k" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByTestId("legend")).not.toContainText(/\d,\d{3}/);
-  await expect(page.getByTestId("legend")).toContainText(/\d(\.\d)?k/);
-  await expect(page.locator(".wbar-scale")).toContainText("1M tokens");
+  const unit = (name: string) => page.locator(".topbar").getByTestId("number-unit").getByRole("button", { name, exact: true });
+  const used = page.getByTestId("figure-window");
+  await expect(unit("k")).toHaveAttribute("aria-pressed", "true");
+  await expect(used).toContainText("of 1,000k tokens");
+  await expect(page.getByTestId("finding-detail")).toContainText(/\dk tokens/);
+  await unit("M").click();
+  await expect(used).toContainText("of 1M tokens");
+  await expect(page.getByTestId("finding-detail")).toContainText(/\dM tokens/);
   await page.reload();
+  await expect(unit("M")).toHaveAttribute("aria-pressed", "true");
+  await expect(used).toContainText("of 1M tokens");
+  await unit("Raw").click();
+  await expect(used).toContainText("of 1,000,000 tokens");
+  // The same switch is in the drawer, which covers the top bar.
   await kcv.details(page, "blocks");
-  await expect(page.locator(".wbar-scale")).toContainText("1M tokens");
-  await page.getByTestId("number-style").getByRole("button", { name: "1,234" }).click();
   await expect(page.locator(".wbar-scale")).toContainText("1,000,000 tokens");
+  await page.getByTestId("details").getByTestId("number-unit").getByRole("button", { name: "k", exact: true }).click();
+  await expect(page.locator(".wbar-scale")).toContainText("1,000k tokens");
 });
 
 test("AC-12 ui the window panel shows the session credits so far", async ({ page, kcv }) => {

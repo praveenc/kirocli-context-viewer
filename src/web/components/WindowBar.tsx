@@ -3,7 +3,8 @@ import type { JSX } from "react";
 import { weakestProvenance } from "../../core/provenance.js";
 import type { Block } from "../../core/types.js";
 import { fmtCredits, fmtPct, fmtTokens } from "../lib/format.js";
-import { chooseNumberStyle, getState, setState, typeOf, useNumberStyle, useStore } from "../lib/store.js";
+import { NumberUnit } from "./NumberUnit.js";
+import { getState, setState, typeOf, useNumberStyle, useStore } from "../lib/store.js";
 import { Num, Panel, Prov, TypeBadge } from "./common.js";
 import type { Provenance } from "../../core/types.js";
 
@@ -37,20 +38,6 @@ function toggleType(type: string): void {
   setState({ filters: { ...f, types: on ? [] : [type] } });
 }
 
-function NumberStyleToggle(): JSX.Element {
-  const style = useStore((s) => s.numberStyle);
-  return (
-    <div className="seg" role="group" aria-label="Number format" data-testid="number-style">
-      <button type="button" className="btn small" aria-pressed={style === "full"} onClick={() => chooseNumberStyle("full")} title="Show every digit, in every panel">
-        1,234
-      </button>
-      <button type="button" className="btn small" aria-pressed={style === "compact"} onClick={() => chooseNumberStyle("compact")} title="Show thousands as k and millions as M, in every panel">
-        1.2k
-      </button>
-    </div>
-  );
-}
-
 export function WindowBar(): JSX.Element | null {
   useNumberStyle();
   const data = useStore((s) => s.data);
@@ -73,7 +60,7 @@ export function WindowBar(): JSX.Element | null {
           <span className="muted">
             {fmtTokens(w.usedTokens)} of {fmtTokens(w.sizeTokens)} tokens <Prov p={w.sizeProvenance} />
           </span>
-          <NumberStyleToggle />
+          <NumberUnit />
         </>
       }
     >

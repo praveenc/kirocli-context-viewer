@@ -12,6 +12,7 @@
 .figure-detail code { color: var(--ink); }
 .figure-value { font-size: 32px; font-weight: 750; line-height: 1.25; }
 .figure-value.bad { color: var(--bad); }
+.figure-value .num-unit { font-size: 15px; font-weight: 500; }
 .meter { display: flex; gap: 2px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 8px; }
 .meter > span { background: var(--c); }
 
@@ -22,6 +23,11 @@
 .card-head h2 { flex: 1 1 auto; }
 .card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 12px; }
 .hint { font-size: 14px; color: var(--ink-2); }
+.replay { display: inline-flex; gap: 6px; }
+#context { container-type: inline-size; }
+@container (max-width: 900px) {
+  .card-head .hint { order: 1; flex-basis: 100%; }
+}
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 3px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--bg); font-size: 14px; overflow-wrap: anywhere; text-align: left; }

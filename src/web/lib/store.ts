@@ -105,7 +105,7 @@ interface State {
   pickerOpen: boolean;
   /** Filters of the session list (FR-1). Kept in memory only. */
   browse: BrowseFilters;
-  /** How token and character counts are shown. A display preference, kept in localStorage (D-63). */
+  /** How token and character counts are shown. A display preference, kept in localStorage (D-63, D-113). */
   numberStyle: NumberStyle;
 }
 
@@ -116,7 +116,7 @@ let state: State = {
   stream: "idle",
   lastEventAt: 0,
   types: new Map(),
-  mode: "item",
+  mode: "type",
   filters: EMPTY_FILTERS,
   pickerOpen: false,
   browse: EMPTY_BROWSE,
@@ -130,7 +130,8 @@ function initialNumberStyle(): NumberStyle {
   } catch {
     /* storage can be blocked; the default applies */
   }
-  const s: NumberStyle = v === "compact" ? "compact" : "full";
+  // "full" and "compact" are the names of raw and k before D-113.
+  const s: NumberStyle = v === "raw" || v === "full" ? "raw" : v === "M" ? "M" : "k";
   setNumberStyle(s);
   return s;
 }

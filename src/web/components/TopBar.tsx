@@ -4,6 +4,7 @@ import { fmtCredits } from "../lib/format.js";
 import { setState, useStore } from "../lib/store.js";
 import { goHome } from "../lib/api.js";
 import { Icon } from "./Icon.js";
+import { NumberUnit } from "./NumberUnit.js";
 import { Prov } from "./common.js";
 
 const STREAM_LABEL: Record<string, string> = {
@@ -44,19 +45,6 @@ function TopCredits(): JSX.Element | null {
   );
 }
 
-/** The viewer version and the Kiro CLI version it was checked with (plan.md risk table, #49). */
-function VersionNote(): JSX.Element | null {
-  const viewer = useStore((s) => s.viewerVersion);
-  const checked = useStore((s) => s.checkedKiroCli);
-  if (!viewer) return null;
-  return (
-    <span className="muted version-note" data-testid="viewer-version" title="After a Kiro CLI upgrade, run `kcv doctor` to check the session format.">
-      kcv {viewer}
-      {checked && <> · checked with Kiro CLI {checked}</>}
-    </span>
-  );
-}
-
 export function TopBar(): JSX.Element {
   const header = useStore((s) => s.data?.header);
   const manifestError = useStore((s) => s.manifestError);
@@ -76,7 +64,6 @@ export function TopBar(): JSX.Element {
           </span>
         )}
       </h1>
-      <VersionNote />
       {current && (
         <button type="button" className="btn" onClick={() => setState((s) => ({ pickerOpen: !s.pickerOpen }))} aria-haspopup="dialog" data-testid="open-picker" title="Choose another session">
           <Icon name="list" />
@@ -97,6 +84,7 @@ export function TopBar(): JSX.Element {
         </span>
       )}
       <TopCredits />
+      {header && <NumberUnit />}
       {header && (
         <button type="button" className="btn strong" aria-haspopup="dialog" onClick={() => setState({ drawer: "startup" })} data-testid="open-details">
           Details

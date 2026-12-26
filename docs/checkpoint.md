@@ -35,7 +35,9 @@ Updated: 2026-12-25 05:00 UTC. Read this first when you resume. Then read `docs/
 
 ## Next step
 
-Dashboard redesign (owner request, 25 December): branch `feat/inspector-dashboard`, decisions D-105 to D-112. New files: `src/core/ledger/consumers.ts`, `src/core/sections.ts`, `src/core/hash.ts`, `src/server/components.ts`, `src/web/lib/chart.ts`, `src/web/lib/finding.ts` and the components of the dashboard and the inspector. The test session with failures, hooks, an MCP server and a long output is `tests/helpers/sample-session.ts`. Not checked: a real session store.
+Dashboard redesign (owner request, 25 December): merged in PR #84, decisions D-105 to D-112. New files: `src/core/ledger/consumers.ts`, `src/core/sections.ts`, `src/core/hash.ts`, `src/server/components.ts`, `src/web/lib/chart.ts`, `src/web/lib/finding.ts` and the components of the dashboard and the inspector. The test session with failures, hooks, an MCP server and a long output is `tests/helpers/sample-session.ts`. The owner checked it on real sessions.
+
+Dashboard follow-up (owner request, 25 December): units k, M and raw, version in the footer, "Block type" first, clearer token figures, and Replay in the context chart. Branch `feat/dashboard-units-replay`, decisions D-113 to D-117.
 
 Owner bug report (25 December): the Blocks panel was cut off on short windows. Fixed in PR #82 (issue #81, D-104).
 

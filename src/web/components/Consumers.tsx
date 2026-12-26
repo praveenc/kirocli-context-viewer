@@ -10,10 +10,10 @@ import { Num, ProvenanceLegend } from "./common.js";
 import "./dashboard.css";
 
 const MODES: { mode: ConsumerMode; label: string }[] = [
+  { mode: "type", label: "Block type" },
   { mode: "item", label: "Item" },
   { mode: "tool", label: "Tool" },
   { mode: "server", label: "MCP server" },
-  { mode: "type", label: "Block type" },
 ];
 
 const TOP = 8;

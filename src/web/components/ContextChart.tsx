@@ -1,13 +1,15 @@
 // The context chart: three lanes on one request axis. Stacked bands show what fills the window,
 // bars show what each request added, and marks show the calls that failed, were blocked or were
-// cancelled. A band filters the list; a bar or a mark also opens the item it stands for.
+// cancelled. A band filters the list; a bar or a mark also opens the item it stands for. Replay
+// draws the columns one by one (D-115). It changes this panel only.
 import { useEffect, useMemo, useRef, useState, type JSX, type KeyboardEvent, type PointerEvent } from "react";
 import { consumerKey, isBad, isCallBlock } from "../../core/ledger/consumers.js";
 import type { Block, GroupId } from "../../core/types.js";
 import { go } from "../lib/api.js";
-import { axisTop, biggestJump, binSize, columnsOf, GROUPS, topBlocks, type Column } from "../lib/chart.js";
+import { axisTop, biggestJump, binSize, columnsOf, GROUPS, replayStep, topBlocks, type Column } from "../lib/chart.js";
 import { fmtPct, fmtTokens, GROUP_LABEL } from "../lib/format.js";
 import { getState, setState, useNumberStyle, useStore, type SessionData } from "../lib/store.js";
+import { Icon } from "./Icon.js";
 import "./dashboard.css";
 
 const TOP = 14;
@@ -86,6 +88,10 @@ function Body({ data }: { data: SessionData }): JSX.Element {
   const selectedRow = useStore((s) => s.selectedRow);
   const [ref, width] = useWidth();
   const [cursor, setCursor] = useState<number | null>(null);
+  // The last column that a replay shows, or null when the chart shows them all.
+  const [shown, setShown] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const playButton = useRef<HTMLButtonElement>(null);
   const { usage, window: win, blocks } = data;
 
   const cols = useMemo(() => columnsOf(usage, win), [usage, win]);
@@ -109,6 +115,27 @@ function Body({ data }: { data: SessionData }): JSX.Element {
   const bins = useMemo(() => binsOf(cols, plotW), [cols, plotW]);
   const n = bins.length;
   const cw = plotW / n;
+  const replaying = shown !== null;
+  const end = shown === null ? n - 1 : Math.min(shown, n - 1);
+  useEffect(() => {
+    if (!playing) return;
+    const t = window.setTimeout(() => {
+      if (end < n - 1) setShown(end + 1);
+      else stop();
+    }, replayStep(n));
+    return () => window.clearTimeout(t);
+  }, [playing, end, n]);
+  function stop(): void {
+    setPlaying(false);
+    setShown(null);
+  }
+  function play(): void {
+    if (!replaying) {
+      setCursor(null);
+      setShown(0);
+    }
+    setPlaying(!playing);
+  }
   const size = win.sizeTokens || 1;
   const maxPct = (cols.reduce((m, c) => Math.max(m, c.total), 0) / size) * 100;
   const topPct = axisTop(maxPct);
@@ -130,20 +157,21 @@ function Body({ data }: { data: SessionData }): JSX.Element {
   // The label sits beside the bar, on the side that has room.
   const jumpLeft = x(jumpBin + 1) > width - right - 60;
 
-  // Stacked step areas, bottom to top.
+  // Stacked step areas, bottom to top. Every group of the session keeps its place in a replay.
+  const drawn = bins.slice(0, end + 1);
   const below = bins.map(() => 0);
   const bands = GROUPS.flatMap((g) => {
     const lo = below.slice();
     bins.forEach((b, i) => (below[i]! += b.col.groups[g]));
     if (bins.every((b) => b.col.groups[g] <= 0)) return [];
     const at = (i: number, v: number): string => `${x(i).toFixed(1)},${y(v).toFixed(1)}`;
-    const up = bins.flatMap((_, i) => [at(i, below[i]!), at(i + 1, below[i]!)]);
-    const down = bins.flatMap((_, i) => [at(i, lo[i]!), at(i + 1, lo[i]!)]).reverse();
-    return [{ g, d: `M${up.join("L")}L${down.join("L")}Z`, mid: (y(below[n - 1]!) + y(lo[n - 1]!)) / 2, tokens: last.groups[g] }];
+    const up = drawn.flatMap((_, i) => [at(i, below[i]!), at(i + 1, below[i]!)]);
+    const down = drawn.flatMap((_, i) => [at(i, lo[i]!), at(i + 1, lo[i]!)]).reverse();
+    return [{ g, d: `M${up.join("L")}L${down.join("L")}Z`, mid: (y(below[n - 1]!) + y(lo[n - 1]!)) / 2, tokens: bins[end]!.col.groups[g] }];
   });
   // Labels at the right edge, pushed up where bands are thin.
   let floor = base + 8;
-  const labels = wide
+  const labels = wide && !replaying
     ? bands.filter((b) => b.tokens > 0).map((b) => {
         const at = Math.min(b.mid, floor - 14);
         floor = at;
@@ -185,12 +213,12 @@ function Body({ data }: { data: SessionData }): JSX.Element {
   function onMove(e: PointerEvent<SVGSVGElement>): void {
     const px = e.clientX - e.currentTarget.getBoundingClientRect().left;
     const i = Math.floor((px - LEFT) / cw);
-    setCursor(i >= 0 && i < n ? i : null);
+    setCursor(i >= 0 && i <= end ? i : null);
   }
   function onKey(e: KeyboardEvent<HTMLDivElement>): void {
     if (e.target !== e.currentTarget) return;
-    const at = cursor ?? n - 1;
-    const to = e.key === "ArrowLeft" ? Math.max(0, cursor === null ? at : at - 1) : e.key === "ArrowRight" ? Math.min(n - 1, at + 1) : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : null;
+    const at = cursor ?? end;
+    const to = e.key === "ArrowLeft" ? Math.max(0, cursor === null ? at : at - 1) : e.key === "ArrowRight" ? Math.min(end, at + 1) : e.key === "Home" ? 0 : e.key === "End" ? end : null;
     if (to !== null) {
       e.preventDefault();
       setCursor(to);
@@ -200,11 +228,13 @@ function Body({ data }: { data: SessionData }): JSX.Element {
     }
   }
 
-  const at = cursor !== null && cursor < n ? bins[cursor]! : undefined;
-  const cursorX = at ? x(cursor!) + cw / 2 : 0;
+  // A replay reads out its newest column, unless the reader points at another one.
+  const spot = cursor !== null && cursor <= end ? cursor : replaying ? end : null;
+  const at = spot === null ? undefined : bins[spot]!;
+  const cursorX = spot === null ? 0 : x(spot) + cw / 2;
   const topAt = at ? tops.get(at.peak.request) : undefined;
   const failedAt = at ? cols.slice(cols.indexOf(cols.find((c) => c.request === at.first)!), cols.indexOf(at.col) + 1).reduce((s, c) => s + (failed.get(c.request)?.length ?? 0), 0) : 0;
-  const openBins = [...new Set([...open].map(binOf))].filter((i) => i >= 0);
+  const openBins = [...new Set([...open].map(binOf))].filter((i) => i >= 0 && i <= end);
   const selTurn = sel?.k === "turn" ? sel.turn : undefined;
   const selBins = selTurn === undefined ? [] : bins.flatMap((b, i) => (b.col.turn === selTurn ? [i] : []));
   const markCount = [...failed.values()].reduce((s, l) => s + l.length, 0);
@@ -215,6 +245,13 @@ function Body({ data }: { data: SessionData }): JSX.Element {
       <header className="card-head">
         <h2 id="context-title">Context over time</h2>
         <span className="hint">Click a band to filter, a bar to open what that request added, a mark to open the call.</span>
+        <span className="replay">
+          {replaying && <button type="button" className="btn small" onClick={() => { stop(); playButton.current?.focus(); }} data-testid="replay-stop">Stop</button>}
+          <button ref={playButton} type="button" className="btn small" onClick={play} disabled={n < 2} title="Draw the chart request by request" data-testid="replay">
+            <Icon name={playing ? "pause" : "play"} size={14} />
+            {playing ? "Pause" : replaying ? "Resume" : "Replay"}
+          </button>
+        </span>
       </header>
       <div className="chips" role="group" aria-label="Filter by group">
         {bands.map((b) => {
@@ -251,7 +288,7 @@ function Body({ data }: { data: SessionData }): JSX.Element {
           {labels.map((l) => (
             <text key={l.g} className="band-label" x={x(n) + 8} y={l.at + 4}>{GROUP_LABEL[l.g]}</text>
           ))}
-          {events.map((e) => (
+          {events.filter((e) => e.i <= end).map((e) => (
             <g key={e.key} className="event" data-testid="chart-event">
               <line x1={x(e.i)} x2={x(e.i)} y1={TOP} y2={base} />
               <text x={x(e.i)} y={TOP - 3} textAnchor="middle">{e.glyph}</text>
@@ -261,7 +298,7 @@ function Body({ data }: { data: SessionData }): JSX.Element {
 
           <text x={LEFT - 8} y={addedTop + 10} textAnchor="end">Added</text>
           <line className="grid" x1={LEFT} x2={x(n)} y1={addedBase} y2={addedBase} />
-          {bins.map((b, i) => {
+          {drawn.map((b, i) => {
             const c = b.peak;
             if (c.request === 0 || c.added <= 0) return null;
             const h = Math.max(1.5, (c.added / maxAdded) * (ADDED_H - 6));
@@ -273,13 +310,13 @@ function Body({ data }: { data: SessionData }): JSX.Element {
               </g>
             );
           })}
-          {jump && jumpBin >= 0 && (
+          {jump && jumpBin >= 0 && jumpBin <= end && (
             <text className="jump-label" x={jumpLeft ? x(jumpBin) + (cw - barW) / 2 - 6 : x(jumpBin) + (cw + barW) / 2 + 6} y={addedTop + 24} textAnchor={jumpLeft ? "end" : undefined}>{`+${fmtTokens(jump.added)}`}</text>
           )}
 
           <text x={LEFT - 8} y={callsY + 4} textAnchor="end">Calls</text>
           <line className="grid" x1={LEFT} x2={x(n)} y1={callsY} y2={callsY} />
-          {bins.map((b, i) => {
+          {drawn.map((b, i) => {
             const list: Block[] = [];
             for (let r = b.first; r <= b.col.request; r++) list.push(...(failed.get(r) ?? []));
             if (!list.length) return null;
@@ -302,7 +339,7 @@ function Body({ data }: { data: SessionData }): JSX.Element {
             });
           })}
 
-          {turns.map((t) => (
+          {turns.filter((t) => t.i <= end).map((t) => (
             <g key={t.turn}>
               <line className="tick" data-testid="turn-tick" x1={x(t.i)} x2={x(t.i)} y1={axisY} y2={axisY + 5} />
               {t.label && <text x={x(t.i) > width - right - 24 ? x(t.i) - 2 : x(t.i) + 3} textAnchor={x(t.i) > width - right - 24 ? "end" : undefined} y={axisY + 15}>{`T${t.turn}`}</text>}
@@ -317,7 +354,7 @@ function Body({ data }: { data: SessionData }): JSX.Element {
           ))}
           {at && <line className="crosshair" x1={cursorX} x2={cursorX} y1={TOP} y2={axisY} />}
         </svg>
-        <div className={at ? "chart-tip on" : "chart-tip"} role="status" style={at ? (cursorX > width / 2 ? { right: width - cursorX + 12 } : { left: cursorX + 12 }) : undefined}>
+        <div className={at ? "chart-tip on" : "chart-tip"} role="status" aria-live={playing ? "off" : undefined} style={at ? (cursorX > width / 2 ? { right: width - cursorX + 12 } : { left: cursorX + 12 }) : undefined}>
           {at && (
             <>
               <b>{at.col.request === 0 ? "Startup" : `Turn ${at.col.turn}`}</b>

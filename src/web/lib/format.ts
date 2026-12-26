@@ -3,32 +3,35 @@ import type { Provenance } from "../../core/types.js";
 
 const nf0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+const nf3 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 });
 
-/** "full" shows every digit (12,345). "compact" shows thousands as k and millions as M (12.3k). */
-export type NumberStyle = "full" | "compact";
-let style: NumberStyle = "full";
+/** The unit of token and character counts: thousands, millions, or every digit (D-113). */
+export type NumberStyle = "k" | "M" | "raw";
+let style: NumberStyle = "k";
 
 export function setNumberStyle(s: NumberStyle): void {
   style = s;
 }
 
-/** 999 stays 999; 12,345 becomes 12.3k; 1,000,000 becomes 1M. One decimal, with a trailing .0 dropped. */
-export function fmtCompact(n: number): string {
-  const a = Math.abs(n);
-  const one = (x: number) => nf1.format(Math.round(x * 10) / 10);
-  if (a < 1000) return nf0.format(Math.round(n));
-  if (a < 999_950) return `${one(n / 1000)}k`;
-  return `${one(n / 1_000_000)}M`;
+/** One unit for every size, so rows compare at a glance: 12,345 is 12.3k and 147 is 0.15k. */
+function inUnit(n: number, unit: "k" | "M"): string {
+  if (n === 0) return "0";
+  const v = n / (unit === "k" ? 1000 : 1_000_000);
+  if (Math.abs(v) >= 1) return `${nf1.format(v)}${unit}`;
+  const least = unit === "k" ? 0.01 : 0.001;
+  if (Math.abs(v) < least / 2) return `<${least}${unit}`;
+  return `${(unit === "k" ? nf2 : nf3).format(v)}${unit}`;
 }
 
+/** Characters: whole numbers when raw. */
 export function fmtInt(n: number): string {
-  if (style === "compact") return fmtCompact(n);
-  return nf0.format(Math.round(n));
+  return style === "raw" ? nf0.format(Math.round(n)) : inUnit(n, style);
 }
 
-/** Tokens: whole numbers above 10, one decimal below. */
+/** Tokens. Raw: whole numbers above 10, one decimal below. */
 export function fmtTokens(n: number): string {
-  if (style === "compact" && Math.abs(n) >= 1000) return fmtCompact(n);
+  if (style !== "raw") return inUnit(n, style);
   return n >= 10 ? nf0.format(Math.round(n)) : nf1.format(n);
 }
 
