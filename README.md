@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/images/hero-dark.webp">
+    <img src=".github/images/hero-light.webp" width="640" alt="A friendly ghost looks through a magnifying glass at a panel of colored blocks">
+  </picture>
+</p>
+
 # kirocli-context-viewer
 
 [![verify](https://github.com/praveenc/kirocli-context-viewer/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/praveenc/kirocli-context-viewer/actions/workflows/verify.yml)
