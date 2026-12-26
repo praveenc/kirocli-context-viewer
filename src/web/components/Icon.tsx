@@ -41,6 +41,8 @@ const P: Record<string, string> = {
   // controls
   x: "M18 6 6 18M6 6l12 12",
   home: "M3 10.5 12 3l9 7.5M5 9v12h14V9M10 21v-6h4v6",
+  play: "M7 4l13 8-13 8z",
+  pause: "M8 5v14M16 5v14",
   refresh: "M23 4v6h-6M1 20v-6h6M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15",
 };
 

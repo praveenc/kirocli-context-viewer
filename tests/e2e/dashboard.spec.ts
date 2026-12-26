@@ -14,16 +14,18 @@ test.use({ viewport: { width: 1440, height: 1000 } });
 
 const inspector = (page: Page) => page.getByTestId("inspector");
 const row = (page: Page, key: string) => page.locator(`[data-testid="consumer"][data-key="${key}"]`);
+/** Group the list by item: it opens by block type (D-116). */
+const byItem = (page: Page) => page.getByRole("button", { name: "Item", exact: true }).click();
 const chip = (page: Page) => page.getByTestId("clear-selection");
 
 test("AC-21 ui one sentence names the biggest cost and the figures show the rest", async ({ page, sample }) => {
   await sample.open(page, SAMPLE_ID);
-  await expect(page.getByTestId("finding")).toHaveText(/^Turn 8’s command output is the biggest single cost: [\d,]+ tokens, 1\d% of the window\.$/);
+  await expect(page.getByTestId("finding")).toHaveText(/^Turn 8’s command output is the biggest single cost: [\d.]+k tokens, 1\d% of the window\.$/);
   await expect(page.getByTestId("finding-detail")).toContainText("fs_read src/App.tsx ran 3 times");
-  await expect(page.getByTestId("figure-window")).toContainText("of 200,000 tokens");
-  await expect(page.getByTestId("figure-jump")).toContainText("Turn 8, execute_bash npm test -- --verbose");
+  await expect(page.getByTestId("figure-window")).toContainText("of 200k tokens");
+  await expect(page.getByTestId("figure-jump")).toHaveText(/^Biggest jump\+[\d.]+k tokensIn one request, turn 8: execute_bash npm test -- --verbose$/);
   await expect(page.getByTestId("figure-failures")).toContainText("5");
-  await expect(page.getByTestId("figure-startup")).toContainText("before the first prompt");
+  await expect(page.getByTestId("figure-startup")).toContainText(/^Startup size[\d.]+k tokens/);
 
   await page.goto("about:blank");
   await sample.open(page, FIRST_TURN_ID);
@@ -45,9 +47,18 @@ test("AC-21 ui each figure leads to what it counts", async ({ page, sample }) =>
   await expect(page.locator("#tab-startup")).toHaveAttribute("aria-selected", "true");
 });
 
-test("AC-21 ui the ranked list shows 8 rows, then all, in four groupings", async ({ page, sample }) => {
+test("AC-21 ui the list opens by block type, and shows 8 rows, then all, in four groupings", async ({ page, sample }) => {
   await sample.open(page, SAMPLE_ID);
   const rows = page.getByTestId("consumer");
+  await expect(page.getByRole("group", { name: "Group by" }).getByRole("button")).toHaveText(["Block type", "Item", "Tool", "MCP server"]);
+  await expect(page.getByRole("button", { name: "Block type", exact: true })).toHaveAttribute("aria-pressed", "true");
+  // A block type opens the list of its blocks, and each of them opens.
+  await row(page, "tool.result").getByRole("button").click();
+  await page.getByTestId("list-row").first().getByRole("button").click();
+  await expect(page.getByTestId("insp-content")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await byItem(page);
   await expect(rows).toHaveCount(8);
   await expect(rows.first()).toHaveAttribute("data-key", "call:execute_bash npm test -- --verbose");
   await expect(rows.first()).toContainText("Pipe it through tail or a filter.");
@@ -57,14 +68,47 @@ test("AC-21 ui the ranked list shows 8 rows, then all, in four groupings", async
   await expect(row(page, "failed:remote_web_search")).toContainText("3 calls failed");
   await page.getByRole("button", { name: "Show top 8" }).click();
   await expect(rows).toHaveCount(8);
-  for (const [name, key] of [["Tool", "execute_bash"], ["MCP server", "server:docs-server"], ["Block type", "tool.result"]] as const) {
+  for (const [name, key] of [["Tool", "execute_bash"], ["MCP server", "server:docs-server"]] as const) {
     await page.getByRole("button", { name, exact: true }).click();
     await expect(row(page, key)).toBeVisible();
   }
 });
 
+test("AC-12 ui a replay draws the chart request by request, pauses, stops and changes only the chart", async ({ page, sample }) => {
+  await sample.open(page, SAMPLE_ID);
+  const bars = page.getByTestId("bar");
+  const play = page.getByTestId("replay");
+  const tip = page.getByTestId("context-chart").getByRole("status");
+  const all = await bars.count();
+  const figure = await page.getByTestId("figure-window").textContent();
+  await play.click();
+  await expect(play).toHaveText("Pause");
+  await expect(tip).toContainText("Startup");
+  expect(await bars.count()).toBeLessThan(3);
+  await expect.poll(() => bars.count()).toBeGreaterThan(2);
+  await play.click();
+  await expect(play).toHaveText("Resume");
+  const paused = await bars.count();
+  expect(paused).toBeLessThan(all);
+  await page.waitForTimeout(1500);
+  expect(await bars.count()).toBe(paused);
+  await expect(page.getByTestId("figure-window")).toHaveText(figure!);
+  // Resume plays to the end, and the whole chart is back.
+  await play.click();
+  await expect(play).toHaveText("Replay", { timeout: 20_000 });
+  await expect(bars).toHaveCount(all);
+  // Stop shows the whole chart at once and keeps the focus.
+  await play.click();
+  await page.getByTestId("replay-stop").click();
+  await expect(bars).toHaveCount(all);
+  await expect(play).toHaveText("Replay");
+  await expect(play).toBeFocused();
+  await expect(page.getByTestId("replay-stop")).toHaveCount(0);
+});
+
 test("AC-20 ui a band, a bar and a mark filter the list, and a bar and a mark open the item", async ({ page, sample }) => {
   await sample.open(page, SAMPLE_ID);
+  await byItem(page);
   await page.locator('[data-testid="band"][data-group="always-on"]').click({ position: { x: 300, y: 40 } });
   await expect(chip(page)).toContainText("Always-on");
   await expect(page.locator('[data-testid="group-chip"][data-group="always-on"]')).toHaveAttribute("aria-pressed", "true");
@@ -126,6 +170,7 @@ test("AC-22 ui a long output shows its start, its heaviest part and its end, the
 
 test("AC-22 ui a call is one view: arguments, result, reason, hook and earlier copies", async ({ page, sample }) => {
   await sample.open(page, SAMPLE_ID);
+  await byItem(page);
   await page.getByRole("button", { name: /^Show all/ }).click();
   await row(page, "failed:remote_web_search").getByRole("button").click();
   await expect(page.getByTestId("reasons")).toHaveText("MCP tool not loaded first");
@@ -148,6 +193,7 @@ test("AC-22 ui a call is one view: arguments, result, reason, hook and earlier c
 
 test("AC-22 ui each component has its own view", async ({ page, sample }) => {
   await sample.open(page, SAMPLE_ID);
+  await byItem(page);
   await page.getByRole("button", { name: /^Show all/ }).click();
   await row(page, "steering:file:///home/dev/.kiro/steering/coding-standards.md").getByRole("button").click();
   const md = page.getByTestId("markdown");
@@ -189,6 +235,7 @@ test("AC-19 ui a live session updates the chart and the list, and the open item 
   const w = sample.writer("f02-tools");
   for (let i = 0; i < 8; i++) await w.next();
   await sample.open(page, w.sessionId);
+  await byItem(page);
   await row(page, "call:execute_bash ls -la").getByRole("button").click();
   await expect(page.getByTestId("insp-content")).toContainText("README.md");
   const bars = page.getByTestId("bar");
@@ -228,6 +275,7 @@ for (const colorScheme of ["light", "dark"] as const)
     const { default: AxeBuilder } = await import("@axe-core/playwright");
     await page.emulateMedia({ colorScheme });
     await sample.open(page, SAMPLE_ID);
+    await byItem(page);
     const reds = () =>
       page.evaluate(() => {
         const red = (c: string): boolean => {

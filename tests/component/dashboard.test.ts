@@ -7,7 +7,7 @@ import { view, type LedgerView } from "../../src/core/ledger/ledger.js";
 import { loadSessionDir } from "../../src/core/ledger/load.js";
 import { BUILTIN } from "../../src/core/manifest/index.js";
 import type { GroupTokens } from "../../src/core/types.js";
-import { axisTop, biggestJump, binSize, columnsOf, GROUPS, topBlocks } from "../../src/web/lib/chart.js";
+import { axisTop, biggestJump, binSize, columnsOf, GROUPS, replayStep, topBlocks } from "../../src/web/lib/chart.js";
 import { failuresOf, findingOf } from "../../src/web/lib/finding.js";
 import { inSelection, type SessionData } from "../../src/web/lib/store.js";
 import { fixtureDir, removeHome } from "../helpers/live-writer.js";
@@ -56,6 +56,11 @@ describe("chart columns", () => {
     expect([1, 3.9, 9.6, 27, 78, 95].map(axisTop)).toEqual([4, 10, 10, 40, 100, 100]);
     expect(binSize(100, 800)).toBe(1);
     expect(binSize(4000, 800)).toBe(13);
+  });
+
+  it("AC-12 a replay takes at most about 12 seconds, however many columns it has", () => {
+    expect(replayStep(7)).toBe(700);
+    for (const n of [20, 100, 300]) expect(replayStep(n) * n).toBeLessThanOrEqual(12_000);
   });
 });
 

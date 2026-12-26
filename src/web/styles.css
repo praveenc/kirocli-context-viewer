@@ -69,7 +69,8 @@ h3 { font-size: 15px; }
 p { margin: 0; }
 code, .mono { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
 .muted { color: var(--ink-2); }
-.version-note { font-size: 12px; white-space: nowrap; }
+.page-foot { font-size: 12px; padding: 12px max(16px, 3vw) 16px; }
+.number-unit { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .icon { flex: none; vertical-align: -3px; }
 
 /* one color per group, wherever a group is drawn */
@@ -80,7 +81,7 @@ code, .mono { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywher
 [data-group="other"] { --c: var(--g-other); }
 
 /* page */
-.home-page .shell { height: 100vh; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.home-page .shell { height: 100vh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .topbar { display: flex; align-items: center; gap: 8px 14px; padding: 10px max(16px, 3vw); background: var(--bg); border-bottom: 1px solid var(--line); flex-wrap: wrap; position: sticky; top: 0; z-index: 5; font-size: 14px; }
 .topbar .spacer { flex: 1; }
 @media (max-width: 700px) { .topbar { position: static; } }

@@ -74,7 +74,7 @@ export function BlockTable({ blocks, tokens, what }: { blocks: Block[]; tokens?:
           ))}
         </tbody>
       </table>
-      {blocks.length > rows.length && <p className="muted">{`The first ${LIST_MAX} of ${fmtInt(blocks.length)}. The rest are under Details, All blocks.`}</p>}
+      {blocks.length > rows.length && <p className="muted">{`The first ${LIST_MAX} of ${blocks.length.toLocaleString("en-US")}. The rest are under Details, All blocks.`}</p>}
     </>
   );
 }

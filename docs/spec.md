@@ -193,13 +193,13 @@ The ledger is the viewer's estimate. Anchors are kiro-cli's own numbers. The vie
 | FR-4 | Show each block type with a color and an icon with a text label |
 | FR-5 | List blocks in window order with type, title, characters, tokens, percentage of window, status and turn |
 | FR-6 | Filter blocks by type, group, status, turn, scope (main or a sub-agent) and title text |
-| FR-7 | Show the largest consumers: top 8, expandable to all, by item, tool, MCP server or block type, with a plain fix hint per row. Repeated calls, and the failures of one tool, are one row each |
+| FR-7 | Show the largest consumers: top 8, expandable to all, by block type (the default), item, tool or MCP server, with a plain fix hint per item. Repeated calls, and the failures of one tool, are one row each |
 | FR-8 | Inspect one item, content first: a tool call with its result, a steering file, a skill, the system instructions, a hook, an MCP server, the unattributed tokens, or a list of repeated calls. Metadata, share of the window and of used space, and provenance are in a collapsed section. A long output shows its start, its heaviest part and its end |
 | FR-9 | Render JSON content with syntax highlighting, collapsible nodes and wrapping at 120 characters |
 | FR-10 | Show a live activity feed: tool calls with pass, fail and denied status, skill loads, steering inclusions, hooks, sub-agent starts and ends, compactions |
 | FR-11 | Show a startup budget: every always-on component with its size at the first anchor |
 | FR-12 | Show credits, model, effort and request count for the session and each turn, and the model for each sub-agent run |
-| FR-13 | Show one chart with three lanes on a shared request axis: tokens per group, tokens added per request, and failed, blocked and cancelled calls, with turn, compaction and switch markers. The details drawer shows the credits of each request |
+| FR-13 | Show one chart with three lanes on a shared request axis: tokens per group, tokens added per request, and failed, blocked and cancelled calls, with turn, compaction and switch markers. A replay draws the chart request by request (D-115). The details drawer shows the credits of each request |
 | FR-14 | Show each sub-agent run as its own ledger, linked from the parent block |
 | FR-15 | Show evicted blocks on request, visually distinct from in-window blocks |
 | FR-16 | Provide `kcv doctor`: a read-only check of the local store that reports schema drift without printing content |

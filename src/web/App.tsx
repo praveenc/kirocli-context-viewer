@@ -5,6 +5,7 @@ import { follow, goHome, loadManifest, loadSessions, readRoute } from "./lib/api
 import { getState, setState, useStore } from "./lib/store.js";
 import { TopBar } from "./components/TopBar.js";
 import { SessionBrowser } from "./components/SessionBrowser.js";
+import { Footer } from "./components/Footer.js";
 import { Finding } from "./components/Finding.js";
 import { ContextChart } from "./components/ContextChart.js";
 import { Consumers } from "./components/Consumers.js";
@@ -50,6 +51,7 @@ export function App(): JSX.Element {
             </div>
           </main>
         )}
+        <Footer />
       </div>
       {current && pickerOpen && <SessionBrowser mode="dialog" />}
       <DetailsDrawer />

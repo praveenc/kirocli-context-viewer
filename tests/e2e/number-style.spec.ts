@@ -2,8 +2,9 @@ import { test, expect } from "./harness.js";
 
 test.use({ viewport: { width: 1500, height: 1000 } });
 
-test("AC-21 the k/M switch redraws counts without remounting panels", async ({ page, kcv }) => {
+test("AC-21 the unit switch redraws counts without remounting panels", async ({ page, kcv }) => {
   await kcv.open(page, kcv.id("f02-tools"));
+  await page.getByRole("button", { name: "Item", exact: true }).click();
   await page.getByRole("button", { name: /^Show all/ }).click();
   const consumers = page.getByTestId("consumer");
   const rowCount = await consumers.count();
@@ -26,8 +27,12 @@ test("AC-21 the k/M switch redraws counts without remounting panels", async ({ p
   });
 
   const legend = page.getByTestId("legend");
+  const unit = (name: string) => page.getByTestId("details").getByTestId("number-unit").getByRole("button", { name, exact: true });
+  await expect(legend).toContainText("21.9k");
+  await unit("Raw").click();
   await expect(legend).toContainText("21,913");
-  await page.getByRole("button", { name: "1.2k" }).click();
+  await expect(consumers.first()).toContainText("21,913");
+  await unit("k").click();
   await expect(legend).toContainText("21.9k");
   await expect(legend).not.toContainText("21,913");
   await expect(consumers.first()).toContainText("21.9k");
@@ -36,7 +41,5 @@ test("AC-21 the k/M switch redraws counts without remounting panels", async ({ p
   const scrollAfter = await rows.evaluate((el) => el.scrollTop);
   expect(Math.abs(scrollAfter - scrollBefore)).toBeLessThan(5);
 
-  await page.getByRole("button", { name: "1,234" }).click();
-  await expect(legend).toContainText("21,913");
   expect(contentRequests).toEqual([]);
 });

@@ -250,6 +250,9 @@ test("AC-27 the startup budget shows the first-anchor sizes after later turns ch
   await kcv.open(page, kcv.id("f04-compaction"));
   await kcv.details(page, "startup");
   const total = page.getByTestId("startup-total");
+  await page.locator("#tab-blocks").click();
+  await page.getByTestId("details").getByTestId("number-unit").getByRole("button", { name: "Raw" }).click();
+  await page.locator("#tab-startup").click();
   await expect(total).toContainText(Math.round(want).toLocaleString("en-US"));
   await expect(total).not.toContainText(Math.round(endNow).toLocaleString("en-US"));
   await expect(page.getByTestId("startup-basis")).toContainText("first anchor");
