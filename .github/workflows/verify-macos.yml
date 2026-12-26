@@ -25,39 +25,18 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Cache the Chromium headless shell per Playwright version (CI Win). On a hit, install the
-      # system libraries only when the browser is missing one (ldd), as T3 Code does.
+      # Cache the Chromium headless shell per Playwright version (CI Win).
       - name: Playwright version
         id: pw
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: pw-cache
         with:
-          path: ${{ runner.os == 'macOS' && '~/Library/Caches/ms-playwright' || '~/.cache/ms-playwright' }}
+          path: ~/Library/Caches/ms-playwright
           key: playwright-shell-${{ runner.os }}-${{ runner.arch }}-${{ steps.pw.outputs.version }}
       - if: steps.pw-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps --only-shell chromium
-      - if: steps.pw-cache.outputs.cache-hit == 'true' && runner.os == 'Linux'
-        run: |
-          shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
-          if ldd "$shell" | grep -q "not found"; then npx playwright install-deps chromium; fi
-      # Each milestone branch requires the criteria of its milestone and the ones before it.
-      # main, the release branch and any other branch require all 30.
-      - name: Choose the criteria scope
-        id: scope
-        env:
-          HEAD_REF: ${{ github.head_ref || github.ref_name }}
-        run: |
-          case "$HEAD_REF" in
-            feat/m0-*) scope="--through M0" ;;
-            feat/m1-*) scope="--through M1" ;;
-            feat/m2-*) scope="--through M2" ;;
-            feat/m3-*) scope="--through M3" ;;
-            feat/m4-*) scope="--through M4" ;;
-            *) scope="" ;;
-          esac
-          echo "args=$scope" >> "$GITHUB_OUTPUT"
-      - run: npm run verify -- ${{ steps.scope.outputs.args }}
+      - run: npm run verify
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:

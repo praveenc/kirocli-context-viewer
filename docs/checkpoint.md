@@ -5,10 +5,10 @@ Updated: 2026-12-25 05:00 UTC. Read this first when you resume. Then read `docs/
 ## State
 
 - **Released:** `v0.2.2` (PRs #31 and #32: the AC-22 limit is 130 ms on the CI runner, and the spec says so). `v0.2.1` is on bce02f1: PR #12 and the layout fixes, PRs #22 to #30. `v0.2.0` is on ad48507. `v0.1.0` is on 49d5f5c (M0 to M5, PRs #1 to #6).
-- **On `main` after v0.2.2:** the project-review fixes, PRs #52 to #73 (issues #33 to #51 and #70), not released yet. Open: #65 (quadratic load, waits for an owner decision on a time limit). T6.1 (M6 findings rules) waits for owner approval.
+- **On `main` after v0.2.2:** the project-review fixes, PRs #52 to #73 (issues #33 to #51 and #70), the fix for #65 (PR #77, D-100), the CI PRs #78 to #80 and the dashboard redesign (PR #84, D-105 to D-112), not released yet. T6.1 (M6 findings rules) waits for owner approval.
 - **Layout bugs #13 to #21:** all fixed and closed, one PR per issue (one pair), merged in order:
 
-| Issue | PR | State | Test (tests/e2e/layout.spec.ts) | Decision |
+| Issue | PR | State | Test (now in tests/e2e/layout-*.spec.ts) | Decision |
 |---|---|---|---|---|
 | Release 0.2.1 | #30 | merged | AC-26 no sideways page scroll, overlapping boxes or spilled text | D-76 |
 | #13, #14 | #22 | merged | AC-07 page does not scroll sideways; AC-20 panels fit at 1024 | D-68 |
@@ -19,7 +19,7 @@ Updated: 2026-12-25 05:00 UTC. Read this first when you resume. Then read `docs/
 | #19 | #27 | merged | AC-20 every picker option can be seen and clicked | D-73 |
 | #20 | #28 | merged | AC-12 every turn label is complete | D-74 |
 | #21 | #29 | merged | AC-12 a wide table shows a shadow at the hidden side | D-75 |
-- `npm run verify` exits 0 with all 30 criteria, 207 tests.
+- `npm run verify` checks all 30 criteria.
 - `main` is the only branch. Rebase merges only, and head branches are deleted after merge (D-55). The ruleset `main-only` blocks deletion and force pushes to `main`.
 
 ### Work done after v0.1.0
@@ -73,9 +73,9 @@ Progress on the review fixes (branch names `fix/`, `feat/` or `refactor/` only; 
 | #50 | #72 | merged | AC-21 k/M switch redraws without a remount | D-98 |
 | #51 | #73 | merged | AC-30 static: every action pinned by SHA; Dependabot for actions | D-99 |
 | macOS AC-22 | | watch | 133.9 ms once on c4dca10 (CI limit 130 ms); passed on 0b8b292 and 417c020 | |
-| #65 | | needs an owner decision (load-time limit) | found while fixing #45: quadratic load with no compaction | |
+| #65 | #77 | merged | found while fixing #45: quadratic load with no compaction | D-100 |
 
-The layout bugs #13 to #21 are fixed (table below) and released in v0.2.1.
+The layout bugs #13 to #21 are fixed (the table with causes is below) and released in v0.2.1.
 
 AC-22 on CI: the bench limit is 130 ms on GitHub Actions and 100 ms elsewhere (D-77, PR #31). The spec and `scripts/criteria.json` state both limits (D-78, PR #32).
 
@@ -105,7 +105,7 @@ Audit material (git-ignored, local only):
 |---|---|
 | Spec, plan, tasks | `docs/spec.md`, `docs/plan.md`, `docs/tasks.md` |
 | Reducer contract (part of the spec) | `docs/ledger-contract.md` |
-| Decisions D-01 to D-78 | `docs/decisions.md` (the copy in `~/projects/kirocli-context-viewer/docs/` is a symlink) |
+| Decisions | `docs/decisions.md` |
 | Store field names (the only place) | `src/core/adapter/kiro3.ts`, `session.ts`, `content.ts` |
 | Ledger reducer and view | `src/core/ledger/ledger.ts` |
 | Server | `src/server/app.ts`, `registry.ts`, `guards.ts` |
@@ -116,8 +116,6 @@ Audit material (git-ignored, local only):
 | Real-store report (never commit) | `evidence/doctor.md` |
 | User guide (moved out of the README) | `docs/guide.md` |
 | Screenshots (from fixtures and `tests/helpers/sample-session.ts`) | `docs/images/`; refresh with a temporary `tests/e2e/zz-shots.spec.ts` |
-| Review report (T5.6) | `/home/pchamart/shared/kiroom/reports/kirocli-context-viewer-review-2026-12-24.md` |
-| Prompts: seed build, review, layout fixes | `~/projects/kirocli-context-viewer/docs/prompts/01-…`, `02-…`, `03-…` |
 | Session list UI | `src/web/components/SessionBrowser.tsx`, `sessions.css`, `src/web/lib/sessions.ts` |
 | Layout CSS | `src/web/styles.css` (tokens, light and dark), `src/web/components/dashboard.css`, `inspector.css`, `list.css`, `feed.css` |
 
@@ -147,7 +145,7 @@ Audit material (git-ignored, local only):
 - fast-check 5 returns a promise from `fc.assert`. An unawaited assert passes every test. A lint rule now requires `await` (D-35).
 - Discovery accepts only hex session ids. A generated id with non-hex characters was silently not listed (fixed in `scripts/gen-large.ts`).
 - Playwright 1.66 needs `chromium_headless_shell-1260`. CI installs it. Do not install it on the owner's machine.
-- To check the build, clone into `/workspace/tmp-…` in the container and build it on the host. Do not pipe tar through `docker exec`.
+- To check the build, clone into a temporary folder in the container and build it on the host. Do not pipe tar through `docker exec`.
 - Never put local store counts in committed files. They go in `evidence/doctor.md` only (D-50).
 - A test that compares map keys for duplicates can never fail. Compare per-event lists (turns, activity, line counts) with a fresh load instead.
 - Subagent pattern that worked: give each agent the task, the criterion ids, the files to read and an exclusive list of files it owns. Then check its test output before you accept the result.
