@@ -8,7 +8,7 @@ export function Footer(): JSX.Element | null {
   if (!viewer) return null;
   return (
     <footer className="page-foot muted">
-      <span data-testid="viewer-version" title="After a Kiro CLI upgrade, run `kcv doctor` to check the session format.">
+      <span data-testid="viewer-version" title="After a Kiro CLI upgrade, run kcv doctor to check the session format.">
         kcv {viewer}
         {checked && <> · checked with Kiro CLI {checked}</>}
       </span>

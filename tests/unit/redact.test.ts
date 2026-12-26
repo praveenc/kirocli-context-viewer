@@ -127,3 +127,33 @@ describe("nested sensitive values (review note)", () => {
     expect(plain).toContain("us-west-2");
   });
 });
+
+describe("a private key that was cut", () => {
+  const line = "QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo0123456789abcdefghijklmnopqrs";
+  const begin = "-----BEGIN RSA PRIVATE KEY-----";
+
+  it("AC-15 the key lines after a BEGIN line with no END line are masked, and the text after them stays", () => {
+    const cut = `before\n${begin}\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-256-CBC,00\n\n${line}\n${line}\nQUJD\n[output cut] after`;
+    for (const text of [cut, cut.replaceAll("\n", "\r\n"), cut.replaceAll("\n", "\\n")]) {
+      const r = redactText(text);
+      expect(r.text).not.toContain("QUJD");
+      expect(r.text).toContain("[redacted: private key, ");
+      expect(r.text).toContain("before");
+      expect(r.text).toContain("[output cut] after");
+      expect(redactText(r.text).text).toBe(r.text);
+    }
+  });
+
+  it("AC-15 a BEGIN marker in prose stays visible, and a cut key after it is still masked", () => {
+    const prose = `A key file starts with ${begin} and a line break.`;
+    expect(redactText(prose).text).toBe(prose);
+    expect(redactText(`${prose}\n${begin}\n${line}`).text).not.toContain(line);
+  });
+
+  it("AC-15 many cut keys finish in under 500 ms", () => {
+    const t = performance.now();
+    redactText(`${begin}\n${line}\n.`.repeat(10_000));
+    redactText(`${begin}\n${(line + "\n").repeat(15_000)}`);
+    expect(performance.now() - t).toBeLessThan(500);
+  });
+});

@@ -16,6 +16,8 @@ export interface Args {
   json: boolean;
 }
 
+const NO_VALUE = new Set(["--help", "-h", "--version", "--open", "--json"]);
+
 export class UsageError extends Error {}
 
 export const USAGE = `Usage:
@@ -44,11 +46,17 @@ export function parseArgs(argv: string[]): Args {
     return v;
   };
   const seen = new Set<string>();
+  let extra: string | undefined;
   while (rest.length) {
     const f = rest.shift()!;
     const [name, inline] = f.includes("=") ? [f.slice(0, f.indexOf("=")), f.slice(f.indexOf("=") + 1)] : [f, undefined];
     seen.add(name);
-    const v = () => inline ?? value(name);
+    if (inline !== undefined && NO_VALUE.has(name)) extra ??= name;
+    const v = (): string => {
+      const s = inline ?? value(name);
+      if (!s.trim()) throw new UsageError(`${name} needs a value`);
+      return s;
+    };
     switch (name) {
       case "--help":
       case "-h":
@@ -94,6 +102,7 @@ export function parseArgs(argv: string[]): Args {
     const wrong = a.command !== cmd && (a.command === "serve" || a.command === "doctor") ? flags.filter((x) => seen.has(x)) : [];
     if (wrong.length) throw new UsageError(`${wrong.join(" and ")} ${wrong.length > 1 ? "apply" : "applies"} to kcv${cmd === "serve" ? "" : ` ${cmd}`} only`);
   }
+  if (extra) throw new UsageError(`${extra} takes no value`);
   return a;
 }
 

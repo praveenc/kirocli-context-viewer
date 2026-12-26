@@ -49,17 +49,19 @@ export function fmtCredits(c: number | null | undefined): string {
 
 export function fmtMs(ms: number | undefined): string {
   if (ms === undefined) return "—";
-  if (ms < 1000) return `${Math.round(ms)} ms`;
-  if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;
-  return `${Math.floor(ms / 60_000)} min ${Math.round((ms % 60_000) / 1000)} s`;
+  // Round first, then choose the unit: 59.96 s is "1 min 0 s", not "60.0 s".
+  if (Math.round(ms) < 1000) return `${Math.round(ms)} ms`;
+  if (ms < 59_950) return `${(ms / 1000).toFixed(1)} s`;
+  const s = Math.round(ms / 1000);
+  return `${Math.floor(s / 60)} min ${s % 60} s`;
 }
 
 export function fmtAgo(iso: string | undefined, now = Date.now()): string {
   if (!iso) return "—";
   const s = Math.max(0, Math.round((now - Date.parse(iso)) / 1000));
   if (s < 60) return `${s} s ago`;
-  if (s < 3600) return `${Math.round(s / 60)} min ago`;
-  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  if (Math.round(s / 60) < 60) return `${Math.round(s / 60)} min ago`;
+  if (Math.round(s / 3600) < 24) return `${Math.round(s / 3600)} h ago`;
   return `${Math.round(s / 86400)} d ago`;
 }
 

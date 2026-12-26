@@ -23,6 +23,9 @@ const RING = 512;
 const GRACE_MS = 10_000;
 const LOAD_CHUNK = 4 * 1024 * 1024;
 
+/** A load can fail on a read error. The requests that wait for it answer 500; nothing else must see it. */
+const ignore = (): void => undefined;
+
 interface Client {
   res: ServerResponse;
   sub?: string;
@@ -72,7 +75,7 @@ class Follower extends EventEmitter {
     private manifest: CompiledManifest,
     private readonly fs: FsPort,
     private readonly headerCache: HeaderCache,
-    private readonly opts: { pollMs?: number; graceMs?: number; loadChunkBytes?: number; home?: string } = {},
+    private readonly opts: { pollMs?: number; graceMs?: number; loadChunkBytes?: number; home: string },
   ) {
     super();
     this.fresh();
@@ -100,7 +103,8 @@ class Follower extends EventEmitter {
     const gen = this.gen;
     for (const id of listSubExecutions(this.entry.dir, this.fs)) this.addChild(id, true);
     const { offset, line, ino } = await this.loadMain(gen);
-    if (this.stopped || gen !== this.gen) return; // a rebuild started a new load (#36)
+    if (this.stopped) return;
+    if (gen !== this.gen) return this.start(); // a rebuild started a new load (#36): wait for that one
     const tailOpts: ConstructorParameters<typeof Tailer>[1] = { startOffset: offset, startLine: line };
     if (ino !== undefined) tailOpts.ino = ino;
     if (this.opts.pollMs !== undefined) tailOpts.pollMs = this.opts.pollMs;
@@ -111,7 +115,7 @@ class Follower extends EventEmitter {
       applyLines(this.st, ls);
       this.schedule();
     });
-    this.main.on("reset", () => void this.rebuild());
+    this.main.on("reset", () => void this.rebuild().catch(ignore));
     this.main.on("error", () => undefined);
     this.main.start();
     const dirOpts: { pollMs?: number } = {};
@@ -162,10 +166,14 @@ class Follower extends EventEmitter {
       applyLines(this.st, ls, id);
       this.schedule();
     });
-    t.on("reset", () => void this.rebuild());
+    t.on("reset", () => void this.rebuild().catch(ignore));
     t.on("error", () => undefined);
     this.children.set(id, t);
-    t.readNow();
+    try {
+      t.readNow();
+    } catch {
+      /* an unreadable file: the poll tries it again */
+    }
     if (!initial || this.loaded) t.start();
     else queueMicrotask(() => !this.stopped && t.start());
   }
@@ -225,10 +233,6 @@ class Follower extends EventEmitter {
     return this.last;
   }
 
-  private homeDir(): string {
-    return this.opts.home ?? join(this.entry.dir, "..", "..", "..");
-  }
-
   private snapshot() {
     return snapshotOf(this.header(this.headerCache), this.last, this.manifest.version, this.seq);
   }
@@ -249,7 +253,7 @@ class Follower extends EventEmitter {
   private beat(): void {
     const t = Date.now();
     if (++this.beats % 10 === 0) {
-      const e = refreshSession(this.homeDir(), this.entry, { fs: this.fs });
+      const e = refreshSession(this.opts.home, this.entry, { fs: this.fs });
       if (e) this.entry = e;
     }
     for (const c of this.clients) write(c.res, "heartbeat", { t, seq: this.seq, live: this.entry.live, loading: !this.loaded });
@@ -386,7 +390,7 @@ export class Registry {
       }
     });
     this.followers.set(id, f);
-    void f.start();
+    f.start().catch(ignore);
     // A route other than the stream attaches no client, so the follower must still close (#35).
     f.idleSoon();
     return f;
@@ -398,7 +402,7 @@ export class Registry {
 
   setManifest(m: CompiledManifest): void {
     this.manifest = m;
-    for (const f of this.followers.values()) void f.setManifest(m);
+    for (const f of this.followers.values()) f.setManifest(m).catch(ignore);
   }
 
   currentManifest(): CompiledManifest {

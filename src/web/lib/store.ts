@@ -261,6 +261,11 @@ export function enqueue(e: StreamEvent): void {
   if (!frame) frame = requestAnimationFrame(flushQueue);
 }
 
+/** Drop the queued events: they belong to a stream that is closed. */
+export function clearQueue(): void {
+  queue = [];
+}
+
 function flushQueue(): void {
   frame = 0;
   const events = queue;

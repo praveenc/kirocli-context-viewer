@@ -2,7 +2,7 @@
 import { componentKey } from "../../core/ledger/consumers.js";
 import { SESSION_ID_RE } from "../../core/store/ids.js";
 import type { Block, BlockContent, BlockTypeDef, ComponentDetail, ConsumerMode, Manifest, Preview, SessionHeader, SubLedgerSummary } from "../../core/types.js";
-import { enqueue, getState, setState, type RowRef, type StreamEvent } from "./store.js";
+import { clearQueue, enqueue, getState, setState, type RowRef, type StreamEvent } from "./store.js";
 
 const STALE_MS = 2000;
 
@@ -95,13 +95,14 @@ export function follow(id: string): void {
 export function goHome(): void {
   unfollow();
   closeSub();
-  setState({ currentId: undefined, data: undefined, stream: "idle", selectedId: undefined, selectedRow: undefined, sel: undefined, drawer: undefined, subId: undefined, sub: undefined, progress: undefined, pickerOpen: false });
+  setState({ currentId: undefined, data: undefined, stream: "idle", selectedId: undefined, selectedRow: undefined, sel: undefined, drawer: undefined, progress: undefined, pickerOpen: false });
   if (location.hash && location.hash !== "#/") location.hash = "/";
 }
 
 function unfollow(): void {
   source?.close();
   source = undefined;
+  clearQueue();
   if (staleTimer) window.clearInterval(staleTimer);
   staleTimer = undefined;
 }

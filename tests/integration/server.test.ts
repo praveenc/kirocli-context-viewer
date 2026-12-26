@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, rmSync, statSync, truncateSync, writeFileSync } from "node:fs";
+import { chmodSync, readdirSync, readFileSync, rmSync, statSync, truncateSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Block, Delta, Snapshot } from "../../src/core/types.js";
@@ -6,6 +6,7 @@ import { BIND_ADDRESS } from "../../src/server/guards.js";
 import { BUILTIN } from "../../src/core/manifest/index.js";
 import { loadSessionDir } from "../../src/core/ledger/load.js";
 import { view } from "../../src/core/ledger/ledger.js";
+import { nodeFs } from "../../src/core/store/fsport.js";
 import { get, SseClient, start, type Started } from "../helpers/http.js";
 import { LiveWriter, REPO, listing, removeHome, sleep, tempHome } from "../helpers/live-writer.js";
 
@@ -308,5 +309,57 @@ describe("startup preview", () => {
       expect(b.meta.preview).toBe(true);
     }
     expect(r.preview!.sourceSessionId).not.toBe(id("f06-first-turn"));
+  });
+});
+
+describe("project audit", () => {
+  const sid = () => id("f03-subagent");
+
+  it("AC-05 an unreadable sub-agent file does not stop the session or the server", async () => {
+    const dir = join(home, listing().fixtures["f03-subagent"]!.path, "sub-executions");
+    const file = join(dir, readdirSync(dir)[0]!);
+    chmodSync(file, 0o000);
+    expect((await get(s.port, `/api/sessions/${sid()}/components`)).status).toBe(200);
+  });
+
+  it("AC-05 a read error in a content request answers 500, and the server goes on", async () => {
+    await s.app.close();
+    let fail = false;
+    const fs = { ...nodeFs, readRange: (p: string, o: number, n: number) => { if (fail) throw new Error("read error"); return nodeFs.readRange(p, o, n); } };
+    s = await start(home, { fs });
+    const f = s.app.registry.follow(sid())!;
+    await f.start();
+    const b = f.currentView().blocks.find((x) => x.ref)!;
+    fail = true;
+    expect((await get(s.port, `/api/sessions/${sid()}/blocks/${encodeURIComponent(b.id)}`)).status).toBe(500);
+    expect((await get(s.port, "/healthz")).status).toBe(200);
+  });
+
+  it("AC-10 a request that waits for the first load also waits for the rebuild that replaces it", async () => {
+    await s.app.close();
+    s = await start(home, { loadChunkBytes: 256 });
+    const f = s.app.registry.follow(sid())!;
+    const first = f.start();
+    s.app.registry.setManifest(BUILTIN);
+    await first;
+    expect(f.loaded).toBe(true);
+  });
+
+  it("AC-18 a HEAD request on a stream ends and leaves no client", async () => {
+    const r = await get(s.port, `/api/sessions/${sid()}/stream`, {}, "HEAD");
+    expect(r.status).toBe(200);
+    expect(s.app.registry.get(sid())!.clientCount).toBe(0);
+  });
+
+  it("AC-15 a JSON spill file is redacted like a block, and a bad line range is refused", async () => {
+    const dir = join(home, listing().fixtures["f02-tools"]!.path, "tool-outputs");
+    writeFileSync(join(dir, "env.txt"), JSON.stringify({ env: [{ name: "DB_PASSWORD", value: "invented-1" }], password: ["invented-2"], keep: "visible" }));
+    const url = `/api/sessions/${id("f02-tools")}/spill/env.txt`;
+    const r = await get(s.port, url);
+    expect(r.status).toBe(200);
+    expect(r.body).not.toContain("invented-");
+    expect(r.body).toContain("visible");
+    expect((await get(s.port, `${url}?lines=bad`)).status).toBe(400);
+    expect((await get(s.port, `${url}?lines=start`)).status).toBe(200);
   });
 });

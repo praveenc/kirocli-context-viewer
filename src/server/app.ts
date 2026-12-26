@@ -55,6 +55,16 @@ function decode(s: string): string | null {
   }
 }
 
+/** Run `fn` when the first load is complete. A failure answers 500 and never stops the server. */
+function whenLoaded(f: { start(): Promise<void> }, res: ServerResponse, fn: () => void): void {
+  f.start()
+    .then(fn)
+    .catch(() => {
+      if (res.headersSent) res.end();
+      else sendError(res, 500, "internal error");
+    });
+}
+
 /** `?lines=start` is the first look at a long text; `?lines=100-200` is a range. Null when it is neither. */
 function lineSelection(params: URLSearchParams): LineSelection | null {
   const v = params.get("lines");
@@ -87,6 +97,13 @@ export function createApp(o: AppOptions): App {
     const q = raw.indexOf("?");
     const path = q >= 0 ? raw.slice(0, q) : raw;
     const params = new URLSearchParams(q >= 0 ? raw.slice(q + 1) : "");
+    /** Does the request ask for a reveal? Null when it may not: the answer is sent. */
+    const wantsReveal = (): boolean | null => {
+      if (params.get("reveal") !== "1") return false;
+      if (revealAllowed(req, port)) return true;
+      sendError(res, 403, "reveal needs the X-KCV-Reveal: 1 header on a same-origin request");
+      return null;
+    };
     if (path === "/healthz") {
       send(res, 200, { ok: true });
       return "/healthz";
@@ -118,7 +135,8 @@ export function createApp(o: AppOptions): App {
       if (parts[4] === "stream" && parts.length === 5) {
         openStream(res);
         const last = req.headers["last-event-id"];
-        f.attach(res, typeof last === "string" && last.length <= 64 ? { lastEventId: last } : {});
+        if (req.method === "HEAD") res.end();
+        else f.attach(res, typeof last === "string" && last.length <= 64 ? { lastEventId: last } : {});
         return "/api/sessions/:id/stream";
       }
       if (parts[4] === "sub" && parts[6] === "stream" && parts.length === 7) {
@@ -128,22 +146,20 @@ export function createApp(o: AppOptions): App {
           return "/api/sessions/:id/sub/:sub/stream";
         }
         openStream(res);
-        f.attach(res, { sub });
+        if (req.method === "HEAD") res.end();
+        else f.attach(res, { sub });
         return "/api/sessions/:id/sub/:sub/stream";
       }
       if (parts[4] === "blocks" && parts.length === 6) {
         const blockId = decode(parts[5] ?? "");
-        const reveal = params.get("reveal") === "1";
-        if (reveal && !revealAllowed(req, port)) {
-          sendError(res, 403, "reveal needs the X-KCV-Reveal: 1 header on a same-origin request");
-          return "/api/sessions/:id/blocks/:block";
-        }
+        const reveal = wantsReveal();
+        if (reveal === null) return "/api/sessions/:id/blocks/:block";
         const lines = lineSelection(params);
         if (!lines) {
           sendError(res, 400, "lines must be start or <from>-<to>");
           return "/api/sessions/:id/blocks/:block";
         }
-        void f.start().then(() => {
+        whenLoaded(f, res, () => {
           const v = f.currentView();
           const b = blockId ? (v.blocks.find((x) => x.id === blockId) ?? Object.values(v.children).flat().find((x) => x.id === blockId)) : undefined;
           if (!b) return sendError(res, 404, "no such block");
@@ -154,17 +170,14 @@ export function createApp(o: AppOptions): App {
         return "/api/sessions/:id/blocks/:block";
       }
       if (parts[4] === "components" && parts.length === 5) {
-        void f.start().then(() => send(res, 200, { components: listComponents(f.currentView()) }));
+        whenLoaded(f, res, () => send(res, 200, { components: listComponents(f.currentView()) }));
         return "/api/sessions/:id/components";
       }
       if (parts[4] === "components" && parts.length === 6) {
         const componentId = decode(parts[5] ?? "");
-        const reveal = params.get("reveal") === "1";
-        if (reveal && !revealAllowed(req, port)) {
-          sendError(res, 403, "reveal needs the X-KCV-Reveal: 1 header on a same-origin request");
-          return "/api/sessions/:id/components/:component";
-        }
-        void f.start().then(() => {
+        const reveal = wantsReveal();
+        if (reveal === null) return "/api/sessions/:id/components/:component";
+        whenLoaded(f, res, () => {
           const c = componentId ? readComponent(f.entry, f.currentView(), componentId, { reveal, fs, sessionId: id }) : null;
           if (c) send(res, 200, c);
           else sendError(res, 404, "no such component");
@@ -181,16 +194,18 @@ export function createApp(o: AppOptions): App {
       }
       if (parts[4] === "spill" && parts.length === 6) {
         const name = decode(parts[5] ?? "");
-        const reveal = params.get("reveal") === "1";
-        if (reveal && !revealAllowed(req, port)) {
-          sendError(res, 403, "reveal needs the X-KCV-Reveal: 1 header on a same-origin request");
-          return "/api/sessions/:id/spill/:name";
-        }
+        const reveal = wantsReveal();
+        if (reveal === null) return "/api/sessions/:id/spill/:name";
         if (!name || !SPILL_NAME.test(name)) {
           sendError(res, 404, "no such tool output");
           return "/api/sessions/:id/spill/:name";
         }
-        const r = readSpill(f.entry, name, { reveal, fs, ...(lineSelection(params) ?? {}) });
+        const lines = lineSelection(params);
+        if (!lines) {
+          sendError(res, 400, "lines must be start or <from>-<to>");
+          return "/api/sessions/:id/spill/:name";
+        }
+        const r = readSpill(f.entry, name, { reveal, fs, ...lines });
         if (r.ok) send(res, 200, r.body);
         else sendError(res, r.status, r.reason);
         return "/api/sessions/:id/spill/:name";
@@ -202,7 +217,7 @@ export function createApp(o: AppOptions): App {
       sendError(res, 404, "not found");
       return "/api/*";
     }
-    const file = files.get(path) ?? (path === "/" ? files.get("/") : undefined);
+    const file = files.get(path);
     if (file) {
       send(res, 200, file.body, file.type);
       return "static";
