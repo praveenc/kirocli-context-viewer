@@ -3,7 +3,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useMemo, useRef, useState, type JSX, type KeyboardEvent } from "react";
 import type { Block } from "../../core/types.js";
 import { closeSub, openItem, openSub } from "../lib/api.js";
-import { fmtPct, fmtTokens, STATUS_LABEL } from "../lib/format.js";
+import { fmtInt, fmtPct, fmtTokens, STATUS_LABEL } from "../lib/format.js";
 import { filterBlocks, getState, typeOf, useNumberStyle, useStore } from "../lib/store.js";
 import { Num, Panel, Prov, TypeBadge } from "./common.js";
 import { Filters } from "./Filters.js";
@@ -168,7 +168,7 @@ export function BlockList(): JSX.Element | null {
                   </span>
                   <span role="gridcell">{b.status ? <span className={`badge ${b.status}`}>{STATUS_LABEL[b.status] ?? b.status}</span> : <span className="muted">—</span>}</span>
                   <span role="gridcell" className="r">
-                    <Num value={fmtTokens(b.chars)} p={b.provenance.chars} />
+                    <Num value={fmtInt(b.chars)} p={b.provenance.chars} />
                   </span>
                   <span role="gridcell" className="r">
                     <Num value={fmtTokens(b.tokens)} p={b.provenance.tokens} />

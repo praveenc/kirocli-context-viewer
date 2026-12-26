@@ -26,6 +26,10 @@ function sub(text: string, re: RegExp, fn: (m: Groups, offset: number) => string
   });
 }
 
+// The key lines after a BEGIN line with no END line, for a text that was cut: PEM headers and base64
+// lines, with real or escaped line breaks, then one shorter last line.
+const PEM_CUT = /(?:(?:[ \t\r\n]|\\[nr]){1,8}(?:(?:Proc-Type|DEK-Info):[^\r\n\\]{0,200}|[A-Za-z0-9+/=]{16,4096})){1,2000}(?:(?:[ \t\r\n]|\\[nr]){1,8}[A-Za-z0-9+/=]{1,15})?/y;
+
 // PEM blocks: manual scan, so unterminated BEGIN lines cannot cause quadratic work.
 function redactPem(text: string, out: Out): string {
   if (!text.includes("-----BEGIN ")) return text;
@@ -33,13 +37,22 @@ function redactPem(text: string, out: Out): string {
   const end = /-----END [A-Z ]{0,30}PRIVATE KEY-----/g;
   let result = "";
   let last = 0;
+  let noEnd = false;
   for (;;) {
     const b = begin.exec(text);
     if (!b) break;
-    end.lastIndex = b.index + b[0].length;
-    const e = end.exec(text);
-    if (!e) break;
-    const stop = e.index + e[0].length;
+    const from = b.index + b[0].length;
+    end.lastIndex = from;
+    const e = noEnd ? null : end.exec(text);
+    let stop: number;
+    if (e) stop = e.index + e[0].length;
+    else {
+      noEnd = true;
+      PEM_CUT.lastIndex = from;
+      const cut = PEM_CUT.exec(text);
+      if (!cut) continue; // the marker alone, for example in prose
+      stop = from + cut[0].length;
+    }
     out.push({ kind: "private key", length: stop - b.index });
     result += text.slice(last, b.index) + mask("private key", stop - b.index);
     last = stop;
@@ -162,25 +175,33 @@ function looksLikeMarkdown(text: string): boolean {
   return /^#{1,6}[ \t]+\S/m.test(text) || /^```/m.test(text) || /^[ \t]{0,3}(?:[-*+]|\d{1,3}\.)[ \t]+\S/m.test(text);
 }
 
-export function redactContent(text: string): {
-  text: string;
-  contentType: "json" | "markdown" | "text";
-  findings: Finding[];
-} {
+type ContentKind = { contentType: "json"; value: unknown } | { contentType: "markdown" | "text" };
+
+/** The content type of a text, with the parsed value of a JSON object or array. */
+export function contentKind(text: string): ContentKind {
   const trimmed = text.trim();
   if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
     try {
-      const parsed: unknown = JSON.parse(trimmed);
-      if (parsed !== null && typeof parsed === "object") {
-        const r = redactJson(parsed);
-        return { text: JSON.stringify(r.value, null, 2), contentType: "json", findings: r.findings };
-      }
+      return { contentType: "json", value: JSON.parse(trimmed) as unknown };
     } catch {
       // not JSON, fall through
     }
   }
+  return { contentType: looksLikeMarkdown(text) ? "markdown" : "text" };
+}
+
+export function redactContent(text: string): {
+  text: string;
+  contentType: ContentKind["contentType"];
+  findings: Finding[];
+} {
+  const kind = contentKind(text);
+  if (kind.contentType === "json") {
+    const r = redactJson(kind.value);
+    return { text: JSON.stringify(r.value, null, 2), contentType: "json", findings: r.findings };
+  }
   const r = redactText(text);
-  return { text: r.text, contentType: looksLikeMarkdown(text) ? "markdown" : "text", findings: r.findings };
+  return { text: r.text, contentType: kind.contentType, findings: r.findings };
 }
 
 export function redactTitle(text: string, max = 120): string {

@@ -2,7 +2,7 @@
 // chosen from the directory listing; the bytes come from the block's recorded byte range.
 import { join } from "node:path";
 import { extractContent } from "../core/adapter/content.js";
-import { redactContent, redactText } from "../core/redact/index.js";
+import { contentKind, redactContent } from "../core/redact/index.js";
 import { listSubExecutions, listToolOutputs, type SessionEntry } from "../core/store/discovery.js";
 import type { FsPort } from "../core/store/fsport.js";
 import type { Block, BlockContent } from "../core/types.js";
@@ -83,8 +83,8 @@ export function readContent(entry: SessionEntry, b: Block, opts: ReadOptions): C
   const text = raw.json ? JSON.stringify(raw.value, null, 2) : String(raw.value);
   let body: BlockContent;
   if (opts.reveal) {
-    const contentType = raw.json ? "json" : redactContent(text).contentType;
-    body = { ...base, contentType, content: raw.json || contentType !== "json" ? text : JSON.stringify(JSON.parse(text), null, 2), redacted: false, findings: [] };
+    const kind = raw.json ? { contentType: "json" as const, value: raw.value } : contentKind(text);
+    body = { ...base, contentType: kind.contentType, content: kind.contentType === "json" ? JSON.stringify(kind.value, null, 2) : text, redacted: false, findings: [] };
   } else {
     const r = redactContent(text);
     body = { ...base, contentType: r.contentType, content: r.text, redacted: r.findings.length > 0, findings: r.findings };
@@ -105,7 +105,7 @@ export function readSpill(entry: SessionEntry, name: string, opts: LineSelection
   const len = Math.min(st.size, MAX_SPILL);
   const buf = opts.fs.readRange(path, 0, len) ?? Buffer.alloc(0);
   const text = buf.toString("utf8");
-  const r = opts.reveal ? { text, findings: [] } : redactText(text);
+  const r = opts.reveal ? { text, findings: [] } : redactContent(text);
   const body: BlockContent = {
     id: `spill:${name}`,
     type: "tool.output",

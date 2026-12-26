@@ -32,6 +32,8 @@ describe("command line", () => {
   });
 
   it("AC-16 flags are validated", () => {
+    for (const bad of [["--port="], ["--port", ""], ["--kiro-home="]]) expect(() => parseArgs(bad), bad.join(" ")).toThrow(/needs a value/);
+    for (const bad of [["--open=no"], ["doctor", "--json=x"], ["--version=1"]]) expect(() => parseArgs(bad), bad.join(" ")).toThrow(/takes no value/);
     expect(parseArgs([]).command).toBe("serve");
     expect(parseArgs(["--port", "5000"]).port).toBe(5000);
     expect(parseArgs(["--port=0"]).port).toBe(0);

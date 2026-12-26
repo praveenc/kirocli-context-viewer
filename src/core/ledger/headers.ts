@@ -33,13 +33,21 @@ export class HeaderCache {
     }
     let contextPct: number | null = null;
     let credits: Credits | null = null;
+    let placeholderArmed = false;
     for (const l of new LineFramer(start + from).push(buf.subarray(from))) {
       if (l.length === 0) continue;
       const d = decodeLine(l.bytes, { line: 0, offset: l.offset, length: l.length });
       if (!d.ok) continue;
-      if (d.event.kind === "context_usage") contextPct = d.event.usagePercentage;
+      if (d.event.kind === "context_usage") {
+        // The first 20 after a compaction is a placeholder, not a measurement (contract section 8).
+        if (!placeholderArmed || d.event.usagePercentage !== 20) contextPct = d.event.usagePercentage;
+        placeholderArmed = false;
+      }
       if (d.event.kind === "usage_summary" && d.event.breakdown) contextPct = d.event.breakdown.usagePercentage ?? contextPct;
-      if (d.event.kind === "tombstone" && d.event.tombstone === "summarization") contextPct = null;
+      if (d.event.kind === "tombstone" && d.event.tombstone === "summarization") {
+        contextPct = null;
+        placeholderArmed = true;
+      }
       if (d.event.kind === "credit_split") {
         const { main, delegated, auxiliary } = d.event;
         credits = { main, delegated, auxiliary, total: main + delegated + auxiliary };

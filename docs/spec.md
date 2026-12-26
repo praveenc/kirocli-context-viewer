@@ -64,6 +64,7 @@ interface Block {
   id: string;                 // "<fileKey>:<byteOffset>" for event blocks, "<category>:<name>" for always-on blocks
   type: BlockTypeId;          // from the manifest
   group: GroupId;
+  category: CategoryId;       // the breakdown category it counts in
   title: string;              // short label, never raw content beyond 120 characters
   chars: number;              // characters that count toward the window
   tokens: number;             // see section 7
@@ -189,7 +190,7 @@ The ledger is the viewer's estimate. Anchors are kiro-cli's own numbers. The vie
 |---|---|
 | FR-1 | List sessions on the host, the session launched last first (D-62), with agent, model, workspace, last activity, context percentage and credits |
 | FR-2 | Follow one session live. New events appear without a reload |
-| FR-3 | Show the biggest cost as one sentence, then four figures: window used, biggest jump, failed or blocked calls, startup cost. The details drawer shows the window as one bar, split by block type |
+| FR-3 | Show the biggest cost as one sentence, then four figures: window used, biggest jump, failed or blocked calls, startup size. The details drawer shows the window as one bar, split by block type |
 | FR-4 | Show each block type with a color and an icon with a text label |
 | FR-5 | List blocks in window order with type, title, characters, tokens, percentage of window, status and turn |
 | FR-6 | Filter blocks by type, group, status, turn, scope (main or a sub-agent) and title text |
@@ -242,6 +243,7 @@ Session idle and stream stale are different states. Idle means the stream is hea
 ```text
 kcv [serve] [--port 4680] [--kiro-home ~/.kiro] [--session <id>] [--open]
 kcv doctor [--kiro-home ~/.kiro] [--limit 150] [--json]
+kcv --help | --version
 ```
 
 `serve` prints the URL and the bound address. There is no flag that binds another address. Remote viewing uses an SSH local port forward.
@@ -251,7 +253,7 @@ kcv doctor [--kiro-home ~/.kiro] [--limit 150] [--json]
 | Route | Response |
 |---|---|
 | `GET /api/sessions` | Session headers: id, title, agent, model, effort, workspace, live state, last activity, context percentage, credits |
-| `GET /api/sessions/:id/stream` | Server-sent events. `snapshot` once, then `delta` batches, `heartbeat` every 500 ms. Resumes with `Last-Event-ID` |
+| `GET /api/sessions/:id/stream` | Server-sent events. `progress` while the first load runs, `snapshot` once, then `delta` batches, `heartbeat` every 500 ms. Resumes with `Last-Event-ID` |
 | `GET /api/sessions/:id/blocks/:blockId` | Block content, redacted, with `contentType` of `json`, `markdown` or `text` |
 | `GET /api/sessions/:id/blocks/:blockId?reveal=1` | Unredacted content. Requires the header `X-KCV-Reveal: 1` on a same-origin request |
 | `GET /api/sessions/:id/blocks/:blockId?lines=start` | The first look at a long text: its first lines, the start of its heaviest section and its last lines, in `parts`. `?lines=<from>-<to>` returns that range. The whole text is redacted before the cut. A text or markdown answer always has `lineCount` and `sections` |
@@ -259,7 +261,7 @@ kcv doctor [--kiro-home ~/.kiro] [--limit 150] [--json]
 | `GET /api/sessions/:id/components/:componentId` | One component: its content once (redacted; `?reveal=1` as for a block), every load, and what its kind adds: the tools of an MCP server with spec size and calls, the runs of a hook, or reported against found tokens per category |
 | `GET /api/sessions/:id/sub/:subExecutionId/stream` | Same stream shape for one sub-agent run |
 | `GET /api/sessions/:id/preview` | The always-on split of the newest earlier session with the same agent and workspace (rule R-6). Every value is estimated |
-| `GET /api/sessions/:id/spill/:name` | A spilled tool output from the `tool-outputs/` folder of the session, redacted, at most 4 MB. `?reveal=1` needs the same header as a block |
+| `GET /api/sessions/:id/spill/:name` | A spilled tool output from the `tool-outputs/` folder of the session, redacted, at most 4 MB. `?reveal=1` and `?lines=` work as for a block |
 | `GET /api/manifest` | The merged manifest and the reason when the user manifest is rejected: `{version, manifest, userError?, viewerVersion, checkedKiroCli}` |
 | `GET /healthz` | `{ok: true}` |
 
@@ -314,7 +316,7 @@ src/cli             argument parsing, doctor
 Applied on the server before content leaves it. Masked by default:
 
 - Values of JSON keys that match `token|secret|password|passwd|api[_-]?key|authorization|cookie|credential|private[_-]?key|session[_-]?id` (case-insensitive).
-- AWS access key ids and secret keys, bearer tokens, JWTs, PEM private key blocks, `Authorization` and `Cookie` header values, URLs with user info.
+- AWS access key ids and secret keys, bearer tokens, JWTs, PEM private key blocks (also the key lines of a block that was cut before its END line), `Authorization` and `Cookie` header values, URLs with user info.
 
 A masked value shows its length and kind, for example `[redacted: bearer token, 512 chars]`. Reveal is per block, lasts until the page reloads, and is never stored. Character counts always use the original text.
 
