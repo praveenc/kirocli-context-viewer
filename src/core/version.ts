@@ -6,13 +6,12 @@ let cached: string | undefined;
 
 export function viewerVersion(): string {
   if (cached !== undefined) return cached;
-  for (const p of ["../../package.json", "../../../package.json"]) {
-    try {
-      const pkg = JSON.parse(readFileSync(fileURLToPath(new URL(p, import.meta.url)), "utf8")) as { name?: string; version?: string };
-      if (pkg.name === "kirocli-context-viewer") return (cached = pkg.version ?? "0.0.0");
-    } catch {
-      /* try the next location */
-    }
+  try {
+    // The same depth from src/core and from dist/core.
+    const pkg = JSON.parse(readFileSync(fileURLToPath(new URL("../../package.json", import.meta.url)), "utf8")) as { version?: string };
+    cached = pkg.version;
+  } catch {
+    /* no readable package.json */
   }
-  return (cached = "0.0.0");
+  return (cached ??= "0.0.0");
 }

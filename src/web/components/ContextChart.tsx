@@ -9,6 +9,7 @@ import { go } from "../lib/api.js";
 import { axisTop, biggestJump, binSize, columnsOf, GROUPS, replayStep, topBlocks, type Column } from "../lib/chart.js";
 import { fmtPct, fmtTokens, GROUP_LABEL } from "../lib/format.js";
 import { getState, setState, useNumberStyle, useStore, type SessionData } from "../lib/store.js";
+import { useWidth } from "./common.js";
 import { Icon } from "./Icon.js";
 import "./dashboard.css";
 
@@ -38,22 +39,6 @@ function binsOf(cols: Column[], width: number): Bin[] {
     out.push({ col: part.at(-1)!, first: part[0]!.request, peak: part.reduce((a, b) => (b.added > a.added ? b : a)) });
   }
   return out;
-}
-
-function useWidth(): [React.RefObject<HTMLDivElement | null>, number] {
-  const ref = useRef<HTMLDivElement>(null);
-  const [w, setW] = useState(800);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver((es) => {
-      const cw = Math.floor(es[0]?.contentRect.width ?? 0);
-      if (cw > 50) setW(cw);
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, w];
 }
 
 function toggleGroup(id: GroupId): void {
@@ -86,7 +71,7 @@ function Body({ data }: { data: SessionData }): JSX.Element {
   const sel = useStore((s) => s.sel);
   const selectedId = useStore((s) => s.selectedId);
   const selectedRow = useStore((s) => s.selectedRow);
-  const [ref, width] = useWidth();
+  const [ref, width] = useWidth(800);
   const [cursor, setCursor] = useState<number | null>(null);
   // The last column that a replay shows, or null when the chart shows them all.
   const [shown, setShown] = useState<number | null>(null);

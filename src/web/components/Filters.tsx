@@ -1,5 +1,5 @@
-// The block filters (FR-6). All filter state lives in state.filters, so the window bar's legend
-// and the largest-consumers panel can set the same filters.
+// The block filters (FR-6). All filter state lives in state.filters, so the window bar's legend can
+// set the same filters.
 import { useEffect, useRef, type JSX } from "react";
 import { GROUP_LABEL, STATUS_LABEL } from "../lib/format.js";
 import { EMPTY_FILTERS, getState, setState, typeOf, useStore, type Filters as FilterState } from "../lib/store.js";

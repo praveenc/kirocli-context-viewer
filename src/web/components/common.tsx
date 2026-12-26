@@ -1,9 +1,27 @@
 // Shared building blocks: the type badge (color plus icon plus label, NFR-U1) and numbers with
 // their provenance (NFR-R1).
-import type { JSX, ReactNode } from "react";
+import { useEffect, useRef, useState, type JSX, type ReactNode, type RefObject } from "react";
 import type { BlockTypeDef, Provenance } from "../../core/types.js";
 import { PROVENANCE_HELP, PROVENANCE_LABEL } from "../lib/format.js";
 import { Icon } from "./Icon.js";
+
+/** The width of an element, kept up to date. `initial` is the width before the first measurement. */
+export function useWidth(initial: number): [RefObject<HTMLDivElement | null>, number] {
+  const ref = useRef<HTMLDivElement>(null);
+  const [w, setW] = useState(initial);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const set = (cw: number): void => {
+      if (cw > 50) setW(Math.floor(cw));
+    };
+    set(el.getBoundingClientRect().width);
+    const ro = new ResizeObserver((es) => set(es[0]?.contentRect.width ?? 0));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w];
+}
 
 function Swatch({ color }: { color: string }): JSX.Element {
   return <span className="swatch" data-color={color} ref={(el) => el?.style.setProperty("--c", color)} aria-hidden="true" />;

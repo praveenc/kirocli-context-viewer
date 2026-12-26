@@ -1201,18 +1201,25 @@ export function view(st: LedgerState): LedgerView {
   }
 
   const groups = emptyGroups();
-  for (const b of blocks) if (b.inWindow) groups[b.group] += b.tokens;
+  const sums = new Map(CATEGORY_IDS.map((id) => [id, { chars: 0, tokens: 0 }]));
+  for (const b of blocks) {
+    if (!b.inWindow) continue;
+    groups[b.group] += b.tokens;
+    const s = sums.get(b.category)!;
+    s.tokens += b.tokens;
+    if (b.id !== `unattributed:${b.category}` && b.id !== ALWAYS_ON_PLACEHOLDER && b.id !== SINCE_ANCHOR) s.chars += b.chars;
+  }
 
   // categories
   const cats: CategoryState[] = CATEGORY_IDS.map((id) => {
-    const mine = blocks.filter((b) => b.inWindow && b.category === id);
+    const { chars, tokens } = sums.get(id)!;
     const reported = st.B?.R.get(id) ?? 0;
     return {
       id,
       reportedChars: reported,
-      countedChars: mine.filter((b) => b.id !== `unattributed:${id}` && b.id !== ALWAYS_ON_PLACEHOLDER && b.id !== SINCE_ANCHOR).reduce((s, b) => s + b.chars, 0),
-      tokens: mine.reduce((s, b) => s + b.tokens, 0),
-      percentOfUsed: used > 0 ? (mine.reduce((s, b) => s + b.tokens, 0) / used) * 100 : 0,
+      countedChars: chars,
+      tokens,
+      percentOfUsed: used > 0 ? (tokens / used) * 100 : 0,
       overCounted: st.overCounted.has(id),
     };
   });

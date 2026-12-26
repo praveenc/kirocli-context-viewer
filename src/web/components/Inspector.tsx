@@ -2,7 +2,7 @@
 // component, a message or a list of calls. Beside the chart on a wide screen, a bottom sheet on a
 // narrow one.
 import { useEffect, useMemo, useRef, type JSX, type ReactNode } from "react";
-import { blocksOf, consumerKey, consumersOf } from "../../core/ledger/consumers.js";
+import { blocksOf, consumerKey, consumersOf, isCallBlock } from "../../core/ledger/consumers.js";
 import type { Block, Consumer, ConsumerMode } from "../../core/types.js";
 import { go, goRow } from "../lib/api.js";
 import { GROUP_LABEL } from "../lib/format.js";
@@ -16,8 +16,6 @@ import { BlockDetails, BlockTable, Breadcrumb, Cost, EvictedNote, OpenRun, turnL
 import "./inspector.css";
 
 const COMPONENTS = new Set(["system", "specs", "steering", "index", "memory", "workspace", "skill", "hook", "server", "unattributed"]);
-
-const isCall = (b: Block): boolean => b.call !== undefined && b.call.id === b.id;
 
 interface View {
   crumbs: Crumb[];
@@ -47,7 +45,7 @@ function useBlockView(data: SessionData, b: Block | undefined, all: Block[]): Vi
     const key = inMode ? { mode, ...inMode } : inItem ? { mode: "item" as const, ...inItem } : undefined;
     const main = b.scope === "main";
     const crumbs: Crumb[] = main ? [groupCrumb({ group: b.group, mode: key?.mode ?? "item" })] : [{ text: `Sub-agent ${b.scope === "main" ? "" : b.scope.agent}` }];
-    const siblings = main && key ? blocksOf(all, key.mode, key.id, !b.inWindow).filter((x) => (b.call ? isCall(x) : x.type === b.type)) : [];
+    const siblings = main && key ? blocksOf(all, key.mode, key.id, !b.inWindow).filter((x) => (b.call ? isCallBlock(x) : x.type === b.type)) : [];
     const rowName = key ? (key.kind === "type" || key.id === `blocks:${key.name}` ? typeOf(types, key.name).label : key.name) : "";
     if (main && key) crumbs.push(siblings.length > 1 ? { text: rowName, onClick: () => goRow(data.id, key.mode, key.id) } : { text: rowName });
     const at = siblings.findIndex((x) => x.id === (b.call?.id ?? b.id)) + 1;
@@ -92,7 +90,7 @@ function useRowView(data: SessionData, ref: { mode: ConsumerMode; id: string } |
     const name = consumerName(row, types);
     const crumbs = [groupCrumb(row), { text: name }];
     if (COMPONENTS.has(row.kind)) return { crumbs, title: name, body: <ComponentView key={row.id} sessionId={data.id} row={row} blocks={blocks} /> };
-    const calls = blocks.filter(isCall);
+    const calls = blocks.filter(isCallBlock);
     if (calls.length === 1 && blocks.every((b) => b.call?.id === calls[0]!.id)) return { single: calls[0]! };
     if (blocks.length === 1) return { single: blocks[0]! };
     const tokens = new Map<string, number>();

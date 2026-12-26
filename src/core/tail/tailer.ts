@@ -176,8 +176,9 @@ export class Tailer extends Watched {
       // A reset listener may stop this tailer and start another one; then this read must end.
       if (this.closed) return;
       this.ino = st.ino;
-      const buf = Buffer.allocUnsafe(this.chunkBytes);
       let at = this.framer.offset + this.framer.pending;
+      if (st.size <= at) return; // nothing new, the usual case for a poll
+      const buf = Buffer.allocUnsafe(this.chunkBytes);
       for (;;) {
         const n = readSync(fd, buf, 0, buf.length, at);
         if (n <= 0) break;

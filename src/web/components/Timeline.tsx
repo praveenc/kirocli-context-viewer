@@ -2,11 +2,11 @@
 // reverts, model and agent switches, and placeholder points. Markers carry a letter and a title, so
 // none relies on color alone, and a hidden table repeats the data as text. A strip under the line
 // shows the credits of each request (derived from creditSplit, D-66).
-import { useEffect, useRef, useState, type JSX } from "react";
+import type { JSX } from "react";
 import type { UsagePoint } from "../../core/types.js";
 import { fmtCredits, fmtPct } from "../lib/format.js";
 import { useStore } from "../lib/store.js";
-import { Panel, Prov } from "./common.js";
+import { Panel, Prov, useWidth } from "./common.js";
 import "./feed.css";
 
 const H = 120;
@@ -14,23 +14,6 @@ const CH = 52; // credit strip height, below the usage chart
 const PAD = { l: 42, r: 10, t: 16, b: 14 };
 const DOT_LIMIT = 400;
 const TEXT_ROWS = 300;
-
-function useWidth(): [React.RefObject<HTMLDivElement | null>, number] {
-  const ref = useRef<HTMLDivElement>(null);
-  const [w, setW] = useState(600);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const set = (cw: number): void => {
-      if (cw > 50) setW(Math.floor(cw));
-    };
-    set(el.getBoundingClientRect().width);
-    const ro = new ResizeObserver((es) => set(es[0]?.contentRect.width ?? 0));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, w];
-}
 
 /** Index of the first point at or after a file line; the last point when none follows. */
 function indexForLine(usage: UsagePoint[], line: number): number {
@@ -49,7 +32,7 @@ function pointText(u: UsagePoint): string {
 
 function TimelineBody(): JSX.Element {
   const data = useStore((s) => s.data)!;
-  const [ref, w] = useWidth();
+  const [ref, w] = useWidth(600);
   const usage = data.usage;
   const n = usage.length;
   const innerW = Math.max(10, w - PAD.l - PAD.r);
