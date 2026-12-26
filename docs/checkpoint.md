@@ -1,6 +1,6 @@
 # Checkpoint
 
-Updated: 2026-12-25 05:00 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run `npm run verify`.
+Updated: 2026-12-25 05:00 UTC. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run the local checks in `AGENTS.md`.
 
 ## State
 
@@ -137,19 +137,19 @@ Audit material (git-ignored, local only):
 - Do not run `git pull` before the PR merge has really happened: a failed CI skips the merge, and the stash then conflicts with main. Check the merge result first.
 - A layout test that checks whether a user can reach content must scroll with `page.mouse.wheel`, not `scrollIntoView` or `scrollTop`: a script can scroll an `overflow: hidden` box and a user cannot (#19, #81). Chrome keeps the wheel on the box it started on, so scroll the outer box with the mouse over another panel first.
 - Hosted macOS runners were not acquired on 3 tries (24 December). The macOS gate runs after merge (`verify-macos.yml`) so it does not block PRs.
-- Gate the commit and PR steps on `npm run verify` exit 0. On PR #63 a tsc failure in a new test still opened the PR, because the chain did not check the exit code.
+- Gate the commit and PR steps on exit 0 of the local checks in `AGENTS.md`. On PR #63 a tsc failure in a new test still opened the PR, because the chain did not check the exit code.
 - The AC-22 drill-down bench was near its 100 ms limit on the CI runner (up to 107.8 ms). CI now uses 130 ms (D-77). Locally it is 63 to 92 ms.
 
 - fast-check 5 returns a promise from `fc.assert`. An unawaited assert passes every test. A lint rule now requires `await` (D-35).
 - Discovery accepts only hex session ids. A generated id with non-hex characters was silently not listed (fixed in `scripts/gen-large.ts`).
-- Playwright 1.66 needs `chromium_headless_shell-1260`. Run `npx playwright install chromium` once per host.
+- Playwright 1.66 needs `chromium_headless_shell-1260`. CI installs it. Do not install it on the owner's machine.
 - To check the build, clone into `/workspace/tmp-…` in the container and build it on the host. Do not pipe tar through `docker exec`.
 - Never put local store counts in committed files. They go in `evidence/doctor.md` only (D-50).
 - A test that compares map keys for duplicates can never fail. Compare per-event lists (turns, activity, line counts) with a fresh load instead.
 - Subagent pattern that worked: give each agent the task, the criterion ids, the files to read and an exclusive list of files it owns. Then check its test output before you accept the result.
 
 - kiro-cli 3.14 writes a cumulative `creditSplit` right before each `contextUsage`, so request credits are the rise of `main` between points. The locked fixtures put the split after the last request, so the ledger also settles a trailing split at `usage_summary` (D-66).
-- `npm run verify` rewrites `evidence/`; commit the refreshed evidence with the change, as earlier PRs did.
+- `npm run verify` rewrites `evidence/`. Commit it only after a full run that passed.
 - A layout check needs a real browser at several widths. The audit's DOM checks found the page-scroll and narrow-layout bugs; only screenshots found the icon, legend and button overlaps. Verify a subagent's screenshot claims by opening the images yourself.
 - An `overflow` box clips an absolute child only when the box is in the child's containing-block chain. Hidden `.sr-only` text inside a scroll container can widen the page.
 - Wrap every background server test in `timeout` and stop it by PID. `kill %N` does nothing in a non-interactive shell, and a live child holds the tool's output pipe open.
