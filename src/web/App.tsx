@@ -1,7 +1,7 @@
 // The app shell. With no session open, the session list. With one open: the finding, four figures,
 // the context chart and the ranked list, with the inspector beside them and the details drawer on top.
 import { useEffect, type JSX } from "react";
-import { follow, goHome, loadManifest, loadSessions, readRoute } from "./lib/api.js";
+import { follow, goHome, loadManifest, readRoute } from "./lib/api.js";
 import { getState, setState, useStore } from "./lib/store.js";
 import { TopBar } from "./components/TopBar.js";
 import { SessionBrowser } from "./components/SessionBrowser.js";
@@ -28,7 +28,6 @@ export function App(): JSX.Element {
   const drawerOpen = useStore((s) => Boolean(s.data && s.drawer));
   useEffect(() => {
     void loadManifest();
-    void loadSessions();
     syncRoute();
     window.addEventListener("hashchange", syncRoute);
     return () => window.removeEventListener("hashchange", syncRoute);

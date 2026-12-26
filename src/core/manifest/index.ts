@@ -59,7 +59,7 @@ function validMatch(m: unknown, path: string): ManifestMatch {
   return out;
 }
 
-/** Validate one type. `partial` allows an override of a built-in type that names only some fields. */
+/** Validate one type. `base` is the type that it overrides, so it may name only some fields. */
 function validType(t: unknown, path: string, base?: BlockTypeDef): BlockTypeDef {
   if (!isObj(t)) fail(path, "must be an object");
   const allowed = new Set(["id", "group", "label", "icon", "color", "category", "match", "description"]);

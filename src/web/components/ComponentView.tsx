@@ -2,6 +2,7 @@
 // when it loaded), a hook (its runs), an MCP server (spec size against use) and the unattributed
 // tokens (reported against found).
 import type { JSX } from "react";
+import { isCallBlock } from "../../core/ledger/consumers.js";
 import type { Block, ComponentDetail, Consumer } from "../../core/types.js";
 import { fetchComponent, go, goRow } from "../lib/api.js";
 import { fmtTokens } from "../lib/format.js";
@@ -148,7 +149,7 @@ export function ComponentView({ sessionId, row, blocks }: { sessionId: string; r
   // Read again when a request ends or a block joins, because the loads and the sizes can change then.
   const load = useLoad(`${sessionId}/${row.id}`, `${sessionId}/${row.id}|${show}|${blocks.length}|${usage}`, () => fetchComponent(sessionId, row.id, { reveal: show }));
   const c = load.state === "ok" ? load.body : undefined;
-  const calls = blocks.filter((b) => b.call?.id === b.id && b.call.server);
+  const calls = blocks.filter((b) => isCallBlock(b) && b.call?.server);
   const first = blocks[0];
   return (
     <>
