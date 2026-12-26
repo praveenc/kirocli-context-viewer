@@ -33,7 +33,7 @@ test("AC-01 ui the home page lists the sessions, filters them and opens one", as
   await page.getByTestId("session-search").fill("tool outcomes");
   await page.getByTestId("session-search").press("Enter");
   await expect(page).toHaveURL(new RegExp(`#/s/${kcv.id("f02-tools")}$`));
-  await expect(page.getByTestId("window-bar")).toBeVisible();
+  await expect(page.getByTestId("dashboard")).toBeVisible();
   await expect(list).toHaveCount(0);
 });
 

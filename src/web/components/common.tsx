@@ -23,31 +23,34 @@ export function TypeBadge({ def, compact = false }: { def: BlockTypeDef; compact
   );
 }
 
-const SHORT: Record<Provenance, string> = { reported: "rep", derived: "der", estimated: "est" };
-
-/** The provenance tag. `compact` shows a 3-letter form for narrow cells; the full word stays in the title and for screen readers. */
-export function Prov({ p, compact = false }: { p: Provenance; compact?: boolean }): JSX.Element {
+/**
+ * How a number was obtained, for screen readers and on hover. Sighted readers get it from the
+ * number itself: an estimate is lighter, and one legend explains it (NFR-R1, D-110).
+ */
+export function Prov({ p }: { p: Provenance }): JSX.Element {
   return (
     <span className={`prov prov-${p}`} title={PROVENANCE_HELP[p]} data-provenance={p}>
-      {compact ? (
-        <>
-          <span aria-hidden="true">{SHORT[p]}</span>
-          <span className="sr-only">{PROVENANCE_LABEL[p]}</span>
-        </>
-      ) : (
-        PROVENANCE_LABEL[p]
-      )}
+      <span className="sr-only">{PROVENANCE_LABEL[p]}</span>
     </span>
   );
 }
 
-/** A number followed by its provenance tag. */
+/** A number in the style of its provenance. */
 export function Num({ value, p, unit }: { value: ReactNode; p: Provenance; unit?: string }): JSX.Element {
   return (
-    <span className="num">
+    <span className={`num num-${p}`} title={PROVENANCE_HELP[p]}>
       <span className="num-value">{value}</span>
       {unit && <span className="num-unit"> {unit}</span>} <Prov p={p} />
     </span>
+  );
+}
+
+/** The one provenance legend of a view. */
+export function ProvenanceLegend(): JSX.Element {
+  return (
+    <p className="prov-legend" data-testid="provenance-legend">
+      Numbers in this style are exact. <span className="num-estimated">Lighter numbers</span> are estimates that add up to Kiro CLI’s own total.
+    </p>
   );
 }
 

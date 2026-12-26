@@ -34,6 +34,7 @@ test("AC-24 an idle session is not shown as stale", async ({ page, kcv }) => {
 
 test("AC-26 each block type renders with a distinct color and an icon with a label", async ({ page, kcv }) => {
   await kcv.open(page, kcv.id("f02-tools"));
+  await kcv.details(page, "blocks");
   const legend = page.getByTestId("legend");
   const items = legend.locator(".type-badge");
   const n = await items.count();
@@ -56,15 +57,26 @@ test("AC-26 each block type renders with a distinct color and an icon with a lab
 
 for (const f of ["f02-tools", "f03-subagent", "f04-compaction"])
   test(`AC-26 the page has no critical accessibility violation in ${f}`, async ({ page, kcv }) => {
-    await kcv.open(page, kcv.id(f));
-    const r = await new AxeBuilder({ page }).analyze();
-    const bad = r.violations.filter((v) => v.impact === "critical" || v.impact === "serious");
-    expect(bad.map((v) => `${f}: ${v.id} ${v.nodes.length}`)).toEqual([]);
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto("about:blank");
+      await kcv.open(page, kcv.id(f));
+      const check = async (where: string) => {
+        const r = await new AxeBuilder({ page }).analyze();
+        const bad = r.violations.filter((v) => v.impact === "critical" || v.impact === "serious");
+        expect(bad.map((v) => `${v.id} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), `${f} ${where} ${colorScheme}`).toEqual([]);
+      };
+      await check("dashboard");
+      for (const tab of ["startup", "activity", "blocks", "turns", "about"] as const) {
+        await kcv.details(page, tab);
+        await check(tab);
+      }
+    }
   });
 
-test("AC-26 the picker and the drill-down have no critical accessibility violation", async ({ page, kcv }) => {
+test("AC-26 the picker and the inspector have no critical accessibility violation", async ({ page, kcv }) => {
   await kcv.open(page, kcv.id("f02-tools"));
-  // The picker and the drill-down.
+  // The picker and the inspector.
   await page.getByTestId("open-picker").click();
   let r = await new AxeBuilder({ page }).include("[data-testid=picker]").analyze();
   expect(r.violations.filter((v) => v.impact === "critical" || v.impact === "serious").map((v) => v.id)).toEqual([]);
@@ -72,13 +84,14 @@ test("AC-26 the picker and the drill-down have no critical accessibility violati
   const golden = JSON.parse(readFileSync(join(REPO, "fixtures", "golden", "f02-tools.json"), "utf8")) as { checkpoints: { blocks: { id: string; type: string }[] }[] };
   const b = golden.checkpoints.at(-1)!.blocks.find((x) => x.type === "tool.result")!;
   await page.goto(`${kcv.url}#/s/${kcv.id("f02-tools")}/b/${encodeURIComponent(b.id)}`);
-  await expect(page.getByTestId("drilldown")).toBeVisible();
+  await expect(page.getByTestId("inspector")).toBeVisible();
   r = await new AxeBuilder({ page }).analyze();
   expect(r.violations.filter((v) => v.impact === "critical" || v.impact === "serious").map((v) => `${v.id} ${v.nodes.map((x) => x.target.join(" ")).join(", ")}`)).toEqual([]);
 });
 
-test("AC-26 filters and the drill-down work from the keyboard", async ({ page, kcv }) => {
+test("AC-26 filters and the inspector work from the keyboard", async ({ page, kcv }) => {
   await kcv.open(page, kcv.id("f02-tools"));
+  await kcv.details(page, "blocks");
   const search = page.getByTestId("filter-text");
   await search.focus();
   await page.keyboard.type("execute_bash");
@@ -87,11 +100,12 @@ test("AC-26 filters and the drill-down work from the keyboard", async ({ page, k
   const first = page.locator(".row[data-block]").first();
   await first.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByTestId("drilldown")).toBeVisible();
-  await expect(page.getByTestId("dd-close")).toBeFocused();
+  await expect(page.getByTestId("inspector")).toBeVisible();
+  await expect(page.getByTestId("insp-close")).toBeFocused();
   await page.keyboard.press("Escape");
-  await expect(page.getByTestId("drilldown")).toHaveCount(0);
+  await expect(page.getByTestId("inspector")).toHaveCount(0);
   // Clear the filter with the keyboard.
+  await kcv.details(page, "blocks");
   await search.focus();
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.press("Backspace");

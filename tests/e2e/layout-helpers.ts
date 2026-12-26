@@ -6,7 +6,7 @@ export const HEIGHT: Record<number, number> = { 1024: 768, 1280: 800, 1440: 900,
 export const VIEWS = ["f01-single-turn", "f02-tools", "f03-subagent", "f04-compaction", "f06-first-turn", "f07-drift", "f08-switch", "f09-secrets"];
 
 export async function size(page: Page, w: number): Promise<void> {
-  await page.setViewportSize({ width: w, height: HEIGHT[w]! });
+  await page.setViewportSize({ width: w, height: HEIGHT[w] ?? 844 });
 }
 
 /** How far the page scrolls sideways, in px. */

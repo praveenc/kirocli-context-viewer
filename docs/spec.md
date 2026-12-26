@@ -73,10 +73,13 @@ interface Block {
   status?: "ok" | "failed" | "denied" | "cancelled" | "missing" | "pending";
   turnIndex?: number;         // absent for always-on blocks
   requestIndex?: number;
+  request?: number;           // session-wide request number, 0 for startup
   timestamp?: string;
   inWindow: boolean;          // false when evicted
   scope: "main" | { subExecutionId: string; agent: string };
   ref?: { file: FileKey; byteOffset: number; byteLength: number };  // where the content is, for drill-down
+  call?: { id: string; tool: string; server?: string; target: string; reason?: string; loads?: string[]; skill?: string };  // the same on a call and its result
+  hash?: string;              // keyed content hash: equal hashes, equal content
   meta: Record<string, string | number | boolean>;  // tool name, MCP server, skill name, model, uri, scope
 }
 ```
@@ -186,17 +189,17 @@ The ledger is the viewer's estimate. Anchors are kiro-cli's own numbers. The vie
 |---|---|
 | FR-1 | List sessions on the host, the session launched last first (D-62), with agent, model, workspace, last activity, context percentage and credits |
 | FR-2 | Follow one session live. New events appear without a reload |
-| FR-3 | Show the window as one bar: used and free space, split by block type |
+| FR-3 | Show the biggest cost as one sentence, then four figures: window used, biggest jump, failed or blocked calls, startup cost. The details drawer shows the window as one bar, split by block type |
 | FR-4 | Show each block type with a color and an icon with a text label |
 | FR-5 | List blocks in window order with type, title, characters, tokens, percentage of window, status and turn |
 | FR-6 | Filter blocks by type, group, status, turn, scope (main or a sub-agent) and title text |
-| FR-7 | Show the largest consumers: top 5, expandable to top 20, by block and by type, tool, MCP server, skill and steering file |
-| FR-8 | Drill down into one block: content, metadata, share of the window and of used space, provenance |
+| FR-7 | Show the largest consumers: top 8, expandable to all, by item, tool, MCP server or block type, with a plain fix hint per row. Repeated calls, and the failures of one tool, are one row each |
+| FR-8 | Inspect one item, content first: a tool call with its result, a steering file, a skill, the system instructions, a hook, an MCP server, the unattributed tokens, or a list of repeated calls. Metadata, share of the window and of used space, and provenance are in a collapsed section. A long output shows its start, its heaviest part and its end |
 | FR-9 | Render JSON content with syntax highlighting, collapsible nodes and wrapping at 120 characters |
 | FR-10 | Show a live activity feed: tool calls with pass, fail and denied status, skill loads, steering inclusions, hooks, sub-agent starts and ends, compactions |
 | FR-11 | Show a startup budget: every always-on component with its size at the first anchor |
 | FR-12 | Show credits, model, effort and request count for the session and each turn, and the model for each sub-agent run |
-| FR-13 | Show a timeline of the context percentage per model request with turn, compaction and switch markers, and the credits of each request |
+| FR-13 | Show one chart with three lanes on a shared request axis: tokens per group, tokens added per request, and failed, blocked and cancelled calls, with turn, compaction and switch markers. The details drawer shows the credits of each request |
 | FR-14 | Show each sub-agent run as its own ledger, linked from the parent block |
 | FR-15 | Show evicted blocks on request, visually distinct from in-window blocks |
 | FR-16 | Provide `kcv doctor`: a read-only check of the local store that reports schema drift without printing content |
@@ -212,15 +215,15 @@ Optional, after version 1:
 | Id | Requirement | Measure |
 |---|---|---|
 | NFR-P1 | The view updates within 200 ms of a file append | p95 over 200 appends in the integration bench |
-| NFR-P2 | Drill-down renders within 100 ms for a block up to 256 KB (130 ms on the GitHub Actions runner) | p95 over 30 opens in the browser bench |
+| NFR-P2 | The inspector renders within 100 ms for a block up to 256 KB (130 ms on the GitHub Actions runner) | p95 over 30 opens in the browser bench |
 | NFR-P3 | No main-thread task over 1 s with a window near its limit | Long-task observer in the browser bench, 10,000 blocks at 95 percent |
 | NFR-P4 | A 50 MB session file loads in 3 s or less with a visible progress state | Load bench |
 | NFR-S1 | Filter and drill-down stay within 100 ms at 10,000 and 50,000 blocks | Browser bench |
 | NFR-S2 | Percentages are accurate to 0.1 for any window size | Property test on R-10 |
 | NFR-U1 | Each block type differs by color and by icon with label | Manifest check plus rendered check |
 | NFR-U2 | JSON view: highlighting, collapse, wrap at 120 | Component tests |
-| NFR-U3 | Largest consumers: 5 by default, 20 expanded | End-to-end test |
-| NFR-R1 | Every number shows its provenance. Anchored totals equal kiro-cli's figures | Unit tests on R-1 to R-3, UI check |
+| NFR-U3 | Largest consumers: 8 by default, all on request (D-111) | End-to-end test |
+| NFR-R1 | Every number shows its provenance: estimates in a lighter style with one legend per view, and the word on hover and for screen readers (D-110). Anchored totals equal kiro-cli's figures | Unit tests on R-1 to R-3, UI check |
 | NFR-R2 | A "stale" indicator appears when the stream is silent for more than 2 s | End-to-end test that stops the server |
 | NFR-R3 | A malformed line, an unknown event or a missing field never stops the view | Drift fixture tests |
 | NFR-SEC1 | Loopback bind only. `Host`, `Sec-Fetch-Site` and CSP guards as in the Python viewer | Server tests |
@@ -251,6 +254,9 @@ kcv doctor [--kiro-home ~/.kiro] [--limit 150] [--json]
 | `GET /api/sessions/:id/stream` | Server-sent events. `snapshot` once, then `delta` batches, `heartbeat` every 500 ms. Resumes with `Last-Event-ID` |
 | `GET /api/sessions/:id/blocks/:blockId` | Block content, redacted, with `contentType` of `json`, `markdown` or `text` |
 | `GET /api/sessions/:id/blocks/:blockId?reveal=1` | Unredacted content. Requires the header `X-KCV-Reveal: 1` on a same-origin request |
+| `GET /api/sessions/:id/blocks/:blockId?lines=start` | The first look at a long text: its first lines, the start of its heaviest section and its last lines, in `parts`. `?lines=<from>-<to>` returns that range. The whole text is redacted before the cut. A text or markdown answer always has `lineCount` and `sections` |
+| `GET /api/sessions/:id/components` | The components of the session: steering files, skills, hooks, MCP servers, system instructions, category totals and unattributed tokens, each with an id, a kind, its blocks, its loads and its tokens |
+| `GET /api/sessions/:id/components/:componentId` | One component: its content once (redacted; `?reveal=1` as for a block), every load, and what its kind adds: the tools of an MCP server with spec size and calls, the runs of a hook, or reported against found tokens per category |
 | `GET /api/sessions/:id/sub/:subExecutionId/stream` | Same stream shape for one sub-agent run |
 | `GET /api/sessions/:id/preview` | The always-on split of the newest earlier session with the same agent and workspace (rule R-6). Every value is estimated |
 | `GET /api/sessions/:id/spill/:name` | A spilled tool output from the `tool-outputs/` folder of the session, redacted, at most 4 MB. `?reveal=1` needs the same header as a block |
@@ -265,17 +271,18 @@ Session and sub-execution ids are matched against the directory listing. Block i
 type Snapshot = {
   session: SessionHeader; window: WindowState; blocks: Block[]; turns: TurnSummary[]; credits: Credits | null;
   markers: Marker[]; usage: UsagePoint[]; activity: ActivityItem[]; subLedgers: SubLedgerSummary[];
-  diagnostics: Diagnostics; startup: StartupSnapshot | null; manifestVersion: string; seq: number;
+  diagnostics: Diagnostics; startup: StartupSnapshot | null; consumers: ConsumerTotals; manifestVersion: string; seq: number;
 };
 type Delta = {
   seq: number; added: Block[]; updated: (Partial<Block> & { id: string })[]; evicted: string[]; removed: string[];
   window?: WindowState; turns?: TurnSummary[]; credits?: Credits | null; activity?: ActivityItem[];
   markers?: Marker[]; usage?: UsagePoint[]; subLedgers?: SubLedgerSummary[]; diagnostics?: Diagnostics;
-  startup?: StartupSnapshot | null;
+  startup?: StartupSnapshot | null; consumers?: ConsumerTotals;
 };
 type WindowState = {
   sizeTokens: number; sizeProvenance: Provenance; usedTokens: number; usagePercentage: number; usageKnown: boolean;
   usedProvenance: Provenance; anchorAgeMs: number; epoch: number; hasBreakdown: boolean;
+  groups: Record<GroupId, number>;  // tokens per group; each UsagePoint has the same field for its request
   categories: CategoryState[]; residuals: Residual[]; media?: MediaState;
 };
 type TurnSummary = {
@@ -337,8 +344,8 @@ Each criterion has one machine check. Tests carry the criterion id in their name
 | AC-18 | An appended line reaches a stream client in 200 ms or less at p95 | Bench |
 | AC-19 | The live view shows a new block after an append with no reload | End-to-end |
 | AC-20 | Filters by type, status, turn and scope show the right rows and leave the totals unchanged | End-to-end |
-| AC-21 | Largest consumers shows 5, then 20, in the right order | End-to-end |
-| AC-22 | Drill-down shows content, percentages and provenance, and renders 256 KB of JSON in 100 ms or less at p95 (130 ms or less on the GitHub Actions runner) | End-to-end, bench |
+| AC-21 | Largest consumers shows 8, then all, in the right order | End-to-end |
+| AC-22 | The inspector shows content, percentages and provenance, and renders 256 KB of JSON in 100 ms or less at p95 (130 ms or less on the GitHub Actions runner) | End-to-end, bench |
 | AC-23 | The JSON view highlights, collapses and wraps at 120 | Component |
 | AC-24 | The stale indicator appears between 2 s and 3 s after the stream stops, and clears on recovery | End-to-end |
 | AC-25 | With 10,000 blocks at 95 percent, no long task exceeds 1 s and a filter responds in 100 ms or less | Bench |

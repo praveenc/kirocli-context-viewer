@@ -51,6 +51,24 @@ type Scope = "main" | { subExecutionId: string; agent: string };
 
 type MetaValue = string | number | boolean;
 
+/** The tool call a block belongs to. The call block and its result block carry the same values. */
+export interface CallInfo {
+  /** The shared id of a call and its result: the block id of the call. */
+  id: string;
+  /** Tool label, for example "fs_read" or "docs-server::search_docs". */
+  tool: string;
+  /** MCP server. Absent for a built-in tool. */
+  server?: string;
+  /** The main argument: a path, a command, a query. Redacted, at most 200 characters. */
+  target: string;
+  /** Why the call failed, was blocked or was cancelled. */
+  reason?: string;
+  /** Tool ids that this call loaded, for example "docs-server::fetch_page". */
+  loads?: string[];
+  /** The skill that this call loaded. */
+  skill?: string;
+}
+
 interface ContentRef {
   file: FileKey;
   byteOffset: number;
@@ -71,10 +89,15 @@ export interface Block {
   status?: BlockStatus;
   turnIndex?: number;
   requestIndex?: number;
+  /** Session-wide request number, from 1. 0 for what loads before the first request. Main blocks only. */
+  request?: number;
   timestamp?: string;
   inWindow: boolean;
   scope: Scope;
   ref?: ContentRef;
+  call?: CallInfo;
+  /** Keyed hash of the content. Equal hashes mean equal content. It changes with each start of the viewer. */
+  hash?: string;
   meta: Record<string, MetaValue>;
 }
 
@@ -100,6 +123,9 @@ export interface MediaState {
   documentBytes: number;
 }
 
+/** Tokens per group. */
+export type GroupTokens = Record<GroupId, number>;
+
 export interface WindowState {
   sizeTokens: number;
   sizeProvenance: Provenance;
@@ -111,6 +137,8 @@ export interface WindowState {
   anchorAgeMs: number;
   epoch: number;
   hasBreakdown: boolean;
+  /** Tokens per group now: the sum of the in-window main blocks. */
+  groups: GroupTokens;
   categories: CategoryState[];
   residuals: Residual[];
   media?: MediaState;
@@ -169,6 +197,8 @@ export interface UsagePoint {
   placeholder: boolean;
   /** Credits of this model request: the rise of `creditSplit.main` since the previous point (derived). `null` when no `creditSplit` came first. */
   credits: number | null;
+  /** Tokens per group when this request was recorded. */
+  groups: GroupTokens;
 }
 
 export type ActivityKind =
@@ -231,6 +261,105 @@ export interface SubLedgerSummary {
   parentBlockId?: string;
 }
 
+// ---------- components and consumers ----------
+
+type ComponentKind = "system" | "specs" | "steering" | "index" | "memory" | "workspace" | "skill" | "hook" | "server" | "unattributed";
+
+/** What one row of the ranked list stands for. */
+export type ConsumerKind = ComponentKind | "calls" | "failures" | "blocks" | "subagent" | "tool" | "type";
+
+/** How the ranked list groups the blocks. */
+export type ConsumerMode = "item" | "tool" | "server" | "type";
+
+export interface Hint {
+  /** "warn" marks waste. "info" is advice. */
+  level: "warn" | "info";
+  text: string;
+}
+
+/** One row of the ranked list, with its totals over the in-window main blocks. */
+export interface Consumer {
+  /** Unique within one mode. For a component it is the component id. */
+  id: string;
+  mode: ConsumerMode;
+  kind: ConsumerKind;
+  name: string;
+  /** The group of the largest block. */
+  group: GroupId;
+  tokens: number;
+  pctOfWindow: number;
+  provenance: Provenance;
+  blocks: number;
+  calls: number;
+  failedCalls: number;
+  failedTokens: number;
+  /** The largest block. */
+  topBlockId: string;
+  hint?: Hint;
+  /** MCP servers: tokens of the tool specs known to belong to it, or null when Kiro CLI does not split them. */
+  specTokens?: number | null;
+}
+
+/** The largest consumers of each mode, precomputed on the server. */
+export type ConsumerTotals = Record<ConsumerMode, { total: number; rows: Consumer[] }>;
+
+/** One load of a component. */
+export interface ComponentLoad {
+  /** 0 when it loaded at startup. */
+  turnIndex: number;
+  request: number;
+  blockId?: string;
+  tokens: number;
+  inWindow: boolean;
+}
+
+export interface ComponentSummary {
+  id: string;
+  kind: ComponentKind;
+  name: string;
+  tokens: number;
+  chars: number;
+  provenance: Provenance;
+  blockIds: string[];
+  loads: ComponentLoad[];
+  /** The block that holds the content, when the store has it. */
+  contentBlockId?: string;
+}
+
+/** One tool of an MCP server, as far as the session shows it. */
+export interface ServerTool {
+  name: string;
+  calls: number;
+  /** Tokens of its spec when the session loaded it, else null: Kiro CLI does not report it. */
+  specTokens: number | null;
+}
+
+/** One category that part of the unattributed tokens come from. */
+interface UnattributedPart {
+  category: CategoryId;
+  reported: number;
+  found: number;
+  left: number;
+}
+
+export interface HookRun {
+  blockId: string;
+  turnIndex: number;
+  request: number;
+  status?: string;
+  trigger?: string;
+  /** The nearest tool call. Kiro CLI does not record the link, so it is inferred. */
+  callId?: string;
+  callTitle?: string;
+}
+
+export interface ComponentDetail extends ComponentSummary {
+  content?: BlockContent;
+  server?: { tools: ServerTool[]; calls: number; callTokens: number; specTokens: number | null; allServersSpecTokens: number };
+  hook?: { actionType?: string; runs: HookRun[] };
+  unattributed?: { split: boolean; parts: UnattributedPart[] };
+}
+
 /** The always-on blocks at the first anchor after the always-on split (FR-11). */
 export interface StartupSnapshot {
   /** Main-file line of the anchor the sizes come from. */
@@ -252,6 +381,7 @@ export interface Snapshot {
   subLedgers: SubLedgerSummary[];
   diagnostics: Diagnostics;
   startup: StartupSnapshot | null;
+  consumers: ConsumerTotals;
   manifestVersion: string;
   seq: number;
 }
@@ -271,6 +401,7 @@ export interface Delta {
   subLedgers?: SubLedgerSummary[];
   diagnostics?: Diagnostics;
   startup?: StartupSnapshot | null;
+  consumers?: ConsumerTotals;
 }
 
 // ---------- manifest ----------
@@ -300,6 +431,21 @@ export interface Manifest {
   windowSizes?: Record<string, number>;
 }
 
+/** A run of lines with the same shape in a long text. Lines count from 0; `end` is exclusive. */
+export interface TextSection {
+  label: string;
+  start: number;
+  end: number;
+  /** Share of all lines, 0 to 1. */
+  share: number;
+}
+
+/** Part of a long text, for the inspector's first look. */
+export interface TextPart {
+  from: number;
+  lines: string[];
+}
+
 /** The response of a block or spill content read (server to web). */
 export interface BlockContent {
   id: string;
@@ -313,6 +459,11 @@ export interface BlockContent {
   chars: number;
   note?: string;
   spill?: { name: string; url: string };
+  /** Lines of the whole text after redaction. Text and markdown only. */
+  lineCount?: number;
+  sections?: TextSection[];
+  /** Set by a range read or a first look: `content` is then empty and these lines are what was read. */
+  parts?: TextPart[];
 }
 
 /** The always-on split of an earlier session with the same agent and workspace (rule R-6). */

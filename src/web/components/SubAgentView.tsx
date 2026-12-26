@@ -5,7 +5,7 @@ import { useEffect, useRef, type JSX } from "react";
 import { weakestProvenance } from "../../core/provenance.js";
 import { closeSub, go } from "../lib/api.js";
 import { fmtCredits, fmtInt, fmtTokens, STATUS_LABEL } from "../lib/format.js";
-import { getState, typeOf, useNumberStyle, useStore } from "../lib/store.js";
+import { typeOf, useNumberStyle, useStore } from "../lib/store.js";
 import { Num, Prov, TypeBadge } from "./common.js";
 import { Icon } from "./Icon.js";
 import "./feed.css";
@@ -19,8 +19,7 @@ function Body({ subId }: { subId: string }): JSX.Element {
   useEffect(() => {
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent): void => {
-      // The block drill-down opens above this view; Escape closes that first.
-      if (e.key === "Escape" && !getState().selectedId) closeSub();
+      if (e.key === "Escape") closeSub();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -53,7 +52,7 @@ function Body({ subId }: { subId: string }): JSX.Element {
           <dd data-testid="subagent-tokens">{summary ? <Num value={fmtTokens(summary.tokens)} p={blocks.length ? weakestProvenance(blocks.map((b) => b.provenance.tokens)) : "estimated"} /> : "—"}</dd>
         </dl>
         <p className="note" data-testid="subagent-note">
-          kiro-cli records no context figure and no credits for a sub-agent run, so there is no window gauge. The viewer counts the characters from the run's files and estimates the tokens. Credits spent by all sub-agent runs of this session are one total: {data?.credits ? <>{fmtCredits(data.credits.delegated)} <Prov p="reported" compact /></> : "unknown"} delegated.
+          kiro-cli records no context figure and no credits for a sub-agent run, so there is no window gauge. The viewer counts the characters from the run's files and estimates the tokens. Credits spent by all sub-agent runs of this session are one total: {data?.credits ? <>{fmtCredits(data.credits.delegated)} <Prov p="reported" /></> : "unknown"} delegated.
         </p>
         {blocks.length === 0 ? (
           <p className="muted">{sub?.id === subId && summary ? "This run has no blocks." : "Loading the run…"}</p>
@@ -97,6 +96,7 @@ function Body({ subId }: { subId: string }): JSX.Element {
 }
 
 export function SubAgentView(): JSX.Element | null {
-  const subId = useStore((s) => s.subId);
+  // While a block of the run is open in the inspector, the run steps aside. Closing the block shows it again.
+  const subId = useStore((s) => (s.selectedId && s.sub?.blocks.some((b) => b.id === s.selectedId) ? undefined : s.subId));
   return subId ? <Body key={subId} subId={subId} /> : null;
 }

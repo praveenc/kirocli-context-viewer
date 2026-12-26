@@ -83,8 +83,8 @@ function Row({ s, current, pick }: { s: SessionHeader; current?: string; pick: (
       <td className="folder mono" title={s.workspace}>
         {s.workspace ? shortPath(s.workspace) : "—"}
       </td>
-      <td className="r nowrap">{s.contextPct === null ? <span className="muted">—</span> : <>{fmtPct(s.contextPct)} <Prov p="reported" compact /></>}</td>
-      <td className="r nowrap">{s.credits ? <>{fmtCredits(s.credits.total)} <Prov p="reported" compact /></> : <span className="muted">{fmtCredits(null)}</span>}</td>
+      <td className="r nowrap">{s.contextPct === null ? <span className="muted">—</span> : <>{fmtPct(s.contextPct)} <Prov p="reported" /></>}</td>
+      <td className="r nowrap">{s.credits ? <>{fmtCredits(s.credits.total)} <Prov p="reported" /></> : <span className="muted">{fmtCredits(null)}</span>}</td>
     </tr>
   );
 }

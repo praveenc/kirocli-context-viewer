@@ -27,6 +27,8 @@ const OUTCOMES: readonly (readonly [string, BlockStatus, string])[] = [
 export function toolName(call: Pick<ToolCall, "toolName" | "mcpToolId" | "serverName" | "title">): { tool: string; server?: string } {
   const name = call.toolName;
   if (name === "tool_call" && call.mcpToolId && call.mcpToolId.includes("::")) {
+    // "tool::x" is Kiro CLI's own namespace for a built-in tool that loads on demand, not a server.
+    if (call.mcpToolId.startsWith("tool::")) return { tool: call.mcpToolId.slice(6) };
     return { tool: call.mcpToolId, server: call.mcpToolId.slice(0, call.mcpToolId.indexOf("::")) };
   }
   if (name.startsWith("mcp_") && call.serverName) {
@@ -57,6 +59,11 @@ export function resultStatus(pre: BlockStatus, r: Pick<ToolResult, "success" | "
   if (r.softFailure) return { status: "failed", reason: r.softFailure };
   if (r.exitCode !== undefined && r.exitCode !== 0) return { status: "failed", reason: `exit ${r.exitCode}` };
   return { status: "failed" };
+}
+
+/** The trigger of a hook, when its name ends with one. Kiro CLI records no trigger field. */
+export function hookTrigger(name: string): string | undefined {
+  return /(PreToolUse|PostToolUse|AgentSpawn|UserPromptSubmit|Stop)$/i.exec(name)?.[1];
 }
 
 /** Calls that are kiro-cli's own bookkeeping, not the agent's: no block, no activity. */

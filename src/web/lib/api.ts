@@ -1,7 +1,8 @@
 // HTTP and stream access. Same origin only; content is inserted as text by React, never as HTML.
+import { componentKey } from "../../core/ledger/consumers.js";
 import { SESSION_ID_RE } from "../../core/store/ids.js";
-import type { Block, BlockContent, BlockTypeDef, Manifest, Preview, SessionHeader, SubLedgerSummary } from "../../core/types.js";
-import { enqueue, getState, setState, type StreamEvent } from "./store.js";
+import type { Block, BlockContent, BlockTypeDef, ComponentDetail, ConsumerMode, Manifest, Preview, SessionHeader, SubLedgerSummary } from "../../core/types.js";
+import { enqueue, getState, setState, type RowRef, type StreamEvent } from "./store.js";
 
 const STALE_MS = 2000;
 
@@ -35,13 +36,27 @@ function blockUrl(sessionId: string, blockId: string): string {
   return `/api/sessions/${encodeURIComponent(sessionId)}/blocks/${encodeURIComponent(blockId)}`;
 }
 
-export function fetchContent(sessionId: string, blockId: string, reveal: boolean): Promise<BlockContent> {
-  const url = blockUrl(sessionId, blockId) + (reveal ? "?reveal=1" : "");
-  return json<BlockContent>(url, reveal ? { headers: { "X-KCV-Reveal": "1" } } : undefined);
+/** `look` asks for the first look at a long text instead of all of it. */
+export interface ReadOptions {
+  reveal: boolean;
+  look?: boolean;
 }
 
-export function fetchSpill(url: string, reveal: boolean): Promise<BlockContent> {
-  return json<BlockContent>(url + (reveal ? "?reveal=1" : ""), reveal ? { headers: { "X-KCV-Reveal": "1" } } : undefined);
+function read<T>(url: string, o: ReadOptions): Promise<T> {
+  const q = [o.reveal ? "reveal=1" : "", o.look ? "lines=start" : ""].filter(Boolean).join("&");
+  return json<T>(q ? `${url}?${q}` : url, o.reveal ? { headers: { "X-KCV-Reveal": "1" } } : undefined);
+}
+
+export function fetchContent(sessionId: string, blockId: string, o: ReadOptions): Promise<BlockContent> {
+  return read<BlockContent>(blockUrl(sessionId, blockId), o);
+}
+
+export function fetchSpill(url: string, o: ReadOptions): Promise<BlockContent> {
+  return read<BlockContent>(url, o);
+}
+
+export function fetchComponent(sessionId: string, componentId: string, o: ReadOptions): Promise<ComponentDetail> {
+  return read<ComponentDetail>(`/api/sessions/${encodeURIComponent(sessionId)}/components/${encodeURIComponent(componentId)}`, o);
 }
 
 // ---------- the session stream ----------
@@ -66,7 +81,7 @@ function listen(es: EventSource, kind: StreamEvent["kind"]): void {
 export function follow(id: string): void {
   unfollow();
   closeSub();
-  setState({ currentId: id, data: undefined, stream: "connecting", lastEventAt: performance.now(), selectedId: undefined, subId: undefined, progress: undefined });
+  setState({ currentId: id, data: undefined, stream: "connecting", lastEventAt: performance.now(), selectedId: undefined, selectedRow: undefined, sel: undefined, drawer: undefined, subId: undefined, progress: undefined });
   const es = new EventSource(`/api/sessions/${encodeURIComponent(id)}/stream`);
   source = es;
   for (const k of ["snapshot", "delta", "progress", "heartbeat"] as const) listen(es, k);
@@ -80,7 +95,7 @@ export function follow(id: string): void {
 export function goHome(): void {
   unfollow();
   closeSub();
-  setState({ currentId: undefined, data: undefined, stream: "idle", selectedId: undefined, subId: undefined, sub: undefined, progress: undefined, pickerOpen: false });
+  setState({ currentId: undefined, data: undefined, stream: "idle", selectedId: undefined, selectedRow: undefined, sel: undefined, drawer: undefined, subId: undefined, sub: undefined, progress: undefined, pickerOpen: false });
   if (location.hash && location.hash !== "#/") location.hash = "/";
 }
 
@@ -93,37 +108,58 @@ function unfollow(): void {
 
 // ---------- routing ----------
 
-const ROUTE = new RegExp(`^#/s/(${SESSION_ID_RE.source.slice(1, -1)})(?:/b/(.+))?$`, SESSION_ID_RE.flags);
+const ROUTE = new RegExp(`^#/s/(${SESSION_ID_RE.source.slice(1, -1)})(?:/(b|c/(?:item|tool|server|type))/(.+))?$`, SESSION_ID_RE.flags);
 
-export function readRoute(): { session?: string; block?: string } {
+/** `#/s/<session>`, then `/b/<block>` for an open block or `/c/<mode>/<id>` for an open row. */
+export function readRoute(): { session?: string; block?: string; row?: RowRef } {
   const m = ROUTE.exec(location.hash);
   if (!m) return {};
-  const out: { session?: string; block?: string } = { session: m[1]! };
-  if (m[2]) {
+  const out: ReturnType<typeof readRoute> = { session: m[1]! };
+  if (m[2] && m[3]) {
     try {
-      out.block = decodeURIComponent(m[2]);
+      const id = decodeURIComponent(m[3]);
+      if (m[2] === "b") out.block = id;
+      else out.row = { mode: m[2].slice(2) as ConsumerMode, id };
     } catch {
-      /* ignore a broken block id */
+      /* ignore a broken id */
     }
   }
   return out;
 }
 
 export function go(session: string, block?: string): void {
+  if (block) setState({ drawer: undefined });
   const h = `#/s/${session}${block ? `/b/${encodeURIComponent(block)}` : ""}`;
   if (location.hash !== h) location.hash = h;
+}
+
+/** Open one row of the ranked list in the inspector. */
+export function goRow(session: string, mode: ConsumerMode, id: string): void {
+  setState({ drawer: undefined });
+  const h = `#/s/${session}/c/${mode}/${encodeURIComponent(id)}`;
+  if (location.hash !== h) location.hash = h;
+}
+
+/** Open a block of the main session: a component block opens the component, with every load of it. */
+export function openItem(session: string, b: Block): void {
+  const c = b.scope === "main" ? componentKey(b) : undefined;
+  if (c) goRow(session, "item", c.id);
+  else go(session, b.id);
 }
 
 // ---------- one sub-agent run (FR-14) ----------
 
 let subSource: EventSource | undefined;
 
-/** Open the stream of one sub-agent run of the current session. Its blocks go to state.sub. */
-export function openSub(subExecutionId: string): void {
+/**
+ * Open the stream of one sub-agent run of the current session. Its blocks go to state.sub. With
+ * `show` false only the blocks table reads the run, and the view of the run stays closed.
+ */
+export function openSub(subExecutionId: string, show = true): void {
   closeSub();
   const session = getState().currentId;
   if (!session) return;
-  setState({ subId: subExecutionId, sub: { id: subExecutionId, blocks: [], summary: null } });
+  setState({ subId: show ? subExecutionId : undefined, sub: { id: subExecutionId, blocks: [], summary: null } });
   const es = new EventSource(`/api/sessions/${encodeURIComponent(session)}/sub/${encodeURIComponent(subExecutionId)}/stream`);
   subSource = es;
   type SubSnap = { subExecutionId: string; summary: SubLedgerSummary | null; blocks: Block[] };

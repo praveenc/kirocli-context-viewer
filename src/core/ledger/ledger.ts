@@ -12,11 +12,14 @@ import type {
   Block,
   BlockStatus,
   BlockTypeDef,
+  CallInfo,
   CategoryId,
   CategoryState,
+  ConsumerTotals,
   Credits,
   Diagnostics,
   GroupId,
+  GroupTokens,
   Marker,
   MediaState,
   Provenance,
@@ -28,7 +31,8 @@ import type {
   WindowState,
 } from "../types.js";
 import { CATEGORY_IDS } from "../types.js";
-import { IGNORED_TOOLS, callStatus, resultStatus, toolName } from "./derive.js";
+import { consumerTotals } from "./consumers.js";
+import { IGNORED_TOOLS, callStatus, hookTrigger, resultStatus, toolName } from "./derive.js";
 
 /** Group of the unattributed block of each category (contract section 5). */
 export const UNATTRIBUTED_GROUP: Record<CategoryId, GroupId> = {
@@ -85,6 +89,11 @@ interface Rec {
   file: string;
   ref?: { file: string; byteOffset: number; byteLength: number };
   meta: Record<string, string | number | boolean>;
+  /** Session-wide request number (main file only). */
+  request?: number;
+  /** Shared by a call block and its result block, so a reason set by the result reaches both. */
+  call?: CallInfo;
+  hash?: string;
   /** Value of `Lines.clock` when the block last entered the window index (see `anchorOf`). */
   entered?: number;
   /** Anchored value a(b) of an unattributed block, set at the last allocation. Other blocks use `anchorOf`. */
@@ -101,6 +110,7 @@ interface CallRec {
   skill?: string;
   turn: number;
   activity?: ActivityItem;
+  info: CallInfo;
 }
 
 interface TurnRec {
@@ -146,6 +156,8 @@ interface CatIndex {
   recs: Set<Rec>;
   intChars: number;
   fractional: number;
+  /** Chars per group, split into the part that the last allocation anchored and the part made since. */
+  groups: Map<GroupId, { anchored: number; free: number }>;
 }
 
 /**
@@ -176,6 +188,10 @@ interface Lines {
   alloc: Map<CategoryId, Alloc>;
   /** Ticks at each index entry and each allocation: a block is anchored when it entered before its category's last allocation. */
   clock: number;
+  /** The last call that started, for hooks (they carry no call id). */
+  lastCall?: CallRec;
+  /** Hook blocks that wait for the next call of the turn: a hook that runs before a tool. */
+  waitingHooks: Rec[];
 }
 
 export interface LedgerState {
@@ -221,7 +237,7 @@ export interface LedgerState {
   startup: StartupSnapshot | null;
 }
 
-const emptyLines = (): Lines => ({ recs: new Map(), calls: new Map(), skipped: new Set(), inWin: new Map(), steering: new Set(), pendingCalls: new Set(), alloc: new Map(), clock: 0 });
+const emptyLines = (): Lines => ({ recs: new Map(), calls: new Map(), skipped: new Set(), inWin: new Map(), steering: new Set(), pendingCalls: new Set(), alloc: new Map(), clock: 0, waitingHooks: [] });
 
 export function emptyDiagnostics(): Diagnostics {
   return { lines: 0, malformedLines: 0, unknownTypes: {}, missingFields: {}, eventTypes: {} };
@@ -308,7 +324,7 @@ function refOf(ev: Event): Rec["ref"] {
   return { file: fileKey(ev), byteOffset: ev.pos.offset, byteLength: ev.pos.length };
 }
 
-function newRec(st: LedgerState, ev: Event, def: BlockTypeDef, chars: number, title: string, opts: { id?: string; turn?: boolean } = {}): Rec {
+function newRec(st: LedgerState, ev: Event, def: BlockTypeDef, chars: number, title: string, opts: { id?: string; turn?: boolean; startup?: boolean } = {}): Rec {
   const r: Rec = {
     id: opts.id ?? blockId(ev),
     type: def.id,
@@ -329,6 +345,9 @@ function newRec(st: LedgerState, ev: Event, def: BlockTypeDef, chars: number, ti
     const t = currentTurn(st);
     if (t) r.requestIndex = t.usageLines + 1;
   }
+  // Each request ends with a usage point, so a new block belongs to the request after the last point.
+  // An always-on block that is there before the first point loaded at startup.
+  if (!ev.subExecutionId) r.request = opts.startup || (opts.turn === false && st.usage.length === 0) ? 0 : st.usage.length + 1;
   return r;
 }
 
@@ -342,16 +361,26 @@ function linesOf(st: LedgerState, ev: Event): Lines {
   return l;
 }
 
+function groupChars(idx: CatIndex, g: GroupId): { anchored: number; free: number } {
+  let c = idx.groups.get(g);
+  if (!c) {
+    c = { anchored: 0, free: 0 };
+    idx.groups.set(g, c);
+  }
+  return c;
+}
+
 // The index holds every in-window block except unattributed ones, which allocate() manages itself.
 function enter(lines: Lines, r: Rec): void {
   if (r.id.startsWith("unattributed:")) return;
   let idx = lines.inWin.get(r.category);
   if (!idx) {
-    idx = { recs: new Set(), intChars: 0, fractional: 0 };
+    idx = { recs: new Set(), intChars: 0, fractional: 0, groups: new Map() };
     lines.inWin.set(r.category, idx);
   }
   idx.recs.add(r);
   r.entered = ++lines.clock;
+  groupChars(idx, r.group).free += r.chars;
   if (Number.isInteger(r.chars)) idx.intChars += r.chars;
   else idx.fractional += 1;
 }
@@ -359,6 +388,10 @@ function enter(lines: Lines, r: Rec): void {
 function leave(lines: Lines, r: Rec): void {
   const idx = lines.inWin.get(r.category);
   if (!idx?.recs.delete(r)) return;
+  const al = lines.alloc.get(r.category);
+  const part = groupChars(idx, r.group);
+  if (al && r.entered !== undefined && r.entered <= al.at) part.anchored -= r.chars;
+  else part.free -= r.chars;
   if (Number.isInteger(r.chars)) idx.intChars -= r.chars;
   else idx.fractional -= 1;
 }
@@ -480,10 +513,67 @@ function allocate(st: LedgerState, cats: Iterable<CategoryId>): void {
     const denom = Math.max(R, F);
     // Every in-window block of c is anchored by this allocation; anchorOf reads it.
     st.main.alloc.set(c, { at: ++st.main.clock, denom, K, sole: n === 1 && !ua });
+    for (const g of st.main.inWin.get(c)?.groups.values() ?? []) {
+      g.anchored += g.free;
+      g.free = 0;
+    }
     if (ua) ua.a = denom > 0 ? (ua.chars / denom) * K : 0;
     if (F > R) st.overCounted.add(c);
     else st.overCounted.delete(c);
   }
+}
+
+export const emptyGroups = (): GroupTokens => ({ "always-on": 0, "on-demand": 0, conversation: 0, "tool-io": 0, other: 0 });
+
+/**
+ * Tokens per group right after a usage point or a breakdown: what `view()` would add up to, without
+ * a pass over the blocks (O(categories), D-105). No block is fresh then (contract section 8.2). Sums
+ * go through the estimator as one number, which is exact for an estimator that is linear in chars.
+ */
+function groupTokens(st: LedgerState): GroupTokens {
+  const lines = st.main;
+  const out = emptyGroups();
+  const free = emptyGroups();
+  const groups = Object.keys(out) as GroupId[];
+  const ratio = st.B ? st.B.r : DEFAULT_RATIO;
+  for (const [c, idx] of lines.inWin) {
+    const al = lines.alloc.get(c);
+    for (const [g, chars] of idx.groups) {
+      if (al && al.denom > 0) out[g] += (chars.anchored / al.denom) * al.K;
+      free[g] += chars.free;
+    }
+  }
+  for (const c of CATEGORY_IDS) {
+    const ua = lines.recs.get(`unattributed:${c}`);
+    if (ua?.inWindow) out[ua.group] += ua.a ?? 0;
+  }
+  let P = 0;
+  for (const g of groups) {
+    free[g] = Math.max(0, st.estimator.estimate(free[g], { ratio, model: st.session.model }));
+    P += free[g];
+  }
+  if (st.U === null) {
+    for (const g of groups) out[g] += free[g];
+    return out;
+  }
+  const T = (st.U / 100) * st.S;
+  if (!st.B) {
+    for (const g of groups) out[g] = P > T && P > 0 ? (free[g] * T) / P : free[g];
+    out["always-on"] += Math.max(0, T - P);
+    return out;
+  }
+  const A = groups.reduce((s, g) => s + out[g], 0);
+  if (T >= A) {
+    if (P > 0) for (const g of groups) out[g] += (free[g] * (T - A)) / P;
+    else if (T - A > EPS) out.conversation += T - A;
+    return out;
+  }
+  const AO = out["always-on"];
+  for (const g of groups) {
+    if (g === "always-on") out[g] = T >= AO ? AO : T;
+    else out[g] = T >= AO && A > AO ? (out[g] * (T - AO)) / (A - AO) : 0;
+  }
+  return out;
 }
 
 function upsertCategoryBlock(st: LedgerState, cat: CategoryId, chars: number, line: number, meta: Record<string, number>): void {
@@ -493,7 +583,7 @@ function upsertCategoryBlock(st: LedgerState, cat: CategoryId, chars: number, li
   if (!r) {
     if (chars <= 0) return;
     const def = typeDef(st, spec.type);
-    r = { id: spec.id, type: def.id, group: def.group, category: cat, title: def.label, chars, charsProv: "reported", inWindow: true, line, file: "m", meta: {} };
+    r = { id: spec.id, type: def.id, group: def.group, category: cat, title: def.label, chars, charsProv: "reported", inWindow: true, line, file: "m", meta: {}, request: 0 };
     put(st.main, r);
   }
   setChars(st.main, r, Math.max(0, chars));
@@ -545,6 +635,9 @@ function applyBreakdown(st: LedgerState, b: Breakdown, ev: Event): void {
   }));
   const t = currentTurn(st) ?? st.turns[st.cur - 1];
   if (t) t.lastU = b.usagePercentage as number;
+  // The breakdown splits the figure of the last usage point, so that point gets the better split.
+  const point = st.usage.at(-1);
+  if (point && point.turnIndex === turnFor(st) && !point.placeholder) point.groups = groupTokens(st);
 }
 
 // ---------- the startup budget (FR-11) ----------
@@ -578,14 +671,27 @@ function captureStartup(st: LedgerState, ev: Event): void {
 
 // ---------- the reducer ----------
 
-function lineBlockForSteering(st: LedgerState, lines: Lines, ev: Event, d: { id: string; displayName: string; scope: string; chars: number | null }): void {
+function lineBlockForSteering(st: LedgerState, lines: Lines, ev: Event, d: { id: string; displayName: string; scope: string; chars: number | null; hash?: string }): void {
   if (d.chars === null) return;
   const id = `steering:${d.id}`;
   if (lines.recs.has(id)) return;
   const def = classify(st, { event: "steering_doc", scope: d.scope }, d.scope === "workspace" ? "steering.workspace" : "steering.global");
   const r = newRec(st, ev, def, d.chars, d.displayName, { id, turn: false });
   r.meta.docId = d.id;
+  if (d.hash) r.hash = d.hash;
   put(lines, r);
+}
+
+/**
+ * Link a hook run to the nearest tool call of its turn. Kiro CLI records no such link, so the UI
+ * labels it as inferred (D-106). A hook that names a trigger outside tool use gets no link.
+ */
+function linkHook(lines: Lines, r: Rec, trigger: string | undefined): void {
+  if (trigger) r.meta.trigger = trigger;
+  if (trigger && !/ToolUse$/i.test(trigger)) return;
+  const last = lines.lastCall && lines.lastCall.turn === (r.turnIndex ?? 0) ? lines.lastCall : undefined;
+  if (last && !(trigger && /^pre/i.test(trigger) && last.status !== "pending")) r.meta.causedBy = last.blockId;
+  else lines.waitingHooks.push(r);
 }
 
 export function reduce(st: LedgerState, ev: Event): LedgerState {
@@ -612,6 +718,7 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
         const t: TurnRec = { index: st.cur, credits: null, requests: -1, usageLines: 0, approvalWaitMs: 0, lastU: null, ended: false };
         if (ev.pos.timestamp) t.startedAt = ev.pos.timestamp;
         st.turns.push(t);
+        st.main.waitingHooks = [];
       }
       trackAgent(st, ev, ev.agentMode);
       const def = classify(st, { event: "user", synthetic: ev.synthetic, images: ev.images }, ev.synthetic ? "user.synthetic" : "user.prompt");
@@ -647,7 +754,16 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
       r.meta.tool = tool;
       if (server) r.meta.server = server;
       if (pre.reason) r.meta.reason = pre.reason;
-      const call: CallRec = { blockId: r.id, status: pre.status, tool, toolName: ev.toolName, turn: r.turnIndex ?? 0 };
+      const info: CallInfo = { id: r.id, tool, target: ev.summary };
+      if (server) info.server = server;
+      if (pre.reason) info.reason = pre.reason;
+      if (ev.loads) info.loads = ev.loads;
+      r.call = info;
+      if (ev.hash) r.hash = ev.hash;
+      for (const h of lines.waitingHooks) h.meta.causedBy = r.id;
+      lines.waitingHooks = [];
+      const call: CallRec = { blockId: r.id, status: pre.status, tool, toolName: ev.toolName, turn: r.turnIndex ?? 0, info };
+      lines.lastCall = call;
       if (pre.reason) call.reason = pre.reason;
       if (server) call.server = server;
       if (ev.skill) call.skill = ev.skill.name;
@@ -673,6 +789,8 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
       const title = skillLoad ? `Skill: ${call?.skill}` : `${tool} result`;
       const r = put(lines, newRec(st, ev, def, ev.chars, title));
       r.status = out.status;
+      if (call) r.call = call.info;
+      if (ev.hash) r.hash = ev.hash;
       r.meta.tool = tool;
       if (call?.server) r.meta.server = call.server;
       if (skillLoad && call?.skill !== undefined) r.meta.skill = call.skill;
@@ -685,13 +803,17 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
       if (call) {
         call.status = out.status;
         syncPending(lines, call);
-        if (out.reason) call.reason = out.reason;
+        if (out.reason) {
+          call.reason = out.reason;
+          call.info.reason = out.reason;
+        }
         const cb = lines.recs.get(call.blockId);
         if (cb) {
           cb.status = out.status;
           if (out.reason) cb.meta.reason = out.reason;
         }
         if (call.activity) call.activity.status = out.status;
+        if (skillLoad && call.skill !== undefined) call.info.skill = call.skill;
         if (skillLoad) activity(st, ev, { kind: "skill", name: call.skill ?? "", blockId: r.id });
       }
       break;
@@ -723,13 +845,14 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
         st.mainAtPoint = st.credits.main;
         st.splitSincePoint = false;
       }
-      const point: UsagePoint = { line: ev.pos.line, turnIndex: turnFor(st), usagePercentage: ev.usagePercentage, placeholder: false, credits };
+      const point: UsagePoint = { line: ev.pos.line, turnIndex: turnFor(st), usagePercentage: ev.usagePercentage, placeholder: false, credits, groups: emptyGroups() };
       if (ev.pos.timestamp) point.timestamp = ev.pos.timestamp;
       if (st.placeholderArmed) {
         st.placeholderArmed = false;
         if (ev.usagePercentage === 20) {
           point.usagePercentage = null;
           point.placeholder = true;
+          point.groups = groupTokens(st);
           st.usage.push(point);
           break;
         }
@@ -739,6 +862,7 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
       st.seqU = ev.pos.line;
       if (ev.pos.timestamp) st.anchorTs = ev.pos.timestamp;
       if (!st.B) st.alwaysOnPlaceholder = true;
+      point.groups = groupTokens(st);
       if (t) t.lastU = ev.usagePercentage;
       break;
     }
@@ -804,6 +928,9 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
       const def = classify(st, { event: "hook", name: ev.name }, "hook");
       const r = put(lines, newRec(st, ev, def, 0, `Hook: ${ev.name}`));
       r.meta.hook = ev.name;
+      if (ev.actionType) r.meta.actionType = ev.actionType;
+      if (ev.status) r.meta.hookStatus = ev.status;
+      linkHook(lines, r, hookTrigger(ev.name));
       const a: Omit<ActivityItem, "id" | "line" | "turnIndex"> = { kind: "hook", name: ev.name, blockId: r.id };
       if (ev.status) a.status = ev.status;
       activity(st, ev, a);
@@ -813,6 +940,8 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
     case "session_start": {
       if (child) break;
       st.sessionStarts += 1;
+      // The first one describes what was there from the start; a later one follows an agent change.
+      const startup = st.sessionStarts === 1;
       const listed = new Set<string>();
       const instructions = Math.max(
         0,
@@ -821,7 +950,7 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
       const sysDef = typeDef(st, "system.instructions");
       let sys = st.main.recs.get("kiroInstructions:system");
       if (!sys) {
-        sys = newRec(st, ev, sysDef, instructions, sysDef.label, { id: "kiroInstructions:system", turn: false });
+        sys = newRec(st, ev, sysDef, instructions, sysDef.label, { id: "kiroInstructions:system", turn: false, startup });
         put(st.main, sys);
       }
       setChars(st.main, sys, instructions);
@@ -835,9 +964,11 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
         const existing = st.main.recs.get(id);
         if (existing) {
           setChars(st.main, existing, d.chars);
+          if (d.hash) existing.hash = d.hash;
         } else {
-          const r = newRec(st, ev, def, d.chars, d.displayName, { id, turn: false });
+          const r = newRec(st, ev, def, d.chars, d.displayName, { id, turn: false, startup });
           r.meta.docId = d.id;
+          if (d.hash) r.hash = d.hash;
           put(st.main, r);
         }
       }
@@ -850,7 +981,7 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
           setChars(st.main, existing, f.chars);
           existing.charsProv = "reported";
         } else {
-          const r = newRec(st, ev, fileDef, f.chars, f.name, { id, turn: false });
+          const r = newRec(st, ev, fileDef, f.chars, f.name, { id, turn: false, startup });
           r.charsProv = "reported";
           r.meta.uri = f.uri;
           put(st.main, r);
@@ -962,6 +1093,7 @@ export interface LedgerView {
   children: Record<string, Block[]>;
   diagnostics: Diagnostics;
   startup: StartupSnapshot | null;
+  consumers: ConsumerTotals;
 }
 
 function toBlock(r: Rec, tokens: number, S: number, used: number, tokensProv: Provenance, scope: Block["scope"]): Block {
@@ -983,8 +1115,11 @@ function toBlock(r: Rec, tokens: number, S: number, used: number, tokensProv: Pr
   if (r.status !== undefined) b.status = r.status;
   if (r.turnIndex !== undefined) b.turnIndex = r.turnIndex;
   if (r.requestIndex !== undefined) b.requestIndex = r.requestIndex;
+  if (r.request !== undefined && scope === "main") b.request = r.request;
   if (r.timestamp !== undefined) b.timestamp = r.timestamp;
   if (r.ref) b.ref = { ...r.ref };
+  if (r.call) b.call = { ...r.call };
+  if (r.hash) b.hash = r.hash;
   return b;
 }
 
@@ -1065,6 +1200,9 @@ export function view(st: LedgerState): LedgerView {
     blocks.push(toBlock(r, tokens, S, used, prov, "main"));
   }
 
+  const groups = emptyGroups();
+  for (const b of blocks) if (b.inWindow) groups[b.group] += b.tokens;
+
   // categories
   const cats: CategoryState[] = CATEGORY_IDS.map((id) => {
     const mine = blocks.filter((b) => b.inWindow && b.category === id);
@@ -1090,6 +1228,7 @@ export function view(st: LedgerState): LedgerView {
     anchorAgeMs: Number.isFinite(anchorAge) ? anchorAge : 0,
     epoch: st.epoch,
     hasBreakdown: st.B !== null,
+    groups,
     categories: cats,
     residuals: st.residuals.map((r) => ({ ...r })),
   };
@@ -1170,10 +1309,11 @@ export function view(st: LedgerState): LedgerView {
     turns,
     credits: st.credits ? { ...st.credits } : null,
     markers: st.markers.map((m) => ({ ...m })),
-    usage: st.usage.map((u) => ({ ...u })),
+    usage: st.usage.map((u) => ({ ...u, groups: { ...u.groups } })),
     activity: st.activity.map((a) => ({ ...a })),
     subLedgers,
     children,
+    consumers: consumerTotals(blocks, { sizeTokens: S }),
     startup: st.startup ? { ...st.startup, blocks: st.startup.blocks.map((b) => ({ ...b, meta: { ...b.meta } })) } : null,
     diagnostics: {
       lines: st.diag.lines,

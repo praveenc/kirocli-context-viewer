@@ -9,7 +9,8 @@ import { ManifestWatcher } from "../core/manifest/watch.js";
 import { listSessions } from "../core/store/discovery.js";
 import { nodeFs, type FsPort } from "../core/store/fsport.js";
 import { SESSION_ID_RE, SUB_ID_RE } from "../core/store/ids.js";
-import { readContent, readSpill } from "./content.js";
+import { listComponents, readComponent } from "./components.js";
+import { readContent, readSpill, type LineSelection } from "./content.js";
 import { BIND_ADDRESS, checkRequest, revealAllowed, send, sendError } from "./guards.js";
 import { PreviewCache } from "./preview-cache.js";
 import { openStream, Registry } from "./registry.js";
@@ -52,6 +53,15 @@ function decode(s: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** `?lines=start` is the first look at a long text; `?lines=100-200` is a range. Null when it is neither. */
+function lineSelection(params: URLSearchParams): LineSelection | null {
+  const v = params.get("lines");
+  if (v === null) return {};
+  if (v === "start") return { look: true };
+  const m = /^(\d{1,9})-(\d{1,9})$/.exec(v);
+  return m && Number(m[1]) < Number(m[2]) ? { range: { from: Number(m[1]), to: Number(m[2]) } } : null;
 }
 
 export function createApp(o: AppOptions): App {
@@ -128,15 +138,38 @@ export function createApp(o: AppOptions): App {
           sendError(res, 403, "reveal needs the X-KCV-Reveal: 1 header on a same-origin request");
           return "/api/sessions/:id/blocks/:block";
         }
+        const lines = lineSelection(params);
+        if (!lines) {
+          sendError(res, 400, "lines must be start or <from>-<to>");
+          return "/api/sessions/:id/blocks/:block";
+        }
         void f.start().then(() => {
           const v = f.currentView();
           const b = blockId ? (v.blocks.find((x) => x.id === blockId) ?? Object.values(v.children).flat().find((x) => x.id === blockId)) : undefined;
           if (!b) return sendError(res, 404, "no such block");
-          const r = readContent(f.entry, b, { reveal, fs, sessionId: id });
+          const r = readContent(f.entry, b, { reveal, fs, sessionId: id, ...lines });
           if (r.ok) send(res, 200, r.body);
           else sendError(res, r.status, r.reason);
         });
         return "/api/sessions/:id/blocks/:block";
+      }
+      if (parts[4] === "components" && parts.length === 5) {
+        void f.start().then(() => send(res, 200, { components: listComponents(f.currentView()) }));
+        return "/api/sessions/:id/components";
+      }
+      if (parts[4] === "components" && parts.length === 6) {
+        const componentId = decode(parts[5] ?? "");
+        const reveal = params.get("reveal") === "1";
+        if (reveal && !revealAllowed(req, port)) {
+          sendError(res, 403, "reveal needs the X-KCV-Reveal: 1 header on a same-origin request");
+          return "/api/sessions/:id/components/:component";
+        }
+        void f.start().then(() => {
+          const c = componentId ? readComponent(f.entry, f.currentView(), componentId, { reveal, fs, sessionId: id }) : null;
+          if (c) send(res, 200, c);
+          else sendError(res, 404, "no such component");
+        });
+        return "/api/sessions/:id/components/:component";
       }
       if (parts[4] === "preview" && parts.length === 5) {
         const all = listSessions(o.kiroHome, { fs });
@@ -157,7 +190,7 @@ export function createApp(o: AppOptions): App {
           sendError(res, 404, "no such tool output");
           return "/api/sessions/:id/spill/:name";
         }
-        const r = readSpill(f.entry, name, { reveal, fs });
+        const r = readSpill(f.entry, name, { reveal, fs, ...(lineSelection(params) ?? {}) });
         if (r.ok) send(res, 200, r.body);
         else sendError(res, r.status, r.reason);
         return "/api/sessions/:id/spill/:name";

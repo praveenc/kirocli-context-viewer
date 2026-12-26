@@ -19,6 +19,7 @@ export interface SteeringDoc {
   scope: "global" | "workspace";
   /** null when the document arrived as a URI only, or without content. */
   chars: number | null;
+  hash?: string;
 }
 
 export interface AgentFile {
@@ -65,6 +66,9 @@ export type EventBody =
       mcpToolId?: string;
       skill?: { name: string; uri?: string };
       policyDenial?: PolicyDenial;
+      /** Tool ids ("server::tool") that this call loads. */
+      loads?: string[];
+      hash?: string;
       agentMode?: string;
     }
   | {
@@ -79,6 +83,7 @@ export type EventBody =
       spillName?: string;
       durationMs?: number;
       images: number;
+      hash?: string;
       agentMode?: string;
     }
   | { kind: "pending_interaction"; callId: string; interactionType: string }
@@ -91,7 +96,7 @@ export type EventBody =
   | { kind: "session_event"; category?: string }
   | { kind: "usage_summary"; credits: number | null; requests: number; elapsedMs?: number; status?: string; breakdown?: Breakdown }
   | { kind: "steering_inclusion"; docs: SteeringDoc[] }
-  | { kind: "hook"; name: string; status?: string }
+  | { kind: "hook"; name: string; status?: string; actionType?: string }
   | {
       kind: "session_start";
       contentChars: number;

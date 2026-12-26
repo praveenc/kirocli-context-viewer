@@ -121,13 +121,13 @@
   },
   {
     "id": "AC-21",
-    "text": "Largest consumers shows 5, then 20, in the right order",
+    "text": "Largest consumers shows 8, then all, in the right order",
     "check": "End-to-end",
     "milestone": "M4"
   },
   {
     "id": "AC-22",
-    "text": "Drill-down shows content, percentages and provenance, and renders 256 KB of JSON in 100 ms or less at p95 (130 ms or less on the GitHub Actions runner)",
+    "text": "The inspector shows content, percentages and provenance, and renders 256 KB of JSON in 100 ms or less at p95 (130 ms or less on the GitHub Actions runner)",
     "check": "End-to-end, Bench",
     "milestone": "M4"
   },

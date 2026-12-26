@@ -1,5 +1,6 @@
 // kiro-cli 3.x line decoding. This module and session.ts are the only places that know the
 // field names of the V3 store (spec C-5). Everything downstream reads normalized Events.
+import { contentHash } from "../hash.js";
 import { redactTitle } from "../redact/index.js";
 import type { AgentFile, Breakdown, BreakdownCategory, Decoded, Event, EventBody, LinePos, PolicyDenial, SteeringDoc } from "./events.js";
 import { normModel } from "./session.js";
@@ -55,7 +56,7 @@ export const READ_KEYS: Record<string, readonly string[]> = {
   user: ["type", "content", "images", "documents", "source", "_meta", "executionId", "subExecutionId", ...KIRO_META_READ],
   turn_start: ["type", "executionId", "turnId"],
   steering_inclusion: ["type", "documents", "executionId", "subExecutionId"],
-  ContextualHookInvoked: ["type", "name", "status", "executionId", "subExecutionId"],
+  ContextualHookInvoked: ["type", "name", "status", "hookActionType", "executionId", "subExecutionId"],
   assistant: ["type", "operationType", "content", "reasoningModelId", "responseMessageId", "_meta", "executionId", "subExecutionId", ...KIRO_META_READ],
   tool_call: ["type", "toolCallId", "toolName", "args", "status", "title", "_meta", "executionId", "subExecutionId", ...KIRO_META_READ],
   pending_interaction: ["type", "toolCallId", "interactionType", "executionId", "subExecutionId"],
@@ -125,6 +126,8 @@ function argSummary(args: unknown): string {
   if (!isObj(args)) return typeof args === "string" ? args : "";
   let a: Obj = args;
   if (isObj(a.arguments)) a = a.arguments;
+  // A file tool can carry a subcommand next to its path ("create"): the path says more.
+  if (typeof a.command === "string" && typeof a.path === "string" && a.path) return a.path;
   for (const k of ["command", "path", "pattern", "query", "url", "tool_id", "name"]) {
     const v = a[k];
     if (typeof v === "string" && v) return v;
@@ -135,6 +138,17 @@ function argSummary(args: unknown): string {
     if (typeof v === "string" && v) return v;
   }
   return "";
+}
+
+const TOOL_ID = /^[\w.-]{1,80}::[\w./-]{1,120}$/;
+const LOAD_TOOLS = new Set(["tool_load", "load_resource"]);
+
+/** The tool ids that a tool-loading call names in its arguments, at the top level or in a list. */
+function loadedToolIds(toolName: string, args: unknown): string[] {
+  if (!LOAD_TOOLS.has(toolName) || !isObj(args)) return [];
+  const out = new Set<string>();
+  for (const v of Object.values(args).flat()) if (typeof v === "string" && TOOL_ID.test(v)) out.add(v);
+  return [...out];
 }
 
 function firstLine(s: string): string {
@@ -152,12 +166,14 @@ function steeringDocs(list: unknown): SteeringDoc[] {
     } else if (isObj(d)) {
       const id = str(d.id) ?? str(d.displayName) ?? "";
       const content = str(d.content);
-      out.push({
+      const doc: SteeringDoc = {
         id,
         displayName: str(d.displayName) ?? id,
         scope: d.scope === "workspace" ? "workspace" : "global",
         chars: content === undefined ? null : content.length,
-      });
+      };
+      if (content) doc.hash = contentHash(content);
+      out.push(doc);
     }
   }
   return out;
@@ -250,12 +266,14 @@ function decodePayload(type: string, p: Obj, missing: string[]): EventBody {
     case "tool_call": {
       const toolName = str(p.toolName) ?? "";
       const args = p.args;
+      const argsText = ser(args);
+      const loads = loadedToolIds(toolName, args);
       const body: EventBody = {
         kind: "tool_call",
         callId: str(p.toolCallId) ?? "",
         toolName,
-        argsChars: ser(args).length,
-        summary: redactTitle(firstLine(argSummary(args)), 200),
+        argsChars: argsText.length,
+        summary: redactTitle(firstLine(argSummary(args) || loads.join(", ")), 200),
       };
       const status = str(p.status);
       if (status) body.status = status;
@@ -273,6 +291,8 @@ function decodePayload(type: string, p: Obj, missing: string[]): EventBody {
       }
       const pd = policyDenial(k.policyDenial);
       if (pd) body.policyDenial = pd;
+      if (loads.length) body.loads = loads;
+      body.hash = contentHash(argsText);
       if (agentMode) body.agentMode = agentMode;
       return body;
     }
@@ -295,6 +315,7 @@ function decodePayload(type: string, p: Obj, missing: string[]): EventBody {
       if (spill) body.spillName = spill[1]!;
       const d = num(p.durationMs);
       if (d !== undefined) body.durationMs = d;
+      if (text) body.hash = contentHash(text);
       if (agentMode) body.agentMode = agentMode;
       return body;
     }
@@ -350,8 +371,12 @@ function decodePayload(type: string, p: Obj, missing: string[]): EventBody {
     case "steering_inclusion":
       return { kind: "steering_inclusion", docs: steeringDocs(p.documents) };
     case "ContextualHookInvoked": {
+      const body: EventBody = { kind: "hook", name: str(p.name) ?? "" };
       const s = str(p.status);
-      return s ? { kind: "hook", name: str(p.name) ?? "", status: s } : { kind: "hook", name: str(p.name) ?? "" };
+      if (s) body.status = s;
+      const at = str(p.hookActionType);
+      if (at) body.actionType = at;
+      return body;
     }
     case "session_start": {
       const c = isObj(p.composition) ? p.composition : {};

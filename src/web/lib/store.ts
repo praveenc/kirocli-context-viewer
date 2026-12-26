@@ -2,14 +2,18 @@
 // Stream events are queued and applied once per animation frame (T4.1).
 import { useSyncExternalStore } from "react";
 import { EMPTY_BROWSE, type BrowseFilters } from "./sessions.js";
+import { isBad } from "../../core/ledger/consumers.js";
 import { setNumberStyle, type NumberStyle } from "./format.js";
 import type {
   ActivityItem,
   Block,
   BlockTypeDef,
+  ConsumerMode,
+  ConsumerTotals,
   Credits,
   Delta,
   Diagnostics,
+  GroupId,
   Manifest,
   Marker,
   SessionHeader,
@@ -36,7 +40,18 @@ export interface Filters {
 
 export const EMPTY_FILTERS: Filters = { types: [], groups: [], statuses: [], turns: [], scopes: [], text: "", showEvicted: false };
 
-interface SessionData {
+/** What the ranked list and the chart are narrowed to. */
+export type Selection = { k: "group"; id: GroupId } | { k: "turn"; turn: number } | { k: "failed"; tool?: string };
+
+export type DrawerTab = "startup" | "activity" | "blocks" | "turns" | "about";
+
+/** One row of the ranked list. */
+export interface RowRef {
+  mode: ConsumerMode;
+  id: string;
+}
+
+export interface SessionData {
   id: string;
   header: SessionHeader;
   window: WindowState;
@@ -51,6 +66,7 @@ interface SessionData {
   subLedgers: SubLedgerSummary[];
   diagnostics: Diagnostics;
   startup: StartupSnapshot | null;
+  consumers: ConsumerTotals;
   manifestVersion: string;
   seq: number;
   /** performance.now() of the last applied delta that changed blocks. */
@@ -71,7 +87,16 @@ interface State {
   /** Viewer version and the kiro-cli version it was checked against, from /api/manifest. */
   viewerVersion?: string;
   checkedKiroCli?: string;
+  /** The open block, from the route. */
   selectedId?: string;
+  /** The open row of the ranked list, from the route. */
+  selectedRow?: RowRef;
+  /** The filter of the ranked list and the chart. */
+  sel?: Selection;
+  /** How the ranked list groups the blocks. */
+  mode: ConsumerMode;
+  /** The open tab of the details drawer. */
+  drawer?: DrawerTab;
   /** Open sub-agent run, by subExecutionId. */
   subId?: string;
   /** The open sub-agent run's own ledger, from its stream (FR-14). */
@@ -91,6 +116,7 @@ let state: State = {
   stream: "idle",
   lastEventAt: 0,
   types: new Map(),
+  mode: "item",
   filters: EMPTY_FILTERS,
   pickerOpen: false,
   browse: EMPTY_BROWSE,
@@ -168,6 +194,7 @@ function fromSnapshot(s: Snapshot): SessionData {
     subLedgers: s.subLedgers,
     diagnostics: s.diagnostics,
     startup: s.startup ?? null,
+    consumers: s.consumers,
     manifestVersion: s.manifestVersion,
     seq: s.seq,
     lastChangeAt: performance.now(),
@@ -209,6 +236,7 @@ function applyDelta(d: SessionData, delta: Delta): SessionData {
   if (delta.markers) next.markers = delta.markers;
   if (delta.diagnostics) next.diagnostics = delta.diagnostics;
   if (delta.startup !== undefined) next.startup = delta.startup;
+  if (delta.consumers) next.consumers = delta.consumers;
   next.turns = mergeBy(d.turns, delta.turns, (t) => t.index);
   next.activity = mergeBy(d.activity, delta.activity, (a) => a.id);
   next.usage = mergeBy(d.usage, delta.usage, (u) => u.line).sort((a, b) => a.line - b.line);
@@ -264,6 +292,14 @@ function flushQueue(): void {
 
 function scopeKey(b: Block): string {
   return b.scope === "main" ? "main" : b.scope.subExecutionId;
+}
+
+/** Does a block pass the filter of the ranked list? */
+export function inSelection(b: Block, sel: Selection | undefined): boolean {
+  if (!sel) return true;
+  if (sel.k === "group") return b.group === sel.id;
+  if (sel.k === "turn") return b.turnIndex === sel.turn;
+  return isBad(b) && (sel.tool === undefined || b.call?.tool === sel.tool);
 }
 
 /** Apply the filters. Totals elsewhere use the unfiltered list (AC-20). */

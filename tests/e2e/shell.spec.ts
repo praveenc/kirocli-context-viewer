@@ -4,6 +4,7 @@ test("AC-19 the live view shows a new block after an append with no reload", asy
   const w = kcv.writer("f02-tools");
   for (let i = 0; i < 6; i++) await w.next();
   await kcv.open(page, w.sessionId);
+  await kcv.details(page, "blocks");
   const rows = page.locator(".row[data-block]");
   const before = await rows.count();
   let navigations = 0;

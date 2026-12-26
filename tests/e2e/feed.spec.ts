@@ -16,6 +16,7 @@ const startsWith = (v: string) => new RegExp("^" + v.replace(/[.*+?^${}()|[\]\\]
 
 test("AC-27 the startup budget lists every always-on block of the golden session with the right sizes", async ({ page, kcv }) => {
   await kcv.open(page, kcv.id("f01-single-turn"));
+  await kcv.details(page, "startup");
   const want = endBlocks("f01-single-turn")
     .filter((b) => b.group === "always-on" && b.inWindow && b.scope === "main")
     .sort((a, b) => b.tokens - a.tokens);
@@ -41,6 +42,7 @@ test("AC-27 the startup budget lists every always-on block of the golden session
 
 test("AC-27 a first-turn session shows a labeled preview from an earlier session", async ({ page, kcv }) => {
   await kcv.open(page, kcv.id("f06-first-turn"));
+  await kcv.details(page, "startup");
   const preview = page.getByTestId("startup-preview");
   await expect(preview).toBeVisible();
   await expect(preview.getByRole("heading", { name: "Preview from an earlier session (estimated)" })).toBeVisible();
@@ -68,6 +70,7 @@ async function feedRows(page: import("@playwright/test").Page): Promise<string[]
 
 test("AC-29 the activity feed shows pass, fail and denied tool calls, a skill load, a steering inclusion and a sub-agent run for the golden session", async ({ page, kcv }) => {
   await kcv.open(page, kcv.id("f02-tools"));
+  await kcv.details(page, "activity");
   const g2 = golden("f02-tools").activity;
   await expect(page.getByTestId("activity-item")).toHaveCount(g2.length);
   // newest first
@@ -83,12 +86,17 @@ test("AC-29 the activity feed shows pass, fail and denied tool calls, a skill lo
   await expect(page.locator(`[data-testid="activity-item"][data-kind="tool"][data-status="missing"] .badge`).first()).toHaveText("no result");
   await expect(page.locator(`[data-testid="activity-item"][data-kind="skill"]`)).toContainText("release-notes");
   await expect(page.locator(`[data-testid="activity-item"][data-kind="steering"]`)).toContainText("conventions.md");
-  // clicking an item with a block shows it in the drill-down route
+  // clicking an item opens it in the inspector: a skill as a component, a call as a block
   await page.locator(`[data-testid="activity-item"][data-kind="skill"] button.fd-main`).click();
+  await expect(page).toHaveURL(/#\/s\/sess_[^/]+\/c\/item\/skill/);
+  await expect(page.getByTestId("inspector")).toContainText("release-notes");
+  await kcv.details(page, "activity");
+  await page.locator(`[data-testid="activity-item"][data-kind="tool"] button.fd-main`).first().click();
   await expect(page).toHaveURL(/#\/s\/sess_[^/]+\/b\//);
 
   await page.goto("about:blank");
   await kcv.open(page, kcv.id("f03-subagent"));
+  await kcv.details(page, "activity");
   const g3 = golden("f03-subagent").activity;
   expect((await feedRows(page)).reverse()).toEqual(g3.map(toWant));
   await expect(page.locator(`[data-testid="activity-item"][data-kind="subagent_start"]`)).toHaveCount(2);
@@ -97,6 +105,7 @@ test("AC-29 the activity feed shows pass, fail and denied tool calls, a skill lo
 
 test("AC-10 ui the timeline shows the compaction and the placeholder 20", async ({ page, kcv }) => {
   await kcv.open(page, kcv.id("f04-compaction"));
+  await kcv.details(page, "turns");
   const g = golden("f04-compaction");
   const timeline = page.getByTestId("timeline");
   await expect(timeline).toBeVisible();
@@ -119,6 +128,7 @@ test("AC-10 ui the timeline shows the compaction and the placeholder 20", async 
 
 test("AC-11 ui a sub-agent run opens its own ledger with no window gauge", async ({ page, kcv }) => {
   await kcv.open(page, kcv.id("f03-subagent"));
+  await kcv.details(page, "activity");
   const g = golden("f03-subagent");
   const credits = g.credits!;
   for (const [subId, ledger] of Object.entries(g.subLedgers)) {
@@ -145,13 +155,18 @@ test("AC-11 ui a sub-agent run opens its own ledger with no window gauge", async
     await expect(page.getByTestId("subagent-note")).toContainText("no context figure and no credits");
     await expect(page.getByTestId("subagent-note")).toContainText(fmtCredits(credits.delegated));
     await expect(page.getByTestId("subagent-model")).not.toHaveText("unknown");
-    // a child row shows in the drill-down
+    // a child row opens in the inspector, and the run steps aside until it closes
     const first = ledger.blocks[0]!;
     await view.locator(`[data-testid="subagent-row"][data-block="${first.id}"] button`).click();
     await expect(page).toHaveURL(new RegExp(`#/s/${kcv.id("f03-subagent")}/b/`));
-    await page.goBack();
+    await expect(page.getByTestId("inspector")).toBeVisible();
+    await expect(view).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("inspector")).toHaveCount(0);
+    await expect(view).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("subagent-view")).toHaveCount(0);
+    await kcv.details(page, "activity");
   }
   // the close button works too
   await page.locator(`button[data-sub]`).first().click();
@@ -162,6 +177,7 @@ test("AC-11 ui a sub-agent run opens its own ledger with no window gauge", async
 
 test("AC-12 ui turns show credits, model, effort and requests, and the timeline shows the switches", async ({ page, kcv }) => {
   await kcv.open(page, kcv.id("f08-switch"));
+  await kcv.details(page, "turns");
   const g = golden("f08-switch");
   const rows = page.getByTestId("turn-row");
   await expect(rows).toHaveCount(3);
@@ -190,6 +206,7 @@ test("AC-12 ui turns show credits, model, effort and requests, and the timeline 
   // f02 turn 2 has no credits: the table says unknown, never 0
   await page.goto("about:blank");
   await kcv.open(page, kcv.id("f02-tools"));
+  await kcv.details(page, "turns");
   const t2 = page.locator('[data-testid="turn-row"][data-turn="2"]');
   await expect(t2.locator('[data-col="credits"]')).toHaveText("unknown");
   await expect(t2.locator('[data-col="approval"]')).toHaveText(startsWith(fmtMs(3200)));
@@ -199,6 +216,7 @@ test("AC-12 ui turns show credits, model, effort and requests, and the timeline 
 
 test("AC-12 ui the timeline shows the credits of each model request, and they add up to the turn credits", async ({ page, kcv }) => {
   await kcv.open(page, kcv.id("f08-switch"));
+  await kcv.details(page, "turns");
   const g = golden("f08-switch");
   await expect(page.getByTestId("credit-strip")).toBeVisible();
   await expect(page.getByTestId("credit-legend").locator("[data-provenance]")).toHaveAttribute("data-provenance", "derived");
@@ -216,6 +234,7 @@ test("AC-12 ui the timeline shows the credits of each model request, and they ad
   // a session with no creditSplit has no credit strip
   await page.goto("about:blank");
   await kcv.open(page, kcv.id("f07-drift"));
+  await kcv.details(page, "turns");
   await expect(page.getByTestId("timeline")).toBeVisible();
   await expect(page.getByTestId("credit-strip")).toHaveCount(0);
 });
@@ -229,6 +248,7 @@ test("AC-27 the startup budget shows the first-anchor sizes after later turns ch
   const want = v.startup!.blocks.reduce((a, b) => a + b.tokens, 0);
   const endNow = v.blocks.filter((b) => b.inWindow && b.group === "always-on").reduce((a, b) => a + b.tokens, 0);
   await kcv.open(page, kcv.id("f04-compaction"));
+  await kcv.details(page, "startup");
   const total = page.getByTestId("startup-total");
   await expect(total).toContainText(Math.round(want).toLocaleString("en-US"));
   await expect(total).not.toContainText(Math.round(endNow).toLocaleString("en-US"));
@@ -237,14 +257,17 @@ test("AC-27 the startup budget shows the first-anchor sizes after later turns ch
 
 test("AC-12 ui a request count kiro-cli did not write is tagged derived (#39)", async ({ page, kcv }) => {
   await kcv.open(page, kcv.id("f09-secrets"));
+  await kcv.details(page, "turns");
   await expect(page.locator('#turns td[data-col="requests"] [data-provenance]').first()).toHaveAttribute("data-provenance", "derived");
   await page.goto("about:blank");
   await kcv.open(page, kcv.id("f02-tools"));
+  await kcv.details(page, "turns");
   for (const p of await page.locator('#turns td[data-col="requests"] [data-provenance]').evaluateAll((els) => els.map((e) => e.getAttribute("data-provenance")))) expect(p).toBe("reported");
 });
 
 test("AC-11 ui the sub-agent summary uses the weakest tag of its rows (#47)", async ({ page, kcv }) => {
   await kcv.open(page, kcv.id("f03-subagent"));
+  await kcv.details(page, "activity");
   await page.getByRole("button", { name: "Open run" }).first().click();
   const view = page.locator(".drawer.fd-sub");
   await expect(view.locator("tbody tr").first()).toBeVisible();

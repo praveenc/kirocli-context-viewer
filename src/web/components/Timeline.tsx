@@ -11,7 +11,7 @@ import "./feed.css";
 
 const H = 120;
 const CH = 52; // credit strip height, below the usage chart
-const PAD = { l: 34, r: 10, t: 16, b: 14 };
+const PAD = { l: 42, r: 10, t: 16, b: 14 };
 const DOT_LIMIT = 400;
 const TEXT_ROWS = 300;
 
@@ -95,7 +95,7 @@ function TimelineBody(): JSX.Element {
   const last = usage.slice().reverse().find((u) => u.usagePercentage !== null && !u.placeholder);
 
   return (
-    <Panel title="Context over time" id="timeline">
+    <Panel title="Usage and credits per request" id="timeline">
       <div className="timeline" data-testid="timeline" ref={ref}>
         {n === 0 ? (
           <p className="muted">No usage figures yet.</p>
@@ -193,7 +193,7 @@ function TimelineBody(): JSX.Element {
           <span>○ placeholder (unknown)</span>
           {hasCredits && (
             <span data-testid="credit-legend">
-              ▮ credits per request <Prov p="derived" compact />
+              ▮ credits per request <Prov p="derived" />
             </span>
           )}
         </div>

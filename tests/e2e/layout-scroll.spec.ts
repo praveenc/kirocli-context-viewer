@@ -2,13 +2,14 @@
 import { test, expect } from "./harness.js";
 import { edgeShade, size } from "./layout-helpers.js";
 
-for (const [w, h] of [[1280, 800], [1440, 900], [1920, 1080]] as const)
+for (const [w, h] of [[768, 900], [1280, 800], [1920, 1080]] as const)
   test(`AC-12 ui a table that is wider than its panel shows a shadow at the hidden side at ${w} px (#21)`, async ({ page, kcv }) => {
     await page.setViewportSize({ width: w, height: h });
     for (const f of ["f02-tools", "f08-switch"]) {
       await page.goto("about:blank");
       await kcv.open(page, kcv.id(f));
-      for (const sel of ["#turns .fd-scroll-x", "#startup .fd-scroll-x", '[data-testid="block-rows"]']) {
+      for (const [tab, sel] of [["turns", "#turns .fd-scroll-x"], ["startup", "#startup .fd-scroll-x"], ["blocks", '[data-testid="block-rows"]']] as const) {
+        await kcv.details(page, tab);
         const box = page.locator(sel).first();
         await box.evaluate((e) => (e.scrollLeft = 0));
         const wide = await box.evaluate((e) => e.scrollWidth > e.clientWidth + 1);
@@ -39,20 +40,21 @@ test("AC-12 ui the session list wider than its panel shows a shadow at the hidde
   expect(await edgeShade(page, list, "right"), "session list at 1024 px").toBeGreaterThan(8);
 });
 
-for (const [w, h] of [[1280, 720], [1440, 800], [1500, 1000], [1920, 1080]] as const) {
+for (const [w, h] of [[390, 700], [1280, 720], [1500, 1000]] as const) {
   test(`AC-20 ui the last block row can be scrolled into view at ${w} x ${h} (#81)`, async ({ page, kcv }) => {
     await page.setViewportSize({ width: w, height: h });
     await kcv.open(page, kcv.id("f02-tools"));
+    await kcv.details(page, "blocks");
     const last = page.locator('[data-testid="block-rows"] [data-block]').last();
     // Scroll with the mouse wheel, as a user does. A script could also scroll an overflow: hidden
     // box (scrollIntoView does), so it would not find this bug.
-    // First the column, with the mouse over the timeline; then the list, with the mouse over it.
-    const tl = (await page.locator("#timeline").boundingBox())!;
-    await page.mouse.move(tl.x + tl.width / 2, tl.y + 20);
+    // First the drawer, with the mouse over the window bar; then the list, with the mouse over it.
+    const bar = (await page.getByTestId("window-bar").boundingBox())!;
+    await page.mouse.move(bar.x + bar.width / 2, bar.y + 5);
     for (let i = 0; i < 10; i++) await page.mouse.wheel(0, 400);
     await page.waitForTimeout(200);
     const box = (await page.getByTestId("block-rows").boundingBox())!;
-    await page.mouse.move(box.x + box.width / 2, Math.min(box.y + 40, h - 10));
+    await page.mouse.move(box.x + box.width / 2, Math.min(box.y + 60, h - 10));
     for (let i = 0; i < 30; i++) await page.mouse.wheel(0, 400);
     await page.waitForTimeout(200);
     const hit = await last.evaluate((row) => {

@@ -13,23 +13,24 @@ function golden(name: string): Golden {
 const pct = (n: number): string => (n < 0.01 ? "<0.01%" : `${n.toFixed(2)}%`);
 const open = (page: Page, url: string, sid: string, id: string): Promise<unknown> => page.goto(`${url}#/s/${sid}/b/${encodeURIComponent(id)}`);
 
-test("AC-22 drill-down shows content, percentages and provenance", async ({ page, kcv }) => {
+test("AC-22 the inspector opens on content, with percentages and provenance in the block details", async ({ page, kcv }) => {
   const g = golden("f02-tools");
   const end = g.checkpoints.find((c) => c.after === "end")!;
   const b = end.blocks.find((x) => x.id === "m:8336")!;
   const sid = kcv.id("f02-tools");
   await kcv.open(page, sid);
   await open(page, kcv.url, sid, b.id);
-  const dd = page.getByTestId("drilldown");
+  const dd = page.getByTestId("inspector");
   await expect(dd).toBeVisible();
-  await expect(dd).toHaveAttribute("role", "dialog");
-  await expect(page.getByTestId("dd-pct-window")).toHaveText(pct(b.pctOfWindow));
-  await expect(page.getByTestId("dd-pct-used")).toHaveText(pct(b.pctOfUsed));
-  await expect(dd.locator(".prov-derived").first()).toBeVisible();
-  await expect(dd.locator(".prov-estimated").first()).toBeVisible();
+  await expect(page.getByTestId("insp-content").locator("pre, .json").first()).not.toBeEmpty();
+  await expect(page.getByTestId("insp-pct-window").last()).toBeHidden();
+  await expect(page.getByTestId("insp-close")).toBeFocused();
+  await page.getByTestId("block-details").last().locator("summary").click();
+  await expect(page.getByTestId("insp-pct-window").last()).toHaveText(pct(b.pctOfWindow));
+  await expect(page.getByTestId("insp-pct-used").last()).toHaveText(pct(b.pctOfUsed));
+  await expect(page.getByTestId("insp-chars").last()).toContainText("(derived)");
+  await expect(page.getByTestId("insp-tokens").last()).toContainText("(estimated)");
   await expect(dd.getByText("docs-server::fetch_page").first()).toBeVisible();
-  await expect(page.getByTestId("dd-content").locator("pre, .json").first()).not.toBeEmpty();
-  await expect(page.getByTestId("dd-close")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(dd).toHaveCount(0);
   expect(page.url()).not.toContain("/b/");
@@ -66,16 +67,16 @@ test("AC-22 secrets are masked until reveal and reveal shows the original", asyn
   await kcv.open(page, sid);
   const { id, secret } = await findSecretBlock(page, sid);
   await open(page, kcv.url, sid, id);
-  const dd = page.getByTestId("drilldown");
-  await expect(dd.locator(".json")).toBeVisible();
+  const dd = page.getByTestId("inspector");
+  await expect(page.getByTestId("insp-content").locator(".json")).toBeVisible();
   await expect(dd.locator(".redacted-mark").first()).toBeVisible();
   await expect(dd).not.toContainText(secret);
-  await page.getByTestId("reveal").click();
+  await page.getByTestId("insp-content").getByTestId("reveal").click();
   await expect(dd).toContainText(secret);
-  await expect(page.getByTestId("reveal")).toHaveCount(0);
+  await expect(page.getByTestId("insp-content").getByTestId("reveal")).toHaveCount(0);
 });
 
-test("AC-22 the spill file opens from the drill-down", async ({ page, kcv }) => {
+test("AC-22 the spill file opens from the inspector", async ({ page, kcv }) => {
   const sid = kcv.id("f02-tools");
   await kcv.open(page, sid);
   const id = await page.evaluate(async (sid) => {
@@ -107,10 +108,10 @@ test("AC-23 the JSON view wraps long values at 120 characters in the browser", a
   );
   await kcv.open(page, sid);
   await open(page, kcv.url, sid, b.id);
-  const lines = page.locator("[data-testid=drilldown] .json-line");
+  const lines = page.locator("[data-testid=inspector] .json-line");
   await expect(lines.first()).toBeVisible();
   const m = await page.evaluate((long) => {
-    const els = [...document.querySelectorAll<HTMLElement>("[data-testid=drilldown] .json-line")];
+    const els = [...document.querySelectorAll<HTMLElement>("[data-testid=inspector] .json-line")];
     const longEl = els.find((e) => e.textContent?.includes(long))!;
     const shortEl = els.find((e) => e.textContent?.includes('"short"'))!;
     const probe = document.createElement("span");

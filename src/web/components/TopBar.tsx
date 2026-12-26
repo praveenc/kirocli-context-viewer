@@ -1,5 +1,4 @@
-// Top bar: the current session, the stream state and the session credits (D-02: credits are in
-// the main live view). The session picker (FR-1) opens from here.
+// Top bar: the current session, the stream state and the session credits (D-02). The session picker (FR-1) opens from here.
 import type { JSX } from "react";
 import { fmtCredits } from "../lib/format.js";
 import { setState, useStore } from "../lib/store.js";
@@ -23,46 +22,25 @@ function StreamStatus(): JSX.Element {
   const cls = sessionIdle ? "stream-idle" : `stream-${stream}`;
   let label = STREAM_LABEL[stream] ?? stream;
   if (stream === "loading" && progress && progress.totalBytes > 0) label = `Loading ${Math.round((progress.loadedBytes / progress.totalBytes) * 100)}%`;
-  if (sessionIdle) label = "Idle: the session is not writing";
+  if (sessionIdle) label = "Idle";
   return (
-    <span className={`stream-status ${cls}`} role="status" aria-live="polite" data-testid="stream-status" data-state={sessionIdle ? "idle" : stream}>
+    <span className={`stream-status ${cls}`} role="status" aria-live="polite" data-testid="stream-status" data-state={sessionIdle ? "idle" : stream} title={sessionIdle ? "The session is not writing" : undefined}>
       {label}
     </span>
   );
 }
 
-function Credits(): JSX.Element | null {
-  const c = useStore((s) => s.data?.credits);
+/** The credits so far and of the last turn. The split is under Details, Turns and credits. */
+function TopCredits(): JSX.Element | null {
   const data = useStore((s) => s.data);
   if (!data) return null;
   const last = data.turns.at(-1);
   return (
-    <div className="headline" data-testid="credits" aria-label="Credits">
-      <span className="kv">
-        <span className="k">Session credits</span>
-        <span className="v">
-          {fmtCredits(c?.total)} {c && <Prov p="reported" />}
-        </span>
-      </span>
-      <span className="kv">
-        <span className="k">Main</span>
-        <span className="v">{fmtCredits(c?.main)} {c && <Prov p="reported" compact />}</span>
-      </span>
-      <span className="kv">
-        <span className="k">Delegated</span>
-        <span className="v">{fmtCredits(c?.delegated)} {c && <Prov p="reported" compact />}</span>
-      </span>
-      <span className="kv">
-        <span className="k">Auxiliary</span>
-        <span className="v">{fmtCredits(c?.auxiliary)} {c && <Prov p="reported" compact />}</span>
-      </span>
-      {last && (
-        <span className="kv">
-          <span className="k">Last turn</span>
-          <span className="v">{fmtCredits(last.credits)} {last.credits !== null && <Prov p="reported" compact />}</span>
-        </span>
-      )}
-    </div>
+    <span className="top-credits" data-testid="top-credits">
+      <b>{fmtCredits(data.credits?.total)}</b> credits
+      {last && last.credits !== null && `, ${fmtCredits(last.credits)} last turn`}
+      {data.credits && <Prov p="reported" />}
+    </span>
   );
 }
 
@@ -118,7 +96,12 @@ export function TopBar(): JSX.Element {
           Manifest: {manifestError.slice(0, 60)}
         </span>
       )}
-      <Credits />
+      <TopCredits />
+      {header && (
+        <button type="button" className="btn strong" aria-haspopup="dialog" onClick={() => setState({ drawer: "startup" })} data-testid="open-details">
+          Details
+        </button>
+      )}
     </header>
   );
 }

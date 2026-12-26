@@ -41,23 +41,42 @@ function Row({ t, effort, switches }: { t: TurnSummary; effort: string; switches
         )}
       </td>
       <td className="num-cell" data-col="requests">
-        {t.requests} <Prov p={t.requestsProvenance} compact />
+        {t.requests} <Prov p={t.requestsProvenance} />
       </td>
       <td className="num-cell" data-col="credits" title={t.credits === null ? "kiro-cli wrote no credit figure for this turn" : undefined}>
         <span className={t.credits === null ? "unknown" : undefined}>{fmtCredits(t.credits)}</span>
-        {t.credits !== null && <> <Prov p="reported" compact /></>}
+        {t.credits !== null && <> <Prov p="reported" /></>}
       </td>
       <td className="num-cell" data-col="context">
-        {t.contextPct === null ? "unknown" : <>{fmtPct(t.contextPct)} <Prov p="reported" compact /></>}
+        {t.contextPct === null ? "unknown" : <>{fmtPct(t.contextPct)} <Prov p="reported" /></>}
       </td>
       <td className="num-cell" data-col="approval">
-        {fmtMs(t.approvalWaitMs)} <Prov p="derived" compact />
+        {fmtMs(t.approvalWaitMs)} <Prov p="derived" />
       </td>
       <td data-col="tools" title="Tool calls: pass, fail, denied">
         {t.tools.ok} pass · {t.tools.failed} fail · {t.tools.denied} denied
       </td>
       <td data-col="stop">{t.stopReason ?? "—"}</td>
     </tr>
+  );
+}
+
+/** The credits of the session, split the way Kiro CLI records them (D-02). */
+export function CreditSplit(): JSX.Element | null {
+  const data = useStore((s) => s.data);
+  if (!data) return null;
+  const c = data.credits;
+  const last = data.turns.at(-1);
+  const rows: [string, number | null | undefined][] = [["Session credits", c?.total], ["Main", c?.main], ["Delegated", c?.delegated], ["Auxiliary", c?.auxiliary], ["Last turn", last?.credits]];
+  return (
+    <div className="headline" data-testid="credits" role="group" aria-label="Credits">
+      {rows.map(([k, v]) => (
+        <span className="kv" key={k}>
+          <span className="k">{k}</span>
+          <span className="v">{fmtCredits(v)} {v !== null && v !== undefined && <Prov p="reported" />}</span>
+        </span>
+      ))}
+    </div>
   );
 }
 
