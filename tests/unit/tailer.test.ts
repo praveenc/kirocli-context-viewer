@@ -1,7 +1,7 @@
 import { appendFileSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FramedLine } from "../../src/core/tail/framer.js";
 import { DirWatcher, Tailer } from "../../src/core/tail/tailer.js";
 
@@ -83,6 +83,25 @@ describe("Tailer", () => {
     appendFileSync(file, "c\nd");
     t.readNow();
     expect(ev).toEqual([{ kind: "lines", text: ["abc"] }]);
+  });
+
+  it("AC-03 a poll of a file that did not grow reads nothing", () => {
+    const file = join(dir, "idle.jsonl");
+    writeFileSync(file, "a\nb");
+    const t = track(new Tailer(file));
+    const ev = collect(t);
+    t.readNow();
+    const alloc = vi.spyOn(Buffer, "allocUnsafe");
+    try {
+      t.readNow();
+      expect(alloc).not.toHaveBeenCalled();
+      appendFileSync(file, "c\n");
+      t.readNow();
+      expect(alloc).toHaveBeenCalled();
+    } finally {
+      alloc.mockRestore();
+    }
+    expect(ev).toEqual([{ kind: "lines", text: ["a"] }, { kind: "lines", text: ["bc"] }]);
   });
 
   it("AC-03 live append reaches the listener", async () => {

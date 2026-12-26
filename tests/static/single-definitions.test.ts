@@ -35,4 +35,25 @@ describe("single definitions", () => {
     }
     expect(bad).toEqual([]);
   });
+
+  /** The files under `dir` that match, one entry per match. */
+  const hits = (dir: string, re: RegExp): string[] => files(join(REPO, dir)).flatMap((f) => [...readFileSync(f, "utf8").matchAll(re)].map(() => relative(REPO, f)));
+
+  it("AC-30 only isCallBlock compares a call id with a block id", () => {
+    expect(hits("src", /\b(\w+)\.call\??\.id === \1\.id\b/g)).toEqual([join("src", "core", "ledger", "consumers.ts")]);
+  });
+
+  it("AC-30 each hook under src/web has one definition", () => {
+    const names = files(join(REPO, "src", "web")).flatMap((f) => [...readFileSync(f, "utf8").matchAll(/\bfunction (use[A-Z]\w*)/g)].map((m) => m[1]!));
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
+  });
+
+  it("AC-30 the server checks the reveal header in one place", () => {
+    expect(hits(join("src", "server"), /(?<!function )\brevealAllowed\(/g)).toEqual([join("src", "server", "app.ts")]);
+  });
+
+  it("AC-30 no component formats characters as tokens", () => {
+    expect(hits(join("src", "web"), /\bfmtTokens\([^()]*[cC]hars\b/g)).toEqual([]);
+  });
 });

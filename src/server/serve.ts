@@ -51,7 +51,7 @@ export async function serve(o: ServeOptions): Promise<number> {
   if (!webRoot) process.stdout.write("The UI is not built. Run `npm run build` for the full view.\n");
   if (o.open) openBrowser(url);
   const stop = () => {
-    void app.close().then(() => process.exit(0));
+    app.close().then(() => process.exit(0), () => process.exit(1));
   };
   process.once("SIGINT", stop);
   process.once("SIGTERM", stop);

@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
+import { USAGE } from "../../src/cli/kcv.js";
 import { REPO } from "../helpers/live-writer.js";
 
 function walk(dir: string, re: RegExp): string[] {
@@ -49,7 +50,42 @@ function testNames(): { file: string; name: string }[] {
   return out;
 }
 
+/** The field names of a type or an interface: the lines with a two-space indent. */
+function fields(src: string, start: string): string[] {
+  const at = src.indexOf(start);
+  expect(at, `found no "${start}"`).toBeGreaterThanOrEqual(0);
+  return [...src.slice(at, src.indexOf("\n}", at)).matchAll(/^ {2}(\w+)\??:/gm)].map((m) => m[1]!).sort();
+}
+
 describe("docs match code", () => {
+  it("AC-30 the usage in spec section 11.1 is the usage that kcv prints", () => {
+    const lines = USAGE.split("\n").filter((l) => l.startsWith("  kcv ")).map((l) => l.trim());
+    expect(lines.length).toBeGreaterThanOrEqual(3);
+    expect(read("docs/spec.md")).toContain(["```text", ...lines, "```"].join("\n"));
+  });
+
+  it("AC-30 the Block type in the spec has the fields of the code", () => {
+    expect(fields(read("docs/spec.md"), "interface Block {")).toEqual(fields(read("src/core/types.ts"), "export interface Block {"));
+  });
+
+  it("AC-30 the stream route in the spec names every event that the server sends", () => {
+    const events = new Set([...read("src/server/registry.ts").matchAll(/\bwrite\((?:c\.)?res, "(\w+)"/g)].map((m) => m[1]!));
+    expect(events.size).toBeGreaterThanOrEqual(4);
+    const row = read("docs/spec.md").split("\n").find((l) => l.startsWith("| `GET /api/sessions/:id/stream`"))!;
+    for (const e of events) expect(row).toContain(`\`${e}\``);
+  });
+
+  it("AC-30 no document holds a path of a local machine", () => {
+    const bad: string[] = [];
+    for (const f of ["README.md", "AGENTS.md", ...walk(join(REPO, "docs"), /\.md$/).map((p) => relative(REPO, p))]) {
+      for (const l of read(f).split("\n")) {
+        // D-07 is older than the rule, and decisions are append-only.
+        if (/\/home\/\w|\/Users\/\w|\/workspace\/|~\/(?:projects|dev)\//.test(l) && !l.startsWith("- D-07 ")) bad.push(`${f}: ${l.slice(0, 80)}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
   it("AC-30 every route that app.ts serves is in the route table of spec section 11.2", () => {
     const code = appRoutes().filter((r) => !/\*$/.test(r)); // "/api/sessions/:id/*" and "/api/*" are 404 labels
     expect(code.length, "found no route label in app.ts").toBeGreaterThanOrEqual(8);

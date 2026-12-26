@@ -7,7 +7,7 @@ import { view } from "../../src/core/ledger/ledger.js";
 import { BUILTIN } from "../../src/core/manifest/index.js";
 import { findSession } from "../../src/core/store/discovery.js";
 import { nodeFs } from "../../src/core/store/fsport.js";
-import { listing, removeHome, tempHome } from "../helpers/live-writer.js";
+import { FIXTURE_STORE, listing, removeHome, tempHome } from "../helpers/live-writer.js";
 
 it("AC-10 after a compaction the session list ignores the placeholder 20, as the ledger does", () => {
   const home = tempHome();
@@ -29,5 +29,14 @@ it("AC-10 after a compaction the session list ignores the placeholder 20, as the
     expect(seen).not.toContain(20);
   } finally {
     removeHome(home);
+  }
+});
+
+it("AC-01 the session list and the ledger agree on the context percentage of every fixture", () => {
+  for (const [name, f] of Object.entries(listing().fixtures)) {
+    const e = findSession(FIXTURE_STORE, f.sessionId, { fs: nodeFs });
+    if (!e) continue;
+    const w = view(loadSessionDir(e.dir, { manifest: BUILTIN })).window;
+    expect(new HeaderCache(nodeFs).header(e).contextPct, name).toBe(w.usageKnown ? w.usagePercentage : null);
   }
 });

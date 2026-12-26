@@ -49,6 +49,15 @@ export default tseslint.config(
     },
   },
   {
+    // An unhandled rejection stops Node, so every promise that nobody awaits needs a rejection handler (D-121).
+    files: ["src/core/**/*.ts", "src/server/**/*.ts", "src/cli/**/*.ts"],
+    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+    rules: {
+      "@typescript-eslint/no-floating-promises": "error",
+      "no-restricted-syntax": ["error", { selector: "UnaryExpression[operator='void'] > CallExpression:not([callee.property.name='catch'])", message: "void hides an unhandled rejection. End the chain with .catch(...) or then(ok, failed)." }],
+    },
+  },
+  {
     files: ["src/web/**/*.{ts,tsx}"],
     languageOptions: { globals: { ...globals.browser } },
     rules: {
