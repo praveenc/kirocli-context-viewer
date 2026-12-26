@@ -1,18 +1,15 @@
-// The app shell: top bar, then the window and the block list on the left, and the ranking,
-// startup budget, turns and activity on the right. The drill-down opens over the page.
+// The app shell. With no session open, the session list. With one open: the finding, four figures,
+// the context chart and the ranked list, with the inspector beside them and the details drawer on top.
 import { useEffect, type JSX } from "react";
 import { follow, goHome, loadManifest, loadSessions, readRoute } from "./lib/api.js";
 import { getState, setState, useStore } from "./lib/store.js";
 import { TopBar } from "./components/TopBar.js";
 import { SessionBrowser } from "./components/SessionBrowser.js";
-import { WindowBar } from "./components/WindowBar.js";
-import { BlockList } from "./components/BlockList.js";
-import { TopConsumers } from "./components/TopConsumers.js";
-import { DrillDown } from "./components/DrillDown.js";
-import { ActivityFeed } from "./components/ActivityFeed.js";
-import { StartupBudget } from "./components/StartupBudget.js";
-import { Timeline } from "./components/Timeline.js";
-import { Turns } from "./components/Turns.js";
+import { Finding } from "./components/Finding.js";
+import { ContextChart } from "./components/ContextChart.js";
+import { Consumers } from "./components/Consumers.js";
+import { Inspector } from "./components/Inspector.js";
+import { DetailsDrawer } from "./components/DetailsDrawer.js";
 import { SubAgentView } from "./components/SubAgentView.js";
 
 function syncRoute(): void {
@@ -20,13 +17,14 @@ function syncRoute(): void {
   const s = getState();
   if (r.session && r.session !== s.currentId) follow(r.session);
   if (!r.session && s.currentId) goHome();
-  setState({ selectedId: r.block });
+  setState({ selectedId: r.block, selectedRow: r.row });
 }
 
 export function App(): JSX.Element {
   const current = useStore((s) => s.currentId);
   const hasData = useStore((s) => Boolean(s.data));
   const pickerOpen = useStore((s) => s.pickerOpen);
+  const drawerOpen = useStore((s) => Boolean(s.data && s.drawer));
   useEffect(() => {
     void loadManifest();
     void loadSessions();
@@ -35,28 +33,26 @@ export function App(): JSX.Element {
     return () => window.removeEventListener("hashchange", syncRoute);
   }, []);
   return (
-    <div className="app">
-      <TopBar />
-      <div />
-      {!current && <SessionBrowser mode="page" />}
+    <div className={current ? "app" : "app home-page"}>
+      <div className="shell" inert={drawerOpen}>
+        <TopBar />
+        {!current && <SessionBrowser mode="page" />}
+        {current && !hasData && <p className="empty" data-testid="loading">Loading the session…</p>}
+        {current && hasData && (
+          <main className="dashboard" data-testid="dashboard">
+            <Finding />
+            <div className="work">
+              <div className="work-main">
+                <ContextChart />
+                <Consumers />
+              </div>
+              <Inspector />
+            </div>
+          </main>
+        )}
+      </div>
       {current && pickerOpen && <SessionBrowser mode="dialog" />}
-      {current && !hasData && <p className="empty" data-testid="loading">Loading the session…</p>}
-      {current && hasData && (
-        <main className="main">
-          <div className="col col-main" tabIndex={0} role="region" aria-label="Window and blocks">
-            <WindowBar />
-            <Timeline />
-            <BlockList />
-          </div>
-          <div className="col" tabIndex={0} role="region" aria-label="Rankings, turns and activity">
-            <TopConsumers />
-            <Turns />
-            <StartupBudget />
-            <ActivityFeed />
-          </div>
-        </main>
-      )}
-      <DrillDown />
+      <DetailsDrawer />
       <SubAgentView />
     </div>
   );

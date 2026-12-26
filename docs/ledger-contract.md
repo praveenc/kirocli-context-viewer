@@ -113,7 +113,7 @@ Apply in order. The call block and the result block carry the same status.
 
 Tool name in `meta.tool`, server in `meta.server`:
 
-- `toolName: tool_call` with `args.tool_id` like `srv::name`: tool `srv::name`, server `srv`.
+- `toolName: tool_call` with `args.tool_id` like `srv::name`: tool `srv::name`, server `srv`. The id `tool::name` is a built-in tool that loads on demand: tool `name`, no server (D-106).
 - `toolName` starting `mcp_` with `_meta.kiro.serverName`: tool `<server>::<x>` where `x` is the part after `/` of a `title` like `@server/x`, else `toolName`.
 - Otherwise tool is `toolName`, server is `_meta.kiro.serverName` when present.
 - A result for an unknown `toolCallId` has tool `(unknown tool)`.
@@ -263,3 +263,13 @@ One file per fixture: `fixtures/golden/<fixture>.json`.
 - `status` and `turnIndex` are omitted where section 6 or 7 gives none.
 - `residuals` appear after the first breakdown and list every category of the latest breakdown.
 - Numbers: chars exact. Tokens within 0.01. Percentages within 0.0001. Write tokens and percentages rounded to 6 decimals.
+
+## 14. Fields for the dashboard
+
+These fields come with the blocks and usage points. The golden files do not pin them; `tests/unit/data-model.test.ts` does.
+
+- `request`: 1 plus the number of `contextUsage` lines before the block. 0 for a block that the first `session_start`, a breakdown category, or a steering document before the first `contextUsage` makes. Child blocks have none.
+- `call`: made at the `tool_call` line and shared with its result. `id` is the block id of the call. `target` is the main argument: the path when the arguments have both a `path` and a `command`, else the first of command, path, pattern, query, url. `reason` follows section 7. `loads` lists the ids like `srv::name` in the arguments of `tool_load` and `load_resource`.
+- `hash`: a keyed hash of the content of a tool call, a tool result or a steering document. The key changes with each start of the viewer.
+- `groups` of a usage point: the displayed tokens (section 8.2) of the in-window main blocks, added up per group, right after the `contextUsage` line. When the turn's breakdown follows, the last point takes the split of that breakdown.
+- A hook block has `meta.causedBy`, the id of the nearest call of its turn: the call before it, or the next call when the hook runs before a tool. Kiro CLI records no such link, so the UI says that it is inferred. `meta.trigger` is the trigger that ends the hook's name, when there is one.

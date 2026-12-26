@@ -10,6 +10,7 @@ for (const w of [...WIDTHS, 1320, 1760])
     for (const f of ["f02-tools", "f03-subagent"]) {
       await page.goto("about:blank");
       await kcv.open(page, kcv.id(f));
+      await kcv.details(page, "blocks");
       const bad = await page.getByTestId("legend").evaluate((el) =>
         [...el.querySelectorAll(".legend-item")].flatMap((it) => {
           const name = it.querySelector(".type-badge")!.getBoundingClientRect();
@@ -43,13 +44,11 @@ for (const w of WIDTHS)
     for (const f of ["f02-tools", "f03-subagent", "f09-secrets"]) {
       await page.goto("about:blank");
       await kcv.open(page, kcv.id(f));
-      expect(await squeezedIcons(page), `${f} at ${w} px`).toEqual([]);
+      for (const tab of ["startup", "blocks"] as const) {
+        await kcv.details(page, tab);
+        expect(await squeezedIcons(page), `${f} ${tab} at ${w} px`).toEqual([]);
+      }
     }
-    // The drill-down of a block.
-    await page.locator("[data-block]").first().click();
-    await expect(page.locator(".drawer")).toBeVisible();
-    expect(await squeezedIcons(page), `drill-down at ${w} px`).toEqual([]);
-    await page.keyboard.press("Escape");
   });
 
 test("AC-20 ui the Open run button does not cover the title of a sub-agent row (#18)", async ({ page, kcv }) => {
@@ -57,6 +56,7 @@ test("AC-20 ui the Open run button does not cover the title of a sub-agent row (
     await size(page, w);
     await page.goto("about:blank");
     await kcv.open(page, kcv.id("f03-subagent"));
+    await kcv.details(page, "blocks");
     const rows = await page.getByTestId("block-rows").evaluate((el) =>
       [...el.querySelectorAll<HTMLElement>(".row .title")].flatMap((cell) => {
         const btn = cell.querySelector(".open-run");
@@ -87,6 +87,7 @@ test("AC-20 ui every option of each filter picker can be seen and clicked (#19)"
     for (const f of ["f02-tools", "f09-secrets"]) {
       await page.goto("about:blank");
       await kcv.open(page, kcv.id(f));
+      await kcv.details(page, "blocks");
       for (const n of ["type", "group", "status", "turn"]) {
         const pick = page.getByTestId(`filter-${n}`);
         await pick.locator("summary").click();
@@ -108,23 +109,29 @@ test("AC-20 ui every option of each filter picker can be seen and clicked (#19)"
   }
 });
 
-for (const w of [1024, 1440, 1920])
+for (const w of [390, 1024, 1440, 1920])
   test(`AC-12 ui every turn label under Context over time is complete at ${w} px (#20)`, async ({ page, kcv }) => {
     await page.setViewportSize({ width: w, height: 1000 });
     for (const f of ["f01-single-turn", "f04-compaction", "f08-switch"]) {
       await page.goto("about:blank");
       await kcv.open(page, kcv.id(f));
-      const r = await page.getByTestId("timeline").locator("svg").evaluate((svg) => {
-        const box = svg.getBoundingClientRect();
-        const labels = [...svg.querySelectorAll("text")].filter((t) => /^T\d+$/.test(t.textContent ?? ""));
-        return {
-          n: labels.length,
-          cut: labels.flatMap((t) => {
-            const b = t.getBoundingClientRect();
-            return b.left < box.left - 0.5 || b.right > box.right + 0.5 ? [`${t.textContent} ${Math.round(b.right - box.right)} px`] : [];
-          }),
-        };
-      });
+      const labels = (sel: string) =>
+        page.locator(sel).first().evaluate((svg) => {
+          const box = svg.getBoundingClientRect();
+          const texts = [...svg.querySelectorAll("text")].filter((t) => /^T\d+$/.test(t.textContent ?? ""));
+          return {
+            n: texts.length,
+            cut: texts.flatMap((t) => {
+              const b = t.getBoundingClientRect();
+              return b.left < box.left - 0.5 || b.right > box.right + 0.5 ? [`${t.textContent} ${Math.round(b.right - box.right)} px`] : [];
+            }),
+          };
+        });
+      const main = await labels('[data-testid="context-chart"] > svg');
+      expect(main.n, `${f} at ${w} px: turn labels of the chart`).toBeGreaterThan(0);
+      expect(main.cut, `${f} at ${w} px: chart`).toEqual([]);
+      await kcv.details(page, "turns");
+      const r = await labels('[data-testid="timeline"] svg');
       expect(r.n, `${f} at ${w} px: turn labels`).toBeGreaterThan(0);
       expect(r.cut, `${f} at ${w} px`).toEqual([]);
     }

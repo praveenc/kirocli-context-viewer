@@ -7,11 +7,36 @@ import { listSubExecutions, listToolOutputs, type SessionEntry } from "../core/s
 import type { FsPort } from "../core/store/fsport.js";
 import type { Block, BlockContent } from "../core/types.js";
 import { BUILTIN_MANIFEST } from "../core/manifest/builtin.js";
+import { firstLook, sectionsOf } from "../core/sections.js";
 
 const MAX_LINE = 8 * 1024 * 1024;
 const MAX_SPILL = 4 * 1024 * 1024;
 
 type ContentResult = { ok: true; body: BlockContent } | { ok: false; status: number; reason: string };
+
+/** Which lines of a long text to return. Everything, unless one of these is set. */
+export interface LineSelection {
+  /** The first look: the first lines, the start of the heaviest run and the last lines. */
+  look?: boolean;
+  /** Lines from `from` (0-based) up to and not including `to`. */
+  range?: { from: number; to: number };
+}
+
+/**
+ * Add the line count and the sections of a text, and cut it to the selected lines. This runs after
+ * the redaction of the whole text, so a secret that spans lines never escapes through a cut.
+ */
+function selectLines(body: BlockContent, sel: LineSelection): BlockContent {
+  if (body.contentType === "json" || body.content === "") return body;
+  const lines = body.content.split("\n");
+  const out: BlockContent = { ...body, lineCount: lines.length, sections: sectionsOf(lines) };
+  if (sel.range) {
+    const from = Math.min(sel.range.from, lines.length);
+    out.parts = [{ from, lines: lines.slice(from, sel.range.to) }];
+  } else if (sel.look) out.parts = firstLook(lines, out.sections!);
+  if (out.parts) out.content = "";
+  return out;
+}
 
 function describe(b: Block): string {
   const t = BUILTIN_MANIFEST.types.find((x) => x.id === b.type);
@@ -28,18 +53,33 @@ function linePath(entry: SessionEntry, file: string, fs: FsPort): string | null 
   return listSubExecutions(entry.dir, fs).includes(id) ? join(entry.dir, "sub-executions", `${id}.jsonl`) : null;
 }
 
-export function readContent(entry: SessionEntry, b: Block, opts: { reveal: boolean; fs: FsPort; sessionId: string }): ContentResult {
+interface ReadOptions extends LineSelection {
+  reveal: boolean;
+  fs: FsPort;
+  sessionId: string;
+}
+
+type RawResult = { ok: true; raw: NonNullable<ReturnType<typeof extractContent>> } | { ok: false; status: number; reason: string };
+
+/** The original content of a block, before redaction. Callers must redact it or send sizes only. */
+export function readRaw(entry: SessionEntry, b: Block & { ref: NonNullable<Block["ref"]> }, fs: FsPort): RawResult {
+  const path = linePath(entry, b.ref.file, fs);
+  if (!path) return { ok: false, status: 404, reason: "no such file" };
+  if (b.ref.byteLength > MAX_LINE) return { ok: false, status: 413, reason: "block too large to show" };
+  const bytes = fs.readRange(path, b.ref.byteOffset, b.ref.byteLength);
+  if (!bytes || bytes.length !== b.ref.byteLength) return { ok: false, status: 409, reason: "the file changed; reload the session" };
+  const raw = extractContent(bytes, { type: b.type, meta: b.meta });
+  return raw ? { ok: true, raw } : { ok: false, status: 409, reason: "the line no longer matches the block; reload the session" };
+}
+
+export function readContent(entry: SessionEntry, b: Block, opts: ReadOptions): ContentResult {
   const base = { id: b.id, type: b.type, title: b.title, chars: b.chars, revealed: opts.reveal };
   if (!b.ref) {
     return { ok: true, body: { ...base, contentType: "text", content: "", redacted: false, findings: [], revealed: false, note: describe(b) } };
   }
-  const path = linePath(entry, b.ref.file, opts.fs);
-  if (!path) return { ok: false, status: 404, reason: "no such file" };
-  if (b.ref.byteLength > MAX_LINE) return { ok: false, status: 413, reason: "block too large to show" };
-  const bytes = opts.fs.readRange(path, b.ref.byteOffset, b.ref.byteLength);
-  if (!bytes || bytes.length !== b.ref.byteLength) return { ok: false, status: 409, reason: "the file changed; reload the session" };
-  const raw = extractContent(bytes, { type: b.type, meta: b.meta });
-  if (!raw) return { ok: false, status: 409, reason: "the line no longer matches the block; reload the session" };
+  const got = readRaw(entry, { ...b, ref: b.ref }, opts.fs);
+  if (!got.ok) return got;
+  const { raw } = got;
   const text = raw.json ? JSON.stringify(raw.value, null, 2) : String(raw.value);
   let body: BlockContent;
   if (opts.reveal) {
@@ -54,10 +94,10 @@ export function readContent(entry: SessionEntry, b: Block, opts: { reveal: boole
   if (spill && listToolOutputs(entry.dir, opts.fs).includes(spill)) {
     body.spill = { name: spill, url: `/api/sessions/${opts.sessionId}/spill/${encodeURIComponent(spill)}` };
   }
-  return { ok: true, body };
+  return { ok: true, body: selectLines(body, opts) };
 }
 
-export function readSpill(entry: SessionEntry, name: string, opts: { reveal: boolean; fs: FsPort }): ContentResult {
+export function readSpill(entry: SessionEntry, name: string, opts: LineSelection & { reveal: boolean; fs: FsPort }): ContentResult {
   if (!listToolOutputs(entry.dir, opts.fs).includes(name)) return { ok: false, status: 404, reason: "no such tool output" };
   const path = join(entry.dir, "tool-outputs", name);
   const st = opts.fs.stat(path);
@@ -78,5 +118,5 @@ export function readSpill(entry: SessionEntry, name: string, opts: { reveal: boo
     chars: text.length,
     note: `The full tool output that kiro-cli saved to disk. It is not in the window: only the inline part of the result is.${st.size > len ? ` Shows the first ${len} of ${st.size} bytes.` : ""}`,
   };
-  return { ok: true, body };
+  return { ok: true, body: selectLines(body, opts) };
 }

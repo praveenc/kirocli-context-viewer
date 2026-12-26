@@ -12,6 +12,8 @@ export interface Kcv {
   id(fixture: string): string;
   writer(fixture: string): LiveWriter;
   open(page: Page, sessionId: string): Promise<void>;
+  /** Open one tab of the details drawer. */
+  details(page: Page, tab: "startup" | "activity" | "blocks" | "turns" | "about"): Promise<void>;
 }
 
 export const test = base.extend<{ kcv: Kcv }>({
@@ -30,7 +32,12 @@ export const test = base.extend<{ kcv: Kcv }>({
       async open(page, sessionId) {
         await page.goto(`${url}#/s/${sessionId}`);
         await expect(page.getByTestId("stream-status")).toHaveAttribute("data-state", /live|idle/);
-        await expect(page.getByTestId("window-bar")).toBeVisible();
+        await expect(page.getByTestId("finding")).toBeVisible();
+      },
+      async details(page, tab) {
+        if (!(await page.getByTestId("details").isVisible())) await page.getByTestId("open-details").click();
+        await page.locator(`#tab-${tab}`).click();
+        await expect(page.locator(`#tab-${tab}`)).toHaveAttribute("aria-selected", "true");
       },
     };
     await use(k);

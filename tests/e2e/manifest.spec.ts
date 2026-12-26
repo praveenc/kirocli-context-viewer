@@ -13,6 +13,8 @@ test("AC-13 ui a manifest change reaches an open view with no reload, and so doe
   const { url } = await app.listen(0);
   try {
     await page.goto(`${url}#/s/${listing().fixtures["f02-tools"]!.sessionId}`);
+    await page.getByTestId("open-details").click();
+    await page.locator("#tab-blocks").click();
     const legend = page.getByTestId("legend");
     await expect(legend).toContainText("Tool result");
     await page.evaluate(() => ((window as unknown as { __mark: number }).__mark = 1));

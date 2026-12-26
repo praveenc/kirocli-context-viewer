@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState, type JSX } from "react";
 import { weakestProvenance } from "../../core/provenance.js";
 import type { Block, Preview } from "../../core/types.js";
-import { fetchPreview } from "../lib/api.js";
+import { fetchPreview, openItem } from "../lib/api.js";
 import { fmtInt, fmtPct, fmtTokens } from "../lib/format.js";
 import { typeOf, useNumberStyle, useStore } from "../lib/store.js";
 import { Num, Panel, Prov, TypeBadge } from "./common.js";
@@ -64,12 +64,10 @@ export function StartupBudget(): JSX.Element | null {
             </thead>
             <tbody>
               {rows.map((b) => (
-                <tr key={b.id} data-testid="startup-row" data-block={b.id} data-chars={b.chars}>
+                <tr key={b.id} className="opens" data-testid="startup-row" data-block={b.id} data-chars={b.chars} onClick={() => openItem(data.id, b)}>
                   <td className="wrap">
+                    <button type="button" className="linklike" onClick={(e) => { e.stopPropagation(); openItem(data.id, b); }}>{b.title}</button>
                     <TypeBadge def={typeOf(types, b.type)} />
-                    <div className="muted fd-title-cell" title={b.title}>
-                      {b.title}
-                    </div>
                   </td>
                   <td className="r">
                     <Num value={fmtInt(b.chars)} p={b.provenance.chars} />
@@ -77,7 +75,7 @@ export function StartupBudget(): JSX.Element | null {
                   <td className="r">
                     <Num value={fmtTokens(b.tokens)} p={b.provenance.tokens} />
                   </td>
-                  <td className="r">{fmtPct(b.pctOfWindow)} <Prov p={b.provenance.tokens} compact /></td>
+                  <td className="r">{fmtPct(b.pctOfWindow)} <Prov p={b.provenance.tokens} /></td>
                 </tr>
               ))}
             </tbody>
@@ -90,7 +88,7 @@ export function StartupBudget(): JSX.Element | null {
                 <td className="r">
                   <Num value={fmtTokens(tokens)} p={weakestProvenance(rows.map((b) => b.provenance.tokens))} />
                 </td>
-                <td className="r">{fmtPct(pct)} <Prov p={weakestProvenance(rows.map((b) => b.provenance.tokens))} compact /></td>
+                <td className="r">{fmtPct(pct)} <Prov p={weakestProvenance(rows.map((b) => b.provenance.tokens))} /></td>
               </tr>
             </tfoot>
           </table>

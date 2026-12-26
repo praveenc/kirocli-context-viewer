@@ -60,6 +60,13 @@ export function fmtAgo(iso: string | undefined, now = Date.now()): string {
   return `${Math.round(s / 86400)} d ago`;
 }
 
+/** A share for headlines and rows: whole numbers from 10 percent, one decimal below. */
+export function fmtShare(p: number): string {
+  if (p <= 0) return "0%";
+  if (p < 0.1) return "under 0.1%";
+  return `${p >= 10 ? Math.round(p) : p.toFixed(1)}%`;
+}
+
 export const PROVENANCE_LABEL: Record<Provenance, string> = {
   reported: "reported",
   derived: "derived",

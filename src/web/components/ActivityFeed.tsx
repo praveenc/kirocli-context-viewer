@@ -1,8 +1,8 @@
 // The activity feed (FR-10): what the agent did, newest first. Every item has an icon and a text
 // label, so the kind never rests on color alone.
 import { useState, type JSX } from "react";
-import type { ActivityItem, ActivityKind } from "../../core/types.js";
-import { go, openSub } from "../lib/api.js";
+import type { ActivityItem, ActivityKind, Block } from "../../core/types.js";
+import { openItem, openSub } from "../lib/api.js";
 import { STATUS_LABEL } from "../lib/format.js";
 import { useStore } from "../lib/store.js";
 import { Panel } from "./common.js";
@@ -40,7 +40,7 @@ function activityName(a: ActivityItem): string {
   }
 }
 
-function Item({ a, sessionId }: { a: ActivityItem; sessionId: string }): JSX.Element {
+function Item({ a, sessionId, block }: { a: ActivityItem; sessionId: string; block: Block | undefined }): JSX.Element {
   const k = KINDS[a.kind];
   const name = activityName(a);
   const content = (
@@ -57,8 +57,8 @@ function Item({ a, sessionId }: { a: ActivityItem; sessionId: string }): JSX.Ele
       <span className="when" title={`Turn ${a.turnIndex}`}>
         {a.turnIndex > 0 ? `T${a.turnIndex}` : ""}
       </span>
-      {a.blockId ? (
-        <button type="button" className="fd-main" onClick={() => go(sessionId, a.blockId)} title="Show this block">
+      {block ? (
+        <button type="button" className="fd-main" onClick={() => openItem(sessionId, block)} title="Open in the inspector">
           {content}
         </button>
       ) : (
@@ -99,13 +99,11 @@ export function ActivityFeed(): JSX.Element | null {
       {items.length === 0 ? (
         <p className="muted">No activity yet.</p>
       ) : (
-        <div className="fd-scroll">
           <ul className="feed fd-feed" data-testid="activity-feed">
             {shown.map((a) => (
-              <Item key={a.id} a={a} sessionId={data.id} />
+              <Item key={a.id} a={a} sessionId={data.id} block={a.blockId ? data.byId.get(a.blockId) : undefined} />
             ))}
           </ul>
-        </div>
       )}
     </Panel>
   );

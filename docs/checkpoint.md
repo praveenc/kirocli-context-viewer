@@ -35,6 +35,8 @@ Updated: 2026-12-25 05:00 UTC. Read this first when you resume. Then read `docs/
 
 ## Next step
 
+Dashboard redesign (owner request, 25 December): branch `feat/inspector-dashboard`, decisions D-105 to D-112. New files: `src/core/ledger/consumers.ts`, `src/core/sections.ts`, `src/core/hash.ts`, `src/server/components.ts`, `src/web/lib/chart.ts`, `src/web/lib/finding.ts` and the components of the dashboard and the inspector. The test session with failures, hooks, an MCP server and a long output is `tests/helpers/sample-session.ts`. Not checked: a real session store.
+
 Owner bug report (25 December): the Blocks panel was cut off on short windows. Fixed in PR #82 (issue #81, D-104).
 
 Owner request (25 December):
@@ -111,11 +113,11 @@ Audit material (git-ignored, local only):
 | Evidence | `evidence/summary.md`, `evidence/bench/`, `evidence/exposure.md` |
 | Real-store report (never commit) | `evidence/doctor.md` |
 | User guide (moved out of the README) | `docs/guide.md` |
-| Screenshots (from fixtures) | `docs/images/`; refresh with a temporary `tests/e2e/zz-shots.spec.ts` |
+| Screenshots (from fixtures and `tests/helpers/sample-session.ts`) | `docs/images/`; refresh with a temporary `tests/e2e/zz-shots.spec.ts` |
 | Review report (T5.6) | `/home/pchamart/shared/kiroom/reports/kirocli-context-viewer-review-2026-12-24.md` |
 | Prompts: seed build, review, layout fixes | `~/projects/kirocli-context-viewer/docs/prompts/01-…`, `02-…`, `03-…` |
 | Session list UI | `src/web/components/SessionBrowser.tsx`, `sessions.css`, `src/web/lib/sessions.ts` |
-| Layout CSS | `src/web/styles.css`, `src/web/components/list.css`, `feed.css`, `drill.css` |
+| Layout CSS | `src/web/styles.css` (tokens, light and dark), `src/web/components/dashboard.css`, `inspector.css`, `list.css`, `feed.css` |
 
 ## Key decisions
 

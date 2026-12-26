@@ -13,71 +13,98 @@ The screenshots show test fixtures. Every name and number in them is invented.
 
 ## Read the view
 
-### The window
+### The first look
 
-![The Context window panel: the usage percentage, the bar split by block type, and the legend](images/window-panel.png)
+![The dashboard: one sentence that names the biggest cost, four figures, the context chart, the ranked list and the inspector](images/session-view.png)
 
-The large percentage is the share of the window in use. Kiro CLI records that figure after each model request, and the viewer labels it *reported*. After a compaction, Kiro CLI has no figure until the next model request, so the viewer shows its own estimate and labels it *estimated*. The bar below it splits the used part by block type, and the grey part is free. Each block type has its own color and its own icon with a label. Click a type in the legend to show only that type in the block list.
+The page opens on one sentence that names the biggest cost. The line below it names what else to look at.
 
-The panel also shows *Credits so far*: the credits the session has used up to now, as Kiro CLI recorded them.
+Four figures follow. Click one to see what is behind it:
 
-To change how counts are shown, use the switch at the top right of the panel. **1,234** shows every digit. **1.2k** shows thousands as k and millions as M, for example 192.9k or 1M. The choice applies to every panel, and the browser keeps it for your next visit.
+| Figure | What it shows | A click |
+|---|---|---|
+| Window used | The share of the window in use, as Kiro CLI records it. After a compaction it is an estimate until the next model request. | Clears the filter |
+| Biggest jump | The request that added the most tokens, and its largest item | Opens that item and filters to its turn |
+| Failed or blocked calls | How many calls failed, were blocked or were cancelled, and the tokens they still take | Filters to those calls |
+| Startup cost | What loads before your first prompt | Opens the startup budget |
+
+### Context over time
+
+The chart has three lanes on one axis. Each column is one model request, and the labels below show where each turn starts.
+
+- **Bands** show the tokens of each group: always-on, tool I/O, conversation, on-demand and other. The first column is what loaded before your first prompt. The axis ends just above the highest column, so read its percentage.
+- **Added** shows the tokens each request added. The largest is red.
+- **Calls** marks failed calls with a cross, blocked calls with a square and cancelled calls with a circle. A number next to a mark is a count.
+
+Click a band to filter the list to its group. Click a bar to open what that request added, or a mark to open the call. The letters C, R, M and A mark a compaction, a revert, a model switch and an agent switch.
+
+With the keyboard, move to the chart, press the left and right arrows to read each request, and press Enter to open it.
+
+### What's using the context
+
+The list ranks what takes the most tokens. It shows 8 rows, and a button shows the rest. Group it by item, tool, MCP server or block type.
+
+Repeated calls with the same tool and target are one row, and so are all failures of one tool. Under many rows, a hint says what you can do.
+
+### The inspector
+
+Click a row, a bar or a mark to open the item. The inspector shows its content first:
+
+- **A tool call** shows why it failed, its arguments, its result, and the hooks that ran with it. A long output shows its first lines, the start of its heaviest part and its last lines. Click *Show all lines* for the rest.
+- **A steering file, a skill or the system instructions** shows the text once and when it loaded.
+- **An MCP server** shows its calls and the tools this session used.
+- **A hook** shows each run. Kiro CLI does not record which call a hook belongs to, so the viewer links the nearest one and says so.
+- **Unattributed** shows, for each category, what Kiro CLI reports against what the viewer found.
+
+*Block details* at the end holds the block id, the type, the request, the characters and where each number came from. The address of the page holds the open item, so the Back button works. Press Escape to close the inspector.
 
 ### Where the numbers come from
 
-Every number has a small label that tells you where it came from.
+Kiro CLI records no token count for a block. A lighter number is an estimate. Hold the pointer over a number to see how it was made.
 
-| Label | Meaning |
+| Kind | Meaning |
 |---|---|
 | reported | Kiro CLI wrote this number to the session files: the usage percentage, the window size, the character count of each category, and the credits. |
 | derived | The viewer computed it from Kiro CLI's figures or from the file content. One example is the tokens in use: the usage percentage multiplied by the window size. |
-| estimated | The viewer shared a total out by characters. Kiro CLI records no token count per block, so the token count of each block is an estimate. |
+| estimated | The viewer shared a total out by characters. The token count of each block is an estimate. |
 
 The totals always match Kiro CLI's own figures. Each time Kiro CLI records new figures, the viewer scales its estimates to fit them.
 
 Some parts of the window have no record on disk. For example, Kiro CLI records the size of the tool schemas but not the schemas themselves. Where the viewer finds less text than Kiro CLI reports for a category, it shows the remainder as an *Unattributed* block. Where it finds more, it scales the blocks down and marks the category *over-counted*.
 
-### The panels
+### Details
 
-A table that is wider than its panel scrolls sideways inside the panel. A shadow at its left or right edge shows that more columns are on that side.
-
-#### Blocks
-
-Blocks lists every block in window order. Filter by type, group, status, turn, sub-agent run or title. Filters change the list only. The totals stay the same.
-
-Click a block to open it. The panel shows the block's content, its metadata, its share of the window and of the used part, and where each number came from. JSON content is highlighted, and you can fold it.
-
-#### Largest consumers
-
-Largest consumers ranks the five biggest blocks. You can show up to 20, and you can rank by type, tool, MCP server, skill or steering file instead.
-
-![The Largest consumers panel, ranked by block](images/largest-consumers.png)
-
-#### Turns
-
-Turns shows each turn's model, effort, agent, model requests, credits, context at the end of the turn and approval wait. If Kiro CLI recorded no credits for a turn, the turn shows "unknown", not 0.
-
-![The Turns panel with a model switch in turn 2](images/turns.png)
-
-#### Context over time
-
-Context over time draws the usage percentage for each model request. It marks turn starts, compactions, and changes of model or agent.
-
-The bars under the line show the credits of each model request. Kiro CLI records the session credits after each request, so the viewer takes the rise since the request before and labels it *derived*. The bars of a turn add up to that turn's credits. Hold the pointer over a bar or a dot to see its numbers.
-
-![The Context over time panel: the usage line, a model switch (M), an agent switch (A) and the credits of each request](images/timeline.png)
+The **Details** button opens a drawer with five tabs. A row in it opens in the inspector.
 
 #### Startup budget
 
-Startup budget lists everything that loads before the first prompt: the agent prompt, the steering files, the agent's file resources, and the tool and skill indexes. The sizes are those at the first anchor after the always-on split, even if later turns change them. The panel says which turn the sizes are from. A new session has no split until its first turn ends. Until then the panel shows the split of an earlier session with the same agent and folder, labeled as a preview.
+Startup budget lists everything that loads before the first prompt: the agent prompt, the steering files, the agent's file resources, and the tool and skill indexes. The sizes are those at the first anchor after the always-on split, even if later turns change them. The tab says which turn the sizes are from. A new session has no split until its first turn ends. Until then the tab shows the split of an earlier session with the same agent and folder, labeled as a preview.
 
 #### Activity
 
 Activity lists tool calls with their result (pass, fail, denied), skill loads, steering files, hooks, sub-agent runs and compactions.
 
-![The Activity panel with passed, failed and denied tool calls](images/activity.png)
+![The Activity tab with passed, failed and denied tool calls](images/activity.png)
 
-#### Sub-agent runs
+#### All blocks
+
+![The window split by block type, and the legend](images/window-panel.png)
+
+The bar splits the used part of the window by block type. Each type has its own color and its own icon with a label. Click a type in the legend to show only that type in the table. To change how counts are shown, use the switch at the top right. **1,234** shows every digit. **1.2k** shows thousands as k and millions as M. The choice applies everywhere, and the browser keeps it for your next visit.
+
+The table lists every block in window order. Filter by type, group, status, turn, sub-agent run or title. Filters change the table only. The totals stay the same. A table that is wider than the drawer scrolls sideways, and a shadow at its edge shows that more columns are on that side.
+
+#### Turns and credits
+
+This tab shows the session credits, then each turn's model, effort, agent, model requests, credits, context at the end of the turn and approval wait. If Kiro CLI recorded no credits for a turn, the turn shows "unknown", not 0.
+
+![The Turns table with a model switch in turn 2](images/turns.png)
+
+The chart below it draws the credits of each model request. Kiro CLI records the session credits after each request, so the viewer takes the rise since the request before. The bars of a turn add up to that turn's credits.
+
+![Usage and credits per request, with a model switch (M) and an agent switch (A)](images/timeline.png)
+
+### Sub-agent runs
 
 A sub-agent runs in its own window. Open a sub-agent run from its block or from the activity list to see the blocks of that run. Kiro CLI records no context figures and no credits for each run, so those numbers are estimates. The session's *delegated* credits are the total cost of all sub-agent runs.
 
@@ -129,7 +156,9 @@ The viewer loads the file again when you save it. A new type is checked before t
 - Kiro CLI records no token counts and no prompt cache data. Per-block tokens are estimates (see the table above).
 - Kiro CLI records the size of each category once per turn. Between those records, new blocks are estimated, and they are scaled to each new usage percentage.
 - In long sessions, past about 30 turns, Kiro CLI keeps less history in the window than the session file holds, and it leaves no marker on disk. The viewer keeps Kiro CLI's totals and marks the history category *over-counted*.
-- Sizes are not recorded for each tool schema, each MCP server or each skill index entry. Only category totals exist.
+- Sizes are not recorded for each tool schema, each MCP server or each skill index entry. Only category totals exist. The size of one tool is known when the session loaded it on demand.
+- Kiro CLI records that a hook ran, but not its command, its output or the call it belongs to.
+- The viewer reads session files only. It does not read Kiro CLI's configuration, so an MCP server that the session never used is not listed.
 - The viewer does not read the legacy session store, cloud sessions, or sessions on other machines.
 
 ## Privacy and security

@@ -2,7 +2,7 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useMemo, useRef, useState, type JSX, type KeyboardEvent } from "react";
 import type { Block } from "../../core/types.js";
-import { closeSub, go, openSub } from "../lib/api.js";
+import { closeSub, openItem, openSub } from "../lib/api.js";
 import { fmtPct, fmtTokens, STATUS_LABEL } from "../lib/format.js";
 import { filterBlocks, getState, typeOf, useNumberStyle, useStore } from "../lib/store.js";
 import { Num, Panel, Prov, TypeBadge } from "./common.js";
@@ -30,20 +30,20 @@ export function BlockList(): JSX.Element | null {
   const [cached, setCached] = useState<{ id: string; blocks: Block[] }>();
 
   // One sub-agent run selected in the scope filter: list that run's own ledger. Closing the
-  // sub-agent view elsewhere closes the stream, so the list keeps the last blocks it received.
+  // view of the run closes the stream, so the list keeps the last blocks it received.
   const subScope = filters.scopes.length === 1 && filters.scopes[0] !== "main" ? filters.scopes[0]! : undefined;
   useEffect(() => {
     if (subScope) {
-      if (getState().subId !== subScope) openSub(subScope);
+      if (getState().sub?.id !== subScope) openSub(subScope, false);
       openedHere.current = subScope;
     } else if (openedHere.current) {
-      if (getState().subId === openedHere.current) closeSub();
+      if (getState().sub?.id === openedHere.current) closeSub();
       openedHere.current = undefined;
     }
   }, [subScope]);
   useEffect(
     () => () => {
-      if (openedHere.current && getState().subId === openedHere.current) closeSub();
+      if (openedHere.current && getState().sub?.id === openedHere.current && !getState().subId) closeSub();
     },
     [],
   );
@@ -82,7 +82,7 @@ export function BlockList(): JSX.Element | null {
     if (e.target !== e.currentTarget) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      go(sessionId, b.id);
+      openItem(sessionId, b);
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
       focusRow(i + 1);
@@ -142,7 +142,7 @@ export function BlockList(): JSX.Element | null {
                   ref={(el) => {
                     if (el) el.style.transform = `translateY(${v.start - HEAD_H}px)`;
                   }}
-                  onClick={() => go(sessionId, b.id)}
+                  onClick={() => openItem(sessionId, b)}
                   onFocus={() => setActive(v.index)}
                   onKeyDown={(e) => onKey(e, b, v.index)}
                 >
@@ -173,8 +173,8 @@ export function BlockList(): JSX.Element | null {
                   <span role="gridcell" className="r">
                     <Num value={fmtTokens(b.tokens)} p={b.provenance.tokens} />
                   </span>
-                  <span role="gridcell" className="r">{isSub ? "—" : <>{fmtPct(b.pctOfWindow)} <Prov p={b.provenance.tokens} compact /></>}</span>
-                  <span role="gridcell" className="r">{fmtPct(b.pctOfUsed)} <Prov p={b.provenance.tokens} compact /></span>
+                  <span role="gridcell" className="r">{isSub ? "—" : <>{fmtPct(b.pctOfWindow)} <Prov p={b.provenance.tokens} /></>}</span>
+                  <span role="gridcell" className="r">{fmtPct(b.pctOfUsed)} <Prov p={b.provenance.tokens} /></span>
                   <span role="gridcell" className="r">{b.turnIndex ?? "—"}</span>
                   <span role="gridcell" className="scope">{b.scope === "main" ? "main" : b.scope.agent}</span>
                 </div>

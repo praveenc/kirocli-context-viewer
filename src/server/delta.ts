@@ -17,6 +17,7 @@ export interface Sent {
   credits: string;
   diagnostics: string;
   startup: string;
+  consumers: string;
 }
 
 export function remember(v: LedgerView): Sent {
@@ -32,6 +33,7 @@ export function remember(v: LedgerView): Sent {
     credits: key(v.credits),
     diagnostics: key(v.diagnostics),
     startup: key(v.startup),
+    consumers: key(v.consumers),
   };
 }
 
@@ -48,6 +50,7 @@ export function snapshotOf(header: SessionHeader, v: LedgerView, manifestVersion
     subLedgers: v.subLedgers,
     diagnostics: v.diagnostics,
     startup: v.startup,
+    consumers: v.consumers,
     manifestVersion,
     seq,
   };
@@ -115,6 +118,10 @@ export function diff(prev: Sent, v: LedgerView, seq: number): Delta | null {
   }
   if (key(v.startup) !== prev.startup) {
     d.startup = v.startup;
+    any = true;
+  }
+  if (key(v.consumers) !== prev.consumers) {
+    d.consumers = v.consumers;
     any = true;
   }
   return any ? d : null;

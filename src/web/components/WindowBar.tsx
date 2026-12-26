@@ -149,7 +149,7 @@ export function WindowBar(): JSX.Element | null {
                 <TypeBadge def={def} />
               </span>
               <span className="n">
-                {fmtTokens(s.tokens)} · {fmtPct((s.tokens / size) * 100)} <Prov p={s.prov} compact />
+                {fmtTokens(s.tokens)} · {fmtPct((s.tokens / size) * 100)} <Prov p={s.prov} />
               </span>
               {s.overCounted && <span className="over" title="The viewer counted more characters than kiro-cli reported for this category; the blocks are scaled down to kiro-cli's figure.">over-counted</span>}
             </button>

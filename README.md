@@ -7,11 +7,11 @@
 
 See what fills the context window of a Kiro CLI session, and what it costs, while the session runs.
 
-The viewer reads the session files that Kiro CLI writes on your machine. It shows every part of the window as a block: the system instructions, steering files, tool schemas, skills, prompts, replies, tool calls and tool results. For each block you see its size and its share of the window. Session credits and the credits of each turn are on the same screen.
+The viewer reads the session files that Kiro CLI writes on your machine. It shows every part of the window as a block: the system instructions, steering files, tool schemas, skills, prompts, replies, tool calls and tool results. For each block you see its size and its share of the window. The page opens on one sentence that names the biggest cost, and one click opens the item behind it.
 
 Use it when you change an agent. Run a session with the change, then compare the context and the credits it costs before you push it.
 
-![The viewer following a session: the window bar, the timeline, the block list, the largest consumers and the turns](docs/images/session-view.png)
+![The dashboard of a session: the biggest cost in one sentence, four figures, the context chart, the ranked list and the inspector](docs/images/session-view.png)
 
 The screenshot shows a test fixture. Every name and number in it is invented.
 

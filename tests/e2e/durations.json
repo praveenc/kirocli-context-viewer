@@ -13,5 +13,6 @@
   "sessions.spec.ts": 1,
   "number-style.spec.ts": 0.7,
   "shell.spec.ts": 0.4,
-  "version.spec.ts": 0.3
+  "version.spec.ts": 0.3,
+  "dashboard.spec.ts": 9.0
 }
