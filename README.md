@@ -11,6 +11,7 @@
 [![Release](https://img.shields.io/github/v/release/praveenc/kirocli-context-viewer)](https://github.com/praveenc/kirocli-context-viewer/releases/latest)
 [![Node.js 22.12+](https://img.shields.io/badge/node-%E2%89%A522.12-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
 See what fills the context window of a Kiro CLI session, and what it costs, while the session runs.
 
@@ -93,7 +94,7 @@ Sessions with no model request yet are hidden. Select *Show sessions with no mod
    The command can finish with no output. That is normal.
 
 2. Open a new terminal window.
-3. Run `kcv --version`. The command prints the version, for example `0.1.0`.
+3. Run `kcv --version`. The command prints the version, for example `0.2.2`.
 
 If step 3 prints `command not found`, the folder where npm puts commands is not on your `PATH`:
 
@@ -138,6 +139,7 @@ The viewer listens on 127.0.0.1 only. To see it from your laptop while it runs o
 | `kcv: no session store at …/sessions` | Kiro CLI has not written a session yet. Run `kiro-cli` once. If your Kiro CLI home is in another folder, pass `--kiro-home`. |
 | `kcv: command not found` | Use `npm start --` in the repository folder, or see [Optional: run it as `kcv` from any folder](#optional-run-it-as-kcv-from-any-folder). |
 | The session list is empty | The viewer shows V3 sessions only. Check that `~/.kiro/sessions/` has files. |
+| The page says "This session does not exist" | The link is wrong, or the files of the session are gone. Click *Show all sessions*. |
 | Numbers look wrong after a Kiro CLI upgrade | Run `kcv doctor`. See [After a Kiro CLI upgrade](docs/guide.md#after-a-kiro-cli-upgrade). |
 
 ## Learn more
@@ -150,6 +152,10 @@ The [user guide](docs/guide.md) has the rest:
 - [Limits](docs/guide.md#limits): what Kiro CLI does not record, and what the viewer cannot show.
 - [Privacy and security](docs/guide.md#privacy-and-security): what the viewer reads, stores and masks.
 - [Develop](docs/guide.md#develop): run the tests and the full verify gate.
+
+## Contribute
+
+Bug reports and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Never post real session content: it can hold secrets.
 
 ## License
 
