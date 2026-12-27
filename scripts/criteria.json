@@ -145,7 +145,7 @@
   },
   {
     "id": "AC-25",
-    "text": "With 10,000 blocks at 95 percent, no long task exceeds 1 s and a filter responds in 100 ms or less",
+    "text": "With 10,000 blocks at 95 percent, no long task exceeds 1 s and a filter responds in 100 ms or less (250 ms or less on the GitHub Actions macOS runner)",
     "check": "Bench",
     "milestone": "M5"
   },

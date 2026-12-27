@@ -112,7 +112,7 @@ Audit material (git-ignored, local only):
 | UI | `src/web/` |
 | Fixtures, golden files, lock | `fixtures/defs/`, `fixtures/golden/`, `fixtures/LOCK.sha256` |
 | Gate | `scripts/verify.mjs`, `scripts/criteria.json`, `scripts/lock.mjs` |
-| Evidence | `evidence/summary.md`, `evidence/bench/`, `evidence/exposure.md` |
+| Evidence (not committed) | `evidence/` after a local run, or the `evidence` artifact of a CI run |
 | Real-store report (never commit) | `evidence/doctor.md` |
 | User guide (moved out of the README) | `docs/guide.md` |
 | Screenshots (from fixtures and `tests/helpers/sample-session.ts`) | `docs/images/`; refresh with a temporary `tests/e2e/zz-shots.spec.ts` |
@@ -128,7 +128,6 @@ Audit material (git-ignored, local only):
 - D-30: real-store difference. Skill loads are marked by `_meta.kiro.disclosedContext.type: skill` on any tool, not only on `disclose_context`.
 - D-31: after about 30 turns, kiro-cli trims history without a marker on disk. The viewer marks the category over-counted.
 - D-38: access control is the loopback bind plus the Host, Sec-Fetch-Site and Origin guards. There is no login.
-- D-53: CI scopes the gate by branch; `feat/mN-*` runs `--through MN`, every other branch needs all 30 criteria.
 - D-55, D-56: rebase merges only; rebase the next branch onto `main` after each merge.
 - D-62: the session list sorts by launch time, not live-first.
 - D-66: request credits are the rise of `creditSplit.main` between usage points, tagged derived.
@@ -151,7 +150,6 @@ Audit material (git-ignored, local only):
 - Subagent pattern that worked: give each agent the task, the criterion ids, the files to read and an exclusive list of files it owns. Then check its test output before you accept the result.
 
 - kiro-cli 3.14 writes a cumulative `creditSplit` right before each `contextUsage`, so request credits are the rise of `main` between points. The locked fixtures put the split after the last request, so the ledger also settles a trailing split at `usage_summary` (D-66).
-- `npm run verify` rewrites `evidence/`. Commit it only after a full run that passed.
 - A layout check needs a real browser at several widths. The audit's DOM checks found the page-scroll and narrow-layout bugs; only screenshots found the icon, legend and button overlaps. Verify a subagent's screenshot claims by opening the images yourself.
 - An `overflow` box clips an absolute child only when the box is in the child's containing-block chain. Hidden `.sr-only` text inside a scroll container can widen the page.
 - Wrap every background server test in `timeout` and stop it by PID. `kill %N` does nothing in a non-interactive shell, and a live child holds the tool's output pipe open.
