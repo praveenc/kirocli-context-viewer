@@ -8,7 +8,7 @@ import type { Block, BlockPart } from "../core/types.js";
 import { readRaw } from "./content.js";
 
 /** Sizes of the specs in the result of a tool-loading call, by tool name. Null when it names no tools. */
-export function specSizes(text: string): Map<string, number> | null {
+function specSizes(text: string): Map<string, number> | null {
   let list: unknown;
   try {
     list = JSON.parse(text);

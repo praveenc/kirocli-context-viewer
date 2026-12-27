@@ -336,7 +336,7 @@ describe("project audit", () => {
     const dir = join(home, listing().fixtures["f03-subagent"]!.path, "sub-executions");
     const file = join(dir, readdirSync(dir)[0]!);
     chmodSync(file, 0o000);
-    expect((await get(s.port, `/api/sessions/${sid()}/components`)).status).toBe(200);
+    expect((await get(s.port, `/api/sessions/${sid()}/blocks/nope`)).status).toBe(404);
   });
 
   it("AC-05 a read error in a content request answers 500, and the server goes on", async () => {

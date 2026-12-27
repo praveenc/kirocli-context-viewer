@@ -342,63 +342,6 @@ export interface Consumer {
 /** The largest consumers of each mode, precomputed on the server. */
 export type ConsumerTotals = Record<ConsumerMode, { total: number; rows: Consumer[] }>;
 
-/** One load of a component. */
-export interface ComponentLoad {
-  /** 0 when it loaded at startup. */
-  turnIndex: number;
-  request: number;
-  blockId?: string;
-  tokens: number;
-  inWindow: boolean;
-}
-
-export interface ComponentSummary {
-  id: string;
-  kind: ComponentKind;
-  name: string;
-  tokens: number;
-  chars: number;
-  provenance: Provenance;
-  blockIds: string[];
-  loads: ComponentLoad[];
-  /** The block that holds the content, when the store has it. */
-  contentBlockId?: string;
-}
-
-/** One tool of an MCP server, as far as the session shows it. */
-export interface ServerTool {
-  name: string;
-  calls: number;
-  /** Tokens of its spec when the session loaded it, else null: Kiro CLI does not report it. */
-  specTokens: number | null;
-}
-
-/** One category that part of the unattributed tokens come from. */
-interface UnattributedPart {
-  category: CategoryId;
-  reported: number;
-  found: number;
-  left: number;
-}
-
-export interface HookRun {
-  blockId: string;
-  turnIndex: number;
-  request: number;
-  status?: string;
-  trigger?: string;
-  /** The nearest tool call. Kiro CLI does not record the link, so it is inferred. */
-  callId?: string;
-  callTitle?: string;
-}
-
-export interface ComponentDetail extends ComponentSummary {
-  content?: BlockContent;
-  server?: { tools: ServerTool[]; calls: number; callTokens: number; specTokens: number | null; allServersSpecTokens: number };
-  hook?: { actionType?: string; runs: HookRun[] };
-  unattributed?: { split: boolean; parts: UnattributedPart[] };
-}
-
 /** The always-on blocks at the first anchor after the always-on split (FR-11). */
 export interface StartupSnapshot {
   /** Main-file line of the anchor the sizes come from. */

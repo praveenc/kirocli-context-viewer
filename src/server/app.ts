@@ -9,7 +9,6 @@ import { ManifestWatcher } from "../core/manifest/watch.js";
 import { listSessions } from "../core/store/discovery.js";
 import { nodeFs, type FsPort } from "../core/store/fsport.js";
 import { SESSION_ID_RE, SUB_ID_RE } from "../core/store/ids.js";
-import { listComponents, readComponent } from "./components.js";
 import { readContent, readSpill, type LineSelection } from "./content.js";
 import { BIND_ADDRESS, checkRequest, revealAllowed, send, sendError } from "./guards.js";
 import { openStream, Registry } from "./registry.js";
@@ -166,21 +165,6 @@ export function createApp(o: AppOptions): App {
           else sendError(res, r.status, r.reason);
         });
         return "/api/sessions/:id/blocks/:block";
-      }
-      if (parts[4] === "components" && parts.length === 5) {
-        whenLoaded(f, res, () => send(res, 200, { components: listComponents(f.currentView()) }));
-        return "/api/sessions/:id/components";
-      }
-      if (parts[4] === "components" && parts.length === 6) {
-        const componentId = decode(parts[5] ?? "");
-        const reveal = wantsReveal();
-        if (reveal === null) return "/api/sessions/:id/components/:component";
-        whenLoaded(f, res, () => {
-          const c = componentId ? readComponent(f.entry, f.currentView(), componentId, { reveal, fs, sessionId: id }) : null;
-          if (c) send(res, 200, c);
-          else sendError(res, 404, "no such component");
-        });
-        return "/api/sessions/:id/components/:component";
       }
       if (parts[4] === "spill" && parts.length === 6) {
         const name = decode(parts[5] ?? "");

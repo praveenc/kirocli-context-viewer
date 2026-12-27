@@ -254,8 +254,6 @@ kcv --help | --version
 | `GET /api/sessions/:id/blocks/:blockId` | Block content, redacted, with `contentType` of `json`, `markdown` or `text` |
 | `GET /api/sessions/:id/blocks/:blockId?reveal=1` | Unredacted content. Requires the header `X-KCV-Reveal: 1` on a same-origin request |
 | `GET /api/sessions/:id/blocks/:blockId?lines=start` | The first look at a long text: its first lines, the start of its heaviest section and its last lines, in `parts`. `?lines=<from>-<to>` returns that range. The whole text is redacted before the cut. A text or markdown answer always has `lineCount` and `sections` |
-| `GET /api/sessions/:id/components` | The components of the session: steering files, skills, hooks, MCP servers, system instructions, category totals and unattributed tokens, each with an id, a kind, its blocks, its loads and its tokens |
-| `GET /api/sessions/:id/components/:componentId` | One component: its content once (redacted; `?reveal=1` as for a block), every load, and what its kind adds: the tools of an MCP server with spec size and calls, the runs of a hook, or reported against found tokens per category |
 | `GET /api/sessions/:id/sub/:subExecutionId/stream` | Same stream shape for one sub-agent run |
 | `GET /api/sessions/:id/spill/:name` | A spilled tool output from the `tool-outputs/` folder of the session, redacted, at most 4 MB. `?reveal=1` and `?lines=` work as for a block |
 | `GET /api/manifest` | The merged manifest and the reason when the user manifest is rejected: `{version, manifest, userError?, viewerVersion, checkedKiroCli}` |
