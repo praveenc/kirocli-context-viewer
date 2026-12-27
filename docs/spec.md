@@ -267,14 +267,13 @@ Session and sub-execution ids are matched against the directory listing. Block i
 type Snapshot = {
   session: SessionHeader; window: WindowState; blocks: Block[]; turns: TurnSummary[]; credits: Credits | null;
   markers: Marker[]; usage: UsagePoint[]; activity: ActivityItem[]; subLedgers: SubLedgerSummary[];
-  diagnostics: Diagnostics; startup: StartupSnapshot | null; manifestVersion: string; seq: number;
+  diagnostics: Diagnostics; manifestVersion: string; seq: number;
 };
 type Delta = {
   seq: number; session?: HeaderMeta;  // title, agent, model, effort and workspace, when one of them changed
   added: Block[]; updated: (Partial<Block> & { id: string })[]; evicted: string[]; removed: string[];
   window?: WindowState; turns?: TurnSummary[]; credits?: Credits | null; activity?: ActivityItem[];
   markers?: Marker[]; usage?: UsagePoint[]; subLedgers?: SubLedgerSummary[]; diagnostics?: Diagnostics;
-  startup?: StartupSnapshot | null;
 };
 type WindowState = {
   sizeTokens: number; sizeProvenance: Provenance; usedTokens: number; usagePercentage: number; usageKnown: boolean;
