@@ -1,4 +1,5 @@
 // session.json decoding. Field names of kiro-cli 3.14 live here and in kiro3.ts only.
+import { redactTitle } from "../redact/index.js";
 import type { SessionMeta } from "./events.js";
 
 type Obj = Record<string, unknown>;
@@ -22,7 +23,7 @@ export function decodeSessionJson(raw: unknown, fallbackId = ""): SessionMeta {
   const cat = isObj(o.skillCatalogueContextWindow) ? o.skillCatalogueContextWindow : {};
   const meta: SessionMeta = {
     id: str(o.id) ?? fallbackId,
-    title: str(o.title) ?? "",
+    title: redactTitle(str(o.title) ?? ""),
     agent: str(o.agentMode) ?? str(kiro.modeId) ?? "",
     model: normModel(o.modelId),
     effort: str(o.effortLevel) ?? "",

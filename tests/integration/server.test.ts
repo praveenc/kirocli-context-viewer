@@ -153,6 +153,26 @@ describe("content and redaction", () => {
     for (const x of secrets()) expect(text).not.toContain(x.value);
   });
 
+  it("AC-15 session title is redacted in the session list and stream", async () => {
+    const fakeSecret = "AKIAIOSFODNN7EXAMPLE";
+    const metaPath = join(home, listing().fixtures["f02-tools"]!.path, "session.json");
+    const meta = JSON.parse(readFileSync(metaPath, "utf8")) as Record<string, unknown>;
+    meta.title = `Debug key ${fakeSecret}`;
+    writeFileSync(metaPath, JSON.stringify(meta));
+
+    const listRes = await get(s.port, "/api/sessions");
+    expect(listRes.status).toBe(200);
+    expect(listRes.body).not.toContain(fakeSecret);
+    expect(listRes.body).toContain("[redacted: aws access key id, 20 chars]");
+
+    const c = sse(`/api/sessions/${id("f02-tools")}/stream`);
+    const snap = await c.first((e) => e.event === "snapshot");
+    c.close();
+    const snapText = JSON.stringify(snap.data);
+    expect(snapText).not.toContain(fakeSecret);
+    expect(snapText).toContain("[redacted: aws access key id, 20 chars]");
+  });
+
   it("AC-15 a spill file written after the session opens gets its link (#34)", async () => {
     const out = join(home, listing().fixtures["f02-tools"]!.path, "tool-outputs");
     const files = readdirSync(out).map((n) => [n, readFileSync(join(out, n))] as const);
