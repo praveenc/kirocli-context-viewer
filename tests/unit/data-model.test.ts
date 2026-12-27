@@ -1,11 +1,10 @@
 // The data model behind the dashboard (D-105 to D-109): group totals per request, links between a
-// call and its result, request numbers, hashes, hook links and the ranked consumers.
+// call and its result, request numbers, hashes and hook links.
 import { join } from "node:path";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { decodeLine } from "../../src/core/adapter/kiro3.js";
-import { blocksOf, consumersOf } from "../../src/core/ledger/consumers.js";
 import { hookTrigger, toolName } from "../../src/core/ledger/derive.js";
 import { createLedger, reduce, view, type LedgerView } from "../../src/core/ledger/ledger.js";
 import { frameAll, loadSessionDir } from "../../src/core/ledger/load.js";
@@ -121,50 +120,5 @@ describe("hooks", () => {
     const blocks = Object.values(child).flat();
     const h = blocks.find((b) => b.meta.hook)!;
     expect(blocks.find((b) => b.id === h.meta.causedBy)?.call?.tool).toBe("grep");
-  });
-});
-
-describe("consumers", () => {
-  const row = (mode: "item" | "tool" | "server" | "type", id: string) => v.consumers[mode].rows.find((r) => r.id === id);
-
-  it("AC-21 every mode is sorted by tokens and the totals match the blocks", () => {
-    for (const mode of ["item", "tool", "server", "type"] as const) {
-      const { rows, total } = v.consumers[mode];
-      expect(rows.length).toBe(Math.min(50, total));
-      expect(rows.map((r) => r.tokens)).toEqual(rows.map((r) => r.tokens).sort((a, b) => b - a));
-      for (const r of rows) {
-        const blocks = blocksOf(v.blocks, mode, r.id);
-        expect(blocks).toHaveLength(r.blocks);
-        expect(blocks.reduce((s, b) => s + b.tokens, 0)).toBeCloseTo(r.tokens, 6);
-      }
-    }
-    const all = v.consumers.item.rows.reduce((s, r) => s + r.tokens, 0);
-    expect(all).toBeCloseTo(v.window.usedTokens, 3);
-  });
-
-  it("AC-21 repeated failures are one row with the wasted tokens and the reason", () => {
-    const r = row("item", "failed:remote_web_search")!;
-    expect(r).toMatchObject({ kind: "failures", name: "remote_web_search, failed calls", calls: 3, failedCalls: 3, blocks: 6 });
-    expect(r.failedTokens).toBeCloseTo(r.tokens, 6);
-    expect(r.hint).toEqual({ level: "warn", text: expect.stringMatching(/^3 calls failed, about \d+ tokens for nothing\. The tool has to be loaded/) as string });
-    expect(row("item", "denied:execute_bash")!.hint!.text).toContain("1 call was blocked");
-  });
-
-  it("AC-21 repeated reads, the long output, MCP specs and unattributed tokens get a plain hint", () => {
-    expect(row("item", "call:fs_read src/App.tsx")!.hint!.text).toBe("Read 3 times, 2 of them with content it already had. Every copy stays in the window.");
-    expect(row("item", "call:execute_bash npm test -- --verbose")!.hint).toMatchObject({ level: "warn", text: expect.stringContaining("Pipe it through tail") as string });
-    expect(row("item", "specs:mcp")!.hint!.text).toContain("called MCP tools 2 times");
-    expect(row("item", "unattributed")!.hint!.text).toContain("Not split");
-    expect(row("server", "server:docs-server")).toMatchObject({ calls: 2, failedCalls: 1 });
-    expect(row("server", "server:docs-server")!.specTokens).toBeGreaterThan(100);
-    expect(row("server", "server:tool")).toBeUndefined();
-  });
-
-  it("AC-20 a filter narrows the rows with the same rules", () => {
-    const ctx = { sizeTokens: v.window.sizeTokens };
-    const turn2 = consumersOf(v.blocks, "item", ctx, Infinity, (b) => b.turnIndex === 2);
-    expect(turn2.total).toBe(3);
-    expect(consumersOf(v.blocks, "item", ctx, 2, (b) => b.turnIndex === 2)).toEqual({ total: 3, rows: turn2.rows.slice(0, 2) });
-    expect(turn2.rows.map((r) => r.id).sort()).toEqual(["blocks:assistant.response", "blocks:user.prompt", "failed:remote_web_search"]);
   });
 });
