@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { decodeSessionJson } from "../../src/core/adapter/session.js";
 import { redactContent, redactJson, redactText, redactTitle } from "../../src/core/redact/index.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -156,4 +157,25 @@ describe("a private key that was cut", () => {
     redactText(`${begin}\n${(line + "\n").repeat(15_000)}`);
     expect(performance.now() - t).toBeLessThan(500);
   });
+});
+
+describe("secrets in object keys", () => {
+  it("AC-15 a known secret pattern is masked as a key, and no entry is lost", () => {
+    const ids = ["AKIAIOSFODNN7EXAMPLE", "AKIAIOSFODNN7EXAMPL2"];
+    const r = redactContent(JSON.stringify({ users: { [ids[0]!]: "ana", [ids[1]!]: "ben" } }));
+    for (const id of ids) expect(r.text).not.toContain(id);
+    expect(Object.values((JSON.parse(r.text) as { users: object }).users)).toEqual(["ana", "ben"]);
+    expect(r.findings).toHaveLength(2);
+    expect(redactContent(r.text).text).toBe(r.text);
+  });
+
+  it("AC-15 ordinary keys do not change", () => {
+    const o = { password_policy_description: 1, "src/web/components/App.tsx": 1, "https://example.test/a?b=c": 1, "a key with several words in it": 1, "0123456789abcdef0123456789abcdef01234567": 1 };
+    expect(Object.keys((redactJson(o).value as object))).toEqual(Object.keys(o));
+  });
+});
+
+it("AC-15 the title of session.json is redacted and not cut", () => {
+  const { title } = decodeSessionJson({ title: `AKIAIOSFODNN7EXAMPLE ${"x".repeat(300)}` });
+  expect(title).toBe(`[redacted: aws access key id, 20 chars] ${"x".repeat(300)}`);
 });
