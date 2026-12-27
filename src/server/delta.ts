@@ -17,7 +17,6 @@ export interface Sent {
   markers: string;
   credits: string;
   diagnostics: string;
-  startup: string;
 }
 
 export function metaOf(h: SessionHeader): HeaderMeta {
@@ -37,7 +36,6 @@ export function remember(v: LedgerView, meta: HeaderMeta): Sent {
     markers: key(v.markers),
     credits: key(v.credits),
     diagnostics: key(v.diagnostics),
-    startup: key(v.startup),
   };
 }
 
@@ -53,7 +51,6 @@ export function snapshotOf(header: SessionHeader, v: LedgerView, manifestVersion
     activity: v.activity,
     subLedgers: v.subLedgers,
     diagnostics: v.diagnostics,
-    startup: v.startup,
     manifestVersion,
     seq,
   };
@@ -121,10 +118,6 @@ export function diff(prev: Sent, v: LedgerView, meta: HeaderMeta, seq: number): 
   }
   if (key(v.diagnostics) !== prev.diagnostics) {
     d.diagnostics = v.diagnostics;
-    any = true;
-  }
-  if (key(v.startup) !== prev.startup) {
-    d.startup = v.startup;
     any = true;
   }
   return any ? d : null;

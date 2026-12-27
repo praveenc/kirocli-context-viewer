@@ -300,15 +300,6 @@ export interface SubLedgerSummary {
   parentBlockId?: string;
 }
 
-/** The always-on blocks at the first anchor after the always-on split (FR-11). */
-export interface StartupSnapshot {
-  /** Main-file line of the anchor the sizes come from. */
-  line: number;
-  turnIndex: number;
-  usagePercentage: number;
-  blocks: Block[];
-}
-
 export interface Snapshot {
   session: SessionHeader;
   window: WindowState;
@@ -320,7 +311,6 @@ export interface Snapshot {
   activity: ActivityItem[];
   subLedgers: SubLedgerSummary[];
   diagnostics: Diagnostics;
-  startup: StartupSnapshot | null;
   manifestVersion: string;
   seq: number;
 }
@@ -343,7 +333,6 @@ export interface Delta {
   usage?: UsagePoint[];
   subLedgers?: SubLedgerSummary[];
   diagnostics?: Diagnostics;
-  startup?: StartupSnapshot | null;
 }
 
 // ---------- manifest ----------
