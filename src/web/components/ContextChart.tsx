@@ -27,7 +27,7 @@ interface Geo {
 
 function geoOf(w: number, n: number): Geo {
   const small = w < 560;
-  const left = small ? 46 : 50;
+  const left = 50;
   const right = small ? 8 : 14;
   const bin = binSize(n, w - left - right, 4);
   const cols = Math.ceil(n / bin);
