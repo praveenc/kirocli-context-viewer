@@ -35,7 +35,7 @@ export function LongText({ body, showAll }: { body: BlockContent; showAll: () =>
           {`Heaviest part: ${heavy.label}, ${n(heavy.end - heavy.start)} of ${n(total)} lines (${Math.round(heavy.share * 100)}%).`}
         </p>
       )}
-      <pre className={total <= 3 ? "output wrap" : "output"} tabIndex={0} aria-label="Output">
+      <pre className={total <= 3 ? "output wrap-text" : "output"} tabIndex={0} aria-label="Output">
         {parts.map((p) => {
           const gap = p.from - at;
           at = p.from + p.lines.length;

@@ -13,7 +13,8 @@
   "files": [
     "dist/",
     "README.md",
-    "docs/"
+    "docs/",
+    "src/web/fonts/*.txt"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json && vite build",

@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { test, expect } from "./harness.js";
 import { REPO } from "../helpers/live-writer.js";
+import { fmtPct, fmtShare } from "../../src/web/lib/format.js";
 
 interface GBlock { id: string; type: string; pctOfWindow: number; pctOfUsed: number; provenance: { chars: string; tokens: string }; meta: Record<string, unknown> }
 interface Golden { sessionId: string; checkpoints: { after: unknown; blocks: GBlock[] }[] }
@@ -10,29 +11,26 @@ interface Golden { sessionId: string; checkpoints: { after: unknown; blocks: GBl
 function golden(name: string): Golden {
   return JSON.parse(readFileSync(join(REPO, "fixtures", "golden", `${name}.json`), "utf8")) as Golden;
 }
-const pct = (n: number): string => (n < 0.01 ? "<0.01%" : `${n.toFixed(2)}%`);
 const open = (page: Page, url: string, sid: string, id: string): Promise<unknown> => page.goto(`${url}#/s/${sid}/b/${encodeURIComponent(id)}`);
 
-test("AC-22 the inspector opens on content, with percentages and provenance in the block details", async ({ page, kcv }) => {
-  const g = golden("f02-tools");
-  const end = g.checkpoints.find((c) => c.after === "end")!;
-  const b = end.blocks.find((x) => x.id === "m:8336")!;
+test("AC-22 the inspector shows the content, the percentages and the provenance of a block", async ({ page, kcv }) => {
+  const b = golden("f02-tools").checkpoints.find((c) => c.after === "end")!.blocks.find((x) => x.id === "m:8336")!;
   const sid = kcv.id("f02-tools");
   await kcv.open(page, sid);
   await open(page, kcv.url, sid, b.id);
   const dd = page.getByTestId("inspector");
-  await expect(dd).toBeVisible();
+  await expect(dd).toHaveAttribute("data-open", "true");
   await expect(page.getByTestId("insp-content").locator("pre, .json").first()).not.toBeEmpty();
-  await expect(page.getByTestId("insp-pct-window").last()).toBeHidden();
   await expect(page.getByTestId("insp-close")).toBeFocused();
-  await page.getByTestId("block-details").last().locator("summary").click();
-  await expect(page.getByTestId("insp-pct-window").last()).toHaveText(pct(b.pctOfWindow));
-  await expect(page.getByTestId("insp-pct-used").last()).toHaveText(pct(b.pctOfUsed));
-  await expect(page.getByTestId("insp-chars").last()).toContainText("(derived)");
-  await expect(page.getByTestId("insp-tokens").last()).toContainText("(estimated)");
+  const nums = dd.locator(".nums").first();
+  await expect(nums).toContainText(`Of used${fmtShare(b.pctOfUsed)}`);
+  await expect(nums).toContainText(`Of window${fmtPct(b.pctOfWindow)}`);
+  await expect(nums.locator(".tok")).toHaveAttribute("data-provenance", b.provenance.tokens);
+  await expect(page.getByTestId("insp-chars").locator(".tok")).toHaveAttribute("data-provenance", b.provenance.chars);
+  await expect(dd.locator(".tags")).toContainText(b.provenance.tokens);
   await expect(dd.getByText("docs-server::fetch_page").first()).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(dd).toHaveCount(0);
+  await expect(dd).toHaveAttribute("data-open", "false");
   expect(page.url()).not.toContain("/b/");
 });
 

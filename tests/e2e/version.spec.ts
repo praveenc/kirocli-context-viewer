@@ -9,9 +9,9 @@ const pkg = JSON.parse(readFileSync(join(REPO, "package.json"), "utf8")) as { ve
 test("AC-28 ui the footer shows the viewer version and the Kiro CLI version it was checked with", async ({ page, kcv }) => {
   await page.goto(kcv.url);
   const note = page.getByTestId("viewer-version");
-  await expect(note).toHaveText(`kcv ${pkg.version} · checked with Kiro CLI 3.14`);
-  await expect(note).toHaveAttribute("title", /kcv doctor/);
-  await expect(page.locator(".topbar")).not.toContainText("checked with");
+  await expect(note).toHaveText(`Version ${pkg.version} · checked with kiro-cli 3.14`);
+  await expect(note).toHaveAttribute("data-tip", /kcv doctor/);
+  await expect(page.locator("header")).not.toContainText("checked with");
   await kcv.open(page, kcv.id("f02-tools"));
-  await expect(note).toHaveText(`kcv ${pkg.version} · checked with Kiro CLI 3.14`);
+  await expect(note).toHaveText(`Version ${pkg.version} · checked with kiro-cli 3.14`);
 });

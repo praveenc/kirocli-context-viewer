@@ -62,7 +62,7 @@ export function componentKey(b: Block): Key | undefined {
 }
 
 /** The consumer of a block in one mode, or undefined when the mode does not show the block. */
-export function consumerKey(b: Block, mode: ConsumerMode): Key | undefined {
+function consumerKey(b: Block, mode: ConsumerMode): Key | undefined {
   if (mode === "type") return { id: b.type, kind: "type", name: b.type };
   if (mode === "tool") return b.call ? { id: b.call.tool, kind: "tool", name: b.call.tool } : undefined;
   if (mode === "server") {
@@ -86,7 +86,7 @@ const SHELL = /^(execute_bash|execute_cmd|shell|bash|run_command)$/;
 const READ = /^(fs_read|read_file|read|read_files|cat)$/;
 
 /** What kind of output a call gives, in plain words. */
-export function outputNoun(tool: string): "command output" | "file read" | "tool result" {
+function outputNoun(tool: string): "command output" | "file read" | "tool result" {
   return SHELL.test(tool) ? "command output" : READ.test(tool) ? "file read" : "tool result";
 }
 

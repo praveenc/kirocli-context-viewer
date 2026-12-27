@@ -66,6 +66,8 @@ export type EventBody =
       policyDenial?: PolicyDenial;
       /** Tool ids ("server::tool") that this call loads. */
       loads?: string[];
+      /** The arguments ask for part of the output. */
+      limited?: true;
       hash?: string;
       agentMode?: string;
     }

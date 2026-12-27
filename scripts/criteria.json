@@ -115,13 +115,13 @@
   },
   {
     "id": "AC-20",
-    "text": "Filters by type, status, turn and scope show the right rows and leave the totals unchanged",
+    "text": "Filters by harness part, by turn and by a turn × part cell show the right rows and leave the totals unchanged. Evicted blocks look different",
     "check": "End-to-end",
     "milestone": "M4"
   },
   {
     "id": "AC-21",
-    "text": "Largest consumers shows 8, then all, in the right order",
+    "text": "The figures and the findings lead to the right items, and the blocks table shows the 15 largest blocks, then all, in the right order",
     "check": "End-to-end",
     "milestone": "M4"
   },
@@ -151,13 +151,13 @@
   },
   {
     "id": "AC-26",
-    "text": "Each block type renders with a distinct color and an icon with label, and the page has no critical accessibility violation",
+    "text": "Each harness part has a distinct color and a label, each block type has a label, and the page has no critical accessibility violation",
     "check": "End-to-end",
     "milestone": "M4"
   },
   {
     "id": "AC-27",
-    "text": "The startup budget lists every always-on block of the golden session with the right sizes",
+    "text": "The startup view lists every always-on block of the golden session with the right sizes",
     "check": "End-to-end",
     "milestone": "M4"
   },
@@ -169,7 +169,7 @@
   },
   {
     "id": "AC-29",
-    "text": "The activity feed shows pass, fail and denied tool calls, a skill load, a steering inclusion and a sub-agent run for the golden session",
+    "text": "The page shows ok, failed and denied tool calls, a skill load, a steering inclusion and a sub-agent run for the golden session",
     "check": "End-to-end",
     "milestone": "M4"
   },

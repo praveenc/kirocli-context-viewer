@@ -2,12 +2,11 @@
 // dialog over the view. Filters live in the store, so they survive closing and opening the list.
 import { useEffect, useMemo, useRef, type JSX, type KeyboardEvent, type MouseEvent } from "react";
 import type { SessionHeader } from "../../core/types.js";
-import { follow, go, loadSessions } from "../lib/api.js";
-import { fmtAgo, fmtCredits, fmtPct } from "../lib/format.js";
+import { follow, loadSessions } from "../lib/api.js";
+import { fmtAgo, fmtCredits, fmtPct, fmtWhen } from "../lib/format.js";
 import { EMPTY_BROWSE, browse, isFiltered, shortPath, startedAt, type BrowseFilters, type Since, type SortKey, type StateFilter } from "../lib/sessions.js";
 import { setState, useStore } from "../lib/store.js";
 import { Icon } from "./Icon.js";
-import { Prov } from "./common.js";
 import "./sessions.css";
 
 const STATES: [StateFilter, string][] = [
@@ -26,8 +25,6 @@ const SINCE: [Since, string][] = [
 const STATE_LABEL = { live: "Live", recent: "Recent", idle: "Idle" } as const;
 const STATE_HINT = { live: "Kiro CLI is writing to this session now", recent: "Written in the last few minutes", idle: "Not written recently" } as const;
 
-const fmtWhen = (iso: string) => new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-
 function SortHead({ k, label, f, r }: { k: SortKey; label: string; f: BrowseFilters; r?: boolean }): JSX.Element {
   const on = f.sort === k;
   const set = () => setFilters({ sort: k, desc: on ? !f.desc : k !== "title" && k !== "agent" });
@@ -35,7 +32,7 @@ function SortHead({ k, label, f, r }: { k: SortKey; label: string; f: BrowseFilt
     <th className={r ? "r" : undefined} aria-sort={on ? (f.desc ? "descending" : "ascending") : "none"}>
       <button type="button" className="sort" onClick={set}>
         {label}
-        <span aria-hidden="true" className="sort-mark">{on ? (f.desc ? "▼" : "▲") : ""}</span>
+        {on && <span aria-hidden="true">{f.desc ? " ↓" : " ↑"}</span>}
       </button>
     </th>
   );
@@ -56,7 +53,7 @@ function Row({ s, current, pick }: { s: SessionHeader; current?: string; pick: (
         </span>
       </td>
       <td className="when" title={new Date(startedAt(s)).toLocaleString()} data-testid="session-started">
-        {fmtWhen(new Date(startedAt(s)).toISOString())}
+        {fmtWhen(startedAt(s))}
       </td>
       <td className="when" title={new Date(s.lastActivity).toLocaleString()}>
         {fmtAgo(s.lastActivity)}
@@ -65,7 +62,7 @@ function Row({ s, current, pick }: { s: SessionHeader; current?: string; pick: (
         <button type="button" className="session-link" onClick={(e) => (stop(e), pick(s.id))} title={s.title || s.id}>
           {s.title || "Untitled session"}
         </button>
-        <span className="sub mono">{s.id}</span>
+        <code className="sub">{s.id}</code>
       </td>
       <td>
         {s.agent ? (
@@ -73,18 +70,18 @@ function Row({ s, current, pick }: { s: SessionHeader; current?: string; pick: (
             {s.agent}
           </button>
         ) : (
-          <span className="muted">—</span>
+          <span className="hint">—</span>
         )}
       </td>
       <td className="nowrap">
         {s.model || "—"}
         {s.effort && <span className="sub">effort {s.effort}</span>}
       </td>
-      <td className="folder mono" title={s.workspace}>
+      <td className="folder" title={s.workspace}>
         {s.workspace ? shortPath(s.workspace) : "—"}
       </td>
-      <td className="r nowrap">{s.contextPct === null ? <span className="muted">—</span> : <>{fmtPct(s.contextPct)} <Prov p="reported" /></>}</td>
-      <td className="r nowrap">{s.credits ? <>{fmtCredits(s.credits.total)} <Prov p="reported" /></> : <span className="muted">{fmtCredits(null)}</span>}</td>
+      <td className="r nowrap">{s.contextPct === null ? <span className="hint">—</span> : <>{fmtPct(s.contextPct)}</>}</td>
+      <td className="r nowrap">{s.credits ? <>{fmtCredits(s.credits.total)}</> : <span className="hint">{fmtCredits(null)}</span>}</td>
     </tr>
   );
 }
@@ -120,8 +117,8 @@ export function SessionBrowser({ mode }: { mode: "page" | "dialog" }): JSX.Eleme
 
   const pick = (id: string) => {
     setState({ pickerOpen: false });
-    go(id);
     follow(id);
+    location.hash = `#/s/${id}`;
   };
   const onSearchKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && b.rows.length === 1) pick(b.rows[0]!.id);
@@ -130,16 +127,16 @@ export function SessionBrowser({ mode }: { mode: "page" | "dialog" }): JSX.Eleme
   const clear = () => setFilters({ ...EMPTY_BROWSE, showEmpty: f.showEmpty, sort: f.sort, desc: f.desc });
 
   const body = (
-    <section className={`sessions ${mode}`} aria-label="Sessions" data-testid="picker" role={mode === "dialog" ? "dialog" : undefined} aria-modal={mode === "dialog" ? true : undefined}>
+    <section className={mode === "page" ? "sessions on-page" : "sessions dialog"} aria-label="Sessions" data-testid="picker" role={mode === "dialog" ? "dialog" : undefined} aria-modal={mode === "dialog" ? true : undefined}>
       <div className="sessions-head">
         <h2 className="sessions-title">Sessions</h2>
-        <span className="muted">on this host</span>
-        <span className="spacer" />
-        <span className="muted" data-testid="session-count" aria-live="polite">
+        <span className="hint">on this host</span>
+        <span className="sp" />
+        <span className="hint" data-testid="session-count" aria-live="polite">
           {b.rows.length === b.total ? `${b.total} sessions` : `${b.rows.length} of ${b.total} sessions`}
         </span>
         {mode === "dialog" && (
-          <button type="button" className="btn small" onClick={() => setState({ pickerOpen: false })} aria-label="Close">
+          <button type="button" className="btn sm" onClick={() => setState({ pickerOpen: false })} aria-label="Close">
             <Icon name="x" />
           </button>
         )}
@@ -176,7 +173,7 @@ export function SessionBrowser({ mode }: { mode: "page" | "dialog" }): JSX.Eleme
         </select>
         <div className="seg" role="group" aria-label="State">
           {STATES.map(([v, l]) => (
-            <button key={v} type="button" className="btn small" aria-pressed={f.state === v} onClick={() => setFilters({ state: v })} data-state-filter={v}>
+            <button key={v} type="button" aria-pressed={f.state === v} onClick={() => setFilters({ state: v })} data-state-filter={v}>
               {l} <span className="n">{b.states[v]}</span>
             </button>
           ))}
@@ -188,17 +185,17 @@ export function SessionBrowser({ mode }: { mode: "page" | "dialog" }): JSX.Eleme
           </label>
         )}
         {filtered && (
-          <button type="button" className="btn small" onClick={clear} data-testid="session-clear">
+          <button type="button" className="btn sm" onClick={clear} data-testid="session-clear">
             Clear filters
           </button>
         )}
       </div>
-      {err && <p className="note warn-note">{err}</p>}
+      {err && <p className="note">{err}</p>}
       {!sessions.length && !err && <p className="empty">No Kiro CLI sessions with a trace were found. Run kiro-cli once, then this list fills in by itself.</p>}
       {sessions.length > 0 && b.rows.length === 0 && (
         <p className="empty">
           No session matches these filters.{" "}
-          <button type="button" className="linklike" onClick={clear}>
+          <button type="button" className="lnk" onClick={clear}>
             Clear filters
           </button>
         </p>

@@ -14,9 +14,10 @@ import { findSession, listSubExecutions, readSessionMeta, refreshSession, type S
 import type { FsPort } from "../core/store/fsport.js";
 import { LineFramer } from "../core/tail/framer.js";
 import { DirWatcher, Tailer } from "../core/tail/tailer.js";
-import type { Block, HeaderMeta, SessionHeader } from "../core/types.js";
+import type { Block, BlockPart, HeaderMeta, SessionHeader } from "../core/types.js";
 import { diff, metaOf, remember, snapshotOf, type Sent } from "./delta.js";
 import { SECURITY_HEADERS } from "./guards.js";
+import { addParts } from "./parts.js";
 
 const HEARTBEAT_MS = 500;
 const RING = 512;
@@ -50,6 +51,7 @@ class Follower extends EventEmitter {
   st!: LedgerState;
   private sent!: Sent;
   private last!: LedgerView;
+  private parts = new Map<string, BlockPart[]>();
   seq = 0;
   /**
    * Changes on every rebuild and every server start. Event ids are "<incarnation>.<seq>", so a
@@ -84,6 +86,7 @@ class Follower extends EventEmitter {
   private fresh(): void {
     this.st = createLedger({ manifest: this.manifest, session: readSessionMeta(this.entry.dir, this.fs) });
     this.last = view(this.st);
+    this.parts = new Map();
     this.sent = remember(this.last, this.meta());
     this.incarnation = randomBytes(6).toString("hex");
   }
@@ -209,6 +212,7 @@ class Follower extends EventEmitter {
   /** Compute the view, send a delta when it changed. `silent` records the state without sending. */
   private flush(silent: boolean): void {
     const v = view(this.st);
+    addParts(v.blocks, this.entry, this.fs, this.parts);
     const meta = this.meta();
     const d = silent ? null : diff(this.sent, v, meta, this.seq + 1);
     this.last = v;

@@ -15,13 +15,20 @@
 
 See what fills the context window of a Kiro CLI session, and what it costs, while the session runs.
 
-The viewer reads the session files that Kiro CLI writes on your machine. It shows every part of the window as a block: the system instructions, steering files, tool schemas, skills, prompts, replies, tool calls and tool results. For each block you see its size and its share of the window. The page opens on one sentence that names the biggest cost, and one click opens the item behind it.
+The viewer reads the session files that Kiro CLI writes on your machine. It shows every part of the window as a block: the system instructions, steering files, tool schemas, skills, prompts, replies, tool calls and tool results. For each block you see its size and its share of the window. The page opens on five figures and a list of what to fix. One click opens the turn, the request or the block behind each of them.
 
 Use it when you change an agent. Run a session with the change, then compare the context and the credits it costs before you push it.
 
-![The dashboard of a session: the biggest cost in one sentence, four figures, the context chart, the ranked list and the inspector](docs/images/session-view.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/session-view-dark.png">
+  <img src="docs/images/session-view.png" alt="The dashboard of a session: five figures, What to fix, a chart of the context after each request, and what each turn added">
+</picture>
 
-The screenshot shows a test fixture. Every name and number in it is invented.
+Open any block to see why it is there, how to make it smaller, and its content:
+
+![The inspector over the dashboard: a test run that takes 55% of the used window, with the reason and a fix](docs/images/inspector.png)
+
+The screenshots show a test fixture. Every name and number in them is invented.
 
 ## Before you start
 
@@ -29,7 +36,7 @@ You need:
 
 - **Node.js 22.12 or later**, with npm. To check, run `node --version`.
 - **Kiro CLI 3.14** or a close version. The viewer reads the session store in `~/.kiro/sessions/`. It does not read the legacy store in `~/.kiro/sessions/cli/`.
-- **Linux or macOS.**
+- **Linux or macOS**, and a current browser: Chrome 123, Firefox 120, Safari 17.5 or later.
 - **A host that only you use.** The viewer has no login. See [Privacy and security](docs/guide.md#privacy-and-security).
 
 ## Install
@@ -70,12 +77,12 @@ To update later, run `git pull` and then `npm install` in the same folder.
    - To narrow the list, choose an agent, a folder, a time range or a state. Click an agent name in the list to show only that agent's sessions.
    - Click a column heading to sort by it.
 4. Use Kiro CLI as usual. The view updates as Kiro CLI writes to the session. You do not need to reload the page.
-5. To go back to the session list, click **Kiro CLI context viewer** with the home icon, at the top left.
+5. To go back to the session list, click **Kiro context viewer** at the top left.
 6. To stop the viewer, press Ctrl+C.
 
 To give an option to `npm start`, put `--` before it, for example `npm start -- --port 4600`.
 
-To open another session without going back to the list, click the session name in the top bar. The list opens over the view and keeps your filters. Press Escape to close it.
+To open another session without going back to the list, click **Sessions** in the top bar. The list opens over the view and keeps your filters. Press Escape to close it.
 
 ![The session list with its search box and filters](docs/images/session-list.png)
 
@@ -146,9 +153,9 @@ The viewer listens on 127.0.0.1 only. To see it from your laptop while it runs o
 
 The [user guide](docs/guide.md) has the rest:
 
-- [Read the view](docs/guide.md#read-the-view): the window, where each number comes from, and each panel.
+- [Read the view](docs/guide.md#read-the-view): each panel, and where each number comes from.
 - [After a Kiro CLI upgrade](docs/guide.md#after-a-kiro-cli-upgrade): check the viewer with `kcv doctor`.
-- [Add a block type](docs/guide.md#add-a-block-type): change colors, icons and labels without changing the code.
+- [Add a block type](docs/guide.md#add-a-block-type): add or rename block types without changing the code.
 - [Limits](docs/guide.md#limits): what Kiro CLI does not record, and what the viewer cannot show.
 - [Privacy and security](docs/guide.md#privacy-and-security): what the viewer reads, stores and masks.
 - [Develop](docs/guide.md#develop): run the tests and the full verify gate.
@@ -159,4 +166,4 @@ Bug reports and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.m
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The page uses the fonts Inter and JetBrains Mono, under the [SIL Open Font License](src/web/fonts/).

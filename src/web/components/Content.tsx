@@ -16,7 +16,7 @@ type Load<T> = { state: "loading" } | { state: "error"; message: string } | { st
  * Run a request when `key` changes. An answer that arrives after a change is dropped. While the same
  * `item` is read again, its last answer stays on screen, so a live session does not blink.
  */
-export function useLoad<T>(item: string, key: string, run: () => Promise<T>): Load<T> {
+function useLoad<T>(item: string, key: string, run: () => Promise<T>): Load<T> {
   const [res, setRes] = useState<{ item: string; load: Load<T> }>({ item, load: { state: "loading" } });
   useEffect(() => {
     let live = true;
@@ -32,7 +32,7 @@ export function useLoad<T>(item: string, key: string, run: () => Promise<T>): Lo
 }
 
 /** The reveal state of one item. */
-export function useReveal(id: string): [boolean, () => void] {
+function useReveal(id: string): [boolean, () => void] {
   const [, redraw] = useState(0);
   return [
     revealed.has(id),
@@ -51,13 +51,13 @@ function nativeOf(b: Block): Native {
   return b.call || b.type === "unknown" ? "output" : "plain";
 }
 
-export function LoadState({ load }: { load: Load<unknown> }): JSX.Element | null {
-  if (load.state === "loading") return <p className="muted" role="status">Loading…</p>;
+function LoadState({ load }: { load: Load<unknown> }): JSX.Element | null {
+  if (load.state === "loading") return <p className="hint" role="status">Loading…</p>;
   if (load.state === "error") return <p className="note" role="alert" data-testid="content-error">{load.message}</p>;
   return null;
 }
 
-export function ContentBody({ body, native, reveal, showAll }: { body: BlockContent; native: Native; reveal: () => void; showAll: () => void }): JSX.Element {
+function ContentBody({ body, native, reveal, showAll }: { body: BlockContent; native: Native; reveal: () => void; showAll: () => void }): JSX.Element {
   let view: ReactNode = null;
   if (body.contentType === "json") {
     try {
@@ -110,7 +110,7 @@ function SpillBody({ url, name }: { url: string; name: string }): JSX.Element {
   const { load, reveal, showAll } = useBody(`spill:${url}`, true, (o) => fetchSpill(url, o));
   return (
     <div data-testid="spill">
-      <h4 className="mono">{name}</h4>
+      <h3><code>{name}</code></h3>
       {load.state === "ok" ? <ContentBody body={load.body} native="output" reveal={reveal} showAll={showAll} /> : <LoadState load={load} />}
     </div>
   );

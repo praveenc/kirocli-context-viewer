@@ -1,94 +1,114 @@
-// The pure parts of the dashboard: the chart columns and the finding line.
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { view, type LedgerView } from "../../src/core/ledger/ledger.js";
-import { loadSessionDir } from "../../src/core/ledger/load.js";
-import { BUILTIN } from "../../src/core/manifest/index.js";
-import type { GroupTokens } from "../../src/core/types.js";
-import { axisTop, biggestJump, binSize, columnsOf, GROUPS, replayStep, topBlocks } from "../../src/web/lib/chart.js";
-import { failuresOf, findingOf } from "../../src/web/lib/finding.js";
-import { inSelection, type SessionData } from "../../src/web/lib/store.js";
-import { fixtureDir, removeHome } from "../helpers/live-writer.js";
-import { FIRST_TURN_ID, SAMPLE_ID, writeSampleSessions } from "../helpers/sample-session.js";
+// @vitest-environment jsdom
+// The pure parts of the dashboard: the chart scales, the replay pace, the routes and the part colors.
+import { beforeEach, describe, expect, it } from "vitest";
+import { ASPECTS, type Block } from "../../src/core/types.js";
+import { axisTop, binSize, mid, niceTop, replayPace, topBlocks } from "../../src/web/lib/chart.js";
+import { back, clearFilter, close, open, readRoute, reset, toggle } from "../../src/web/lib/nav.js";
+import { partColor, partFill } from "../../src/web/lib/parts.js";
+import { getState, setState, type Sel } from "../../src/web/lib/store.js";
 
-let home = "";
-beforeAll(() => {
-  home = mkdtempSync(join(tmpdir(), "kcv-dash-"));
-  writeSampleSessions(home);
-});
-afterAll(() => removeHome(home));
+const SESSION = "sess_00000000-0000-4000-8000-000000000001";
 
-const load = (dir: string): LedgerView => view(loadSessionDir(dir, { manifest: BUILTIN }));
-const sample = (id: string): LedgerView => load(join(home, "sessions", "0a5a00000000005a", id));
-const data = (v: LedgerView): SessionData => ({ ...v, byId: new Map(v.blocks.map((b) => [b.id, b])) }) as unknown as SessionData;
-const sum = (g: GroupTokens): number => GROUPS.reduce((s, k) => s + g[k], 0);
-
-describe("chart columns", () => {
-  it("AC-12 there is one column per request after the startup column, and the last one is the window now", () => {
-    const v = sample(SAMPLE_ID);
-    const cols = columnsOf(v.usage, v.window);
-    expect(cols.map((c) => c.request)).toEqual([0, ...v.usage.map((_, i) => i + 1)]);
-    expect(cols.at(-1)!.total).toBeCloseTo(v.window.usedTokens, 3);
-    for (const c of cols) expect(c.total).toBeCloseTo(sum(c.groups), 6);
-    const jump = biggestJump(cols)!;
-    expect(jump.turn).toBe(8);
-    expect(topBlocks(v.blocks).get(jump.request)!.call!.target).toBe("npm test -- --verbose");
-  });
-
-  it("AC-10 a compaction adds nothing, and the unknown figure after it is an estimate", () => {
-    const v = load(fixtureDir("f04-compaction"));
-    const cols = columnsOf(v.usage, v.window);
-    expect(cols.every((c) => c.added >= 0)).toBe(true);
-    expect(cols.filter((c) => c.estimated)).toHaveLength(1);
-    expect(biggestJump(cols)!.turn).toBe(2);
-  });
-
-  it("AC-12 a session with no usage figure still has its startup column", () => {
-    const v = sample(SAMPLE_ID);
-    const cols = columnsOf([], v.window);
-    expect(cols[0]!.request).toBe(0);
-    expect(biggestJump(columnsOf([], { ...v.window, groups: { ...v.window.groups, "tool-io": 0, conversation: 0, "on-demand": 0, other: 0 } }))).toBeUndefined();
-  });
-
-  it("AC-12 the axis ends above the highest column, and many requests share columns", () => {
-    expect([1, 3.9, 9.6, 27, 78, 95].map(axisTop)).toEqual([4, 10, 10, 40, 100, 100]);
+describe("chart scales", () => {
+  it("AC-12 the axes end above the highest value, and many requests share columns", () => {
+    expect([1, 3.9, 9.6, 27, 78, 95].map(axisTop)).toEqual([5, 5, 15, 30, 100, 100]);
+    expect([0, 7, 950, 1000, 15_000, 21_000, 65_000].map(niceTop)).toEqual([1, 8, 1000, 1000, 20_000, 30_000, 80_000]);
     expect(binSize(100, 800)).toBe(1);
     expect(binSize(4000, 800)).toBe(13);
   });
 
-  it("AC-12 a replay takes at most about 12 seconds, however many columns it has", () => {
-    expect(replayStep(7)).toBe(700);
-    for (const n of [20, 100, 300]) expect(replayStep(n) * n).toBeLessThanOrEqual(12_000);
+  it("AC-12 a replay takes at most about 12 seconds, however many requests it has", () => {
+    expect(replayPace(7)).toEqual({ ms: 650, by: 1 });
+    for (const n of [20, 100, 300, 5000]) {
+      const { ms, by } = replayPace(n);
+      expect(ms).toBeGreaterThanOrEqual(200);
+      expect((n / by) * ms, `${n} requests`).toBeLessThanOrEqual(12_000);
+    }
+  });
+
+  it("AC-12 the largest block of a request counts an evicted block, and not the startup or unattributed ones", () => {
+    const b = (id: string, request: number, chars: number, type = "tool.result") => ({ id, request, chars, type, tokens: 0 }) as Block;
+    const top = topBlocks([b("s", 0, 900), b("a", 1, 10), b("b", 1, 20), b("u", 1, 99, "unattributed")]);
+    expect([...top].map(([r, x]) => [r, x.id])).toEqual([[1, "b"]]);
+  });
+
+  it("AC-12 a long name keeps its start and its end", () => {
+    expect(mid("short", 10)).toBe("short");
+    expect(mid("/work/app/src/components/Button.tsx", 20)).toBe("/work/app/src…ton.tsx");
   });
 });
 
-describe("finding", () => {
-  it("AC-21 it names the biggest cost, and startup when that is larger", () => {
-    const a = findingOf(data(sample(SAMPLE_ID)));
-    expect(a.headline).toMatch(/^Turn 8’s command output is the biggest single cost/);
-    expect(a.detail).toMatch(/Startup takes .* fs_read src\/App\.tsx ran 3 times .* 5 failed or blocked calls wasted/);
-    const b = findingOf(data(sample(FIRST_TURN_ID)));
-    expect(b.headline).toMatch(/^Startup is the biggest cost/);
-    expect(b.detail).toContain("load_resource tool::remote_web_search");
+describe("routes", () => {
+  beforeEach(() => {
+    setState({ currentId: SESSION, sel: undefined, focus: undefined, replay: undefined, hist: [] });
+    location.hash = `#/s/${SESSION}`;
   });
 
-  it("AC-21 failures count each call once and add the tokens of the call and its result", () => {
-    const v = sample(SAMPLE_ID);
-    const f = failuresOf(v.blocks);
-    expect(f).toMatchObject({ calls: 5, tool: "remote_web_search", toolCalls: 3 });
-    const bad = v.blocks.filter((b) => inSelection(b, { k: "failed" }));
-    expect(bad).toHaveLength(10);
-    expect(f.tokens).toBeCloseTo(bad.reduce((s, b) => s + b.tokens, 0), 6);
-    expect(v.blocks.filter((b) => inSelection(b, { k: "failed", tool: "execute_bash" }))).toHaveLength(2);
-  });
-
-  it("AC-21 every fixture gives a sentence", () => {
-    for (const f of ["f01-single-turn", "f03-subagent", "f05-revert", "f06-first-turn", "f07-drift", "f09-secrets"]) {
-      const { headline } = findingOf(data(load(fixtureDir(f))));
-      expect(headline, f).toMatch(/^[A-Z].*\.$/);
-      expect(headline, f).not.toMatch(/undefined|NaN/);
+  it("AC-22 every item has an address that opens it again", () => {
+    const all: Sel[] = [
+      { k: "block", id: "m:12/3 a%" }, { k: "req", request: 0 }, { k: "turn", turn: -1 }, { k: "part", part: "Tool output" },
+      { k: "cell", turn: 3, part: "Sub-agents" }, { k: "figure", id: "unused" }, { k: "sub", id: "run-1" }, { k: "sub", id: "run-1", block: "m:4" },
+    ];
+    for (const sel of all) {
+      open(sel);
+      expect(readRoute(), location.hash).toEqual({ session: SESSION, sel });
     }
+  });
+
+  it("AC-22 a broken address opens the session only", () => {
+    for (const bad of ["b/%E0%A4%A", "p/No such part", "t/one", "x/1", "f/used"]) {
+      location.hash = `#/s/${SESSION}/${bad}`;
+      expect(readRoute(), bad).toEqual({ session: SESSION });
+    }
+    location.hash = "#/s/not-a-session/b/1";
+    expect(readRoute()).toEqual({});
+  });
+
+  it("AC-20 a second choice of the same part clears it, Back returns, and Reset clears everything", () => {
+    toggle({ k: "part", part: "Files" });
+    expect(getState()).toMatchObject({ focus: { k: "part", part: "Files" }, sel: { k: "part", part: "Files" } });
+    toggle({ k: "part", part: "Files" });
+    expect(getState().focus).toBeUndefined();
+    expect(getState().sel).toBeUndefined();
+
+    toggle({ k: "turn", turn: 2 });
+    open({ k: "block", id: "a" });
+    back();
+    expect(getState()).toMatchObject({ sel: { k: "turn", turn: 2 }, hist: [], focus: { k: "turn", turn: 2 } });
+    close();
+    expect(getState().sel).toBeUndefined();
+    expect(getState().focus).toEqual({ k: "turn", turn: 2 });
+
+    open({ k: "cell", turn: 2, part: "Files" });
+    clearFilter();
+    expect(getState().sel).toBeUndefined();
+    setState({ replay: 3, focus: { k: "turn", turn: 1 } });
+    reset();
+    expect(getState().replay).toBeUndefined();
+    expect(getState().focus).toBeUndefined();
+  });
+});
+
+describe("part colors", () => {
+  const pairs = (s: string): string[] => /^light-dark\((.+)\)$/.exec(s)![1]!.split(/, (?=rgb|#)/);
+
+  it("AC-26 no two harness parts share a color in one theme", () => {
+    for (const theme of [0, 1]) expect(new Set(ASPECTS.map((p) => pairs(partColor(p))[theme])).size).toBe(ASPECTS.length);
+  });
+
+  it("AC-26 the text on a part has a contrast of at least 4.5 to 1 at every strength", () => {
+    const lum = (rgb: number[]): number => {
+      const [r, g, b] = rgb.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    for (const p of ASPECTS)
+      for (const share of [1, 0.72, 0.5, 0.25, 0.05]) {
+        const { background, color } = partFill(p, share);
+        pairs(background).forEach((bg, i) => {
+          const l = lum(bg.match(/\d+/g)!.map(Number));
+          const ink = pairs(color)[i] === "#fff" ? 1 : 0;
+          expect((Math.max(l, ink) + 0.05) / (Math.min(l, ink) + 0.05), `${p} at ${share}, theme ${i}`).toBeGreaterThanOrEqual(4.5);
+        });
+      }
   });
 });

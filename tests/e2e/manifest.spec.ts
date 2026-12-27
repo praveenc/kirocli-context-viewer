@@ -13,19 +13,17 @@ test("AC-13 ui a manifest change reaches an open view with no reload, and so doe
   const { url } = await app.listen(0);
   try {
     await page.goto(`${url}#/s/${listing().fixtures["f02-tools"]!.sessionId}`);
-    await page.getByTestId("open-details").click();
-    await page.locator("#tab-blocks").click();
-    const legend = page.getByTestId("legend");
-    await expect(legend).toContainText("Tool result");
+    const table = page.getByTestId("blocks-table");
+    await expect(table).toContainText("Tool result");
     await page.evaluate(() => ((window as unknown as { __mark: number }).__mark = 1));
 
     writeFileSync(manifestPath, JSON.stringify({ schema: 1, types: [{ id: "tool.result", label: "Command output", color: "#00aa00" }] }));
-    await expect(legend).toContainText("Command output", { timeout: 10_000 });
-    await expect(legend).not.toContainText("Tool result");
+    await expect(table).toContainText("Command output", { timeout: 10_000 });
+    await expect(table).not.toContainText("Tool result");
 
     writeFileSync(manifestPath, "{ not json");
-    await expect(page.locator(".topbar")).toContainText("Manifest:", { timeout: 10_000 });
-    await expect(legend).toContainText("Tool result");
+    await expect(page.getByTestId("manifest-error")).toContainText("Manifest:", { timeout: 10_000 });
+    await expect(table).toContainText("Tool result");
     // The page did not reload.
     expect(await page.evaluate(() => (window as unknown as { __mark?: number }).__mark)).toBe(1);
   } finally {

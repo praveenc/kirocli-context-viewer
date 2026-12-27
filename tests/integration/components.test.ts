@@ -28,12 +28,26 @@ async function detail(id: string, session = SAMPLE_ID): Promise<ComponentDetail>
   return JSON.parse(r.body) as ComponentDetail;
 }
 
-async function longResult(): Promise<Block> {
+async function snapshot(): Promise<Snapshot> {
   const c = new SseClient(s.port, `${base}/stream`);
   const snap = (await c.first((e) => e.event === "snapshot")).data as Snapshot;
   c.close();
-  return snap.blocks.find((b) => b.call?.target.startsWith("npm test") && b.call.id !== b.id)!;
+  return snap;
 }
+
+async function longResult(): Promise<Block> {
+  return (await snapshot()).blocks.find((b) => b.call?.target.startsWith("npm test") && b.call.id !== b.id)!;
+}
+
+describe("the stream", () => {
+  it("AC-22 names the sections of a skill and the tools of a loaded schema, and nothing else (D-131)", async () => {
+    const withParts = (await snapshot()).blocks.filter((b) => b.parts);
+    expect(withParts.map((b) => b.type).sort()).toEqual(["skill.body", "tools.loaded_specs"]);
+    expect(withParts.find((b) => b.type === "skill.body")!.parts!.map((p) => p.name)).toEqual(["frontend-design", "Steps"]);
+    const tools = withParts.find((b) => b.type === "tools.loaded_specs")!;
+    expect(tools.parts).toEqual([{ name: "search_docs", server: "docs-server", chars: tools.chars }]);
+  });
+});
 
 describe("components", () => {
   it("AC-22 the list names every component once, with its loads", async () => {

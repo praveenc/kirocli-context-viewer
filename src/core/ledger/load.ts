@@ -32,7 +32,7 @@ export function frameAll(buf: Buffer): FramedLine[] {
   return new LineFramer().push(buf);
 }
 
-export interface LoadOptions {
+interface LoadOptions {
   manifest: CompiledManifest;
   fs?: FsPort;
   estimator?: TokenEstimator;
