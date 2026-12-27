@@ -46,7 +46,7 @@ function loadedServer(b: Block): string | undefined {
 }
 
 /** The component a block belongs to: something with a content of its own, not one call or message. */
-export function componentKey(b: Block): Key | undefined {
+function componentKey(b: Block): Key | undefined {
   if (b.type === "unattributed") return { id: "unattributed", kind: "unattributed", name: b.id === "unattributed:always-on" ? b.title : "Unattributed" };
   if (b.id.startsWith("steering:")) return { id: b.id, kind: "steering", name: b.title };
   if (b.id === "kiroInstructions:system") return { id: "system", kind: "system", name: "System instructions" };
