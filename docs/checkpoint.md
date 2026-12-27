@@ -35,7 +35,7 @@ Updated: 2026-12-27. Read this first when you resume. Then read `docs/decisions.
 
 ## Next step
 
-Dashboard v2 (owner request, 27 December): branch `feat/dashboard-v2`, in review as a pull request, decisions D-131 to D-140. The data model, the page, the browser tests, the spec, the guide and the screenshots are done. Next: the owner checks it on real sessions, then the merge. Open question for the owner: remove the routes and stream fields that the page no longer reads (D-136). The pure logic is in `src/core/ledger/moment.ts` and `findings.ts`, the state of the page as of one request in `src/web/lib/moment.tsx`, and the navigation in `src/web/lib/nav.ts`.
+Dashboard v2 (owner request, 27 December): merged in PR #114, decisions D-131 to D-140. The data model, the page, the browser tests, the spec, the guide and the screenshots are done. The routes and stream fields that the page no longer reads are removed in a follow-up, branch `refactor/remove-unread-api` (D-141). The pure logic is in `src/core/ledger/moment.ts` and `findings.ts`, the state of the page as of one request in `src/web/lib/moment.tsx`, and the navigation in `src/web/lib/nav.ts`.
 
 Dashboard redesign (owner request, 25 December): merged in PR #84, decisions D-105 to D-112. New files: `src/core/ledger/consumers.ts`, `src/core/sections.ts`, `src/core/hash.ts`, `src/server/components.ts`, `src/web/lib/chart.ts`, `src/web/lib/finding.ts` and the components of the dashboard and the inspector. The test session with failures, hooks, an MCP server and a long output is `tests/helpers/sample-session.ts`. The owner checked it on real sessions.
 
