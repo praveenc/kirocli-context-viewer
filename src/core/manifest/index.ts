@@ -1,10 +1,10 @@
 // Manifest load, validation, merge and matching (spec section 6.3, NFR-M1).
 import { createHash } from "node:crypto";
-import { CATEGORY_IDS, type BlockTypeDef, type CategoryId, type GroupId, type Manifest, type ManifestMatch } from "../types.js";
+import { ASPECTS, CATEGORY_IDS, type Aspect, type BlockTypeDef, type CategoryId, type GroupId, type Manifest, type ManifestMatch } from "../types.js";
 import type { FsPort } from "../store/fsport.js";
 import { BUILTIN_MANIFEST, ICONS, MATCH_EVENTS } from "./builtin.js";
 
-export type MatchValue = string | number | boolean;
+type MatchValue = string | number | boolean;
 /** Flat fields of one event, as the `where` clause of a matcher sees them. */
 export type MatchView = { event: string } & Record<string, MatchValue | undefined>;
 
@@ -62,7 +62,7 @@ function validMatch(m: unknown, path: string): ManifestMatch {
 /** Validate one type. `base` is the type that it overrides, so it may name only some fields. */
 function validType(t: unknown, path: string, base?: BlockTypeDef): BlockTypeDef {
   if (!isObj(t)) fail(path, "must be an object");
-  const allowed = new Set(["id", "group", "label", "icon", "color", "category", "match", "description"]);
+  const allowed = new Set(["id", "group", "label", "icon", "color", "category", "aspect", "match", "description"]);
   for (const k of Object.keys(t)) if (!allowed.has(k)) fail(`${path}.${k}`, Object.hasOwn(REMOVED_KEYS, k) ? REMOVED_KEYS[k]! : "unknown key");
   const merged: Record<string, unknown> = { ...(base ?? {}), ...t };
   if (typeof merged.id !== "string" || !ID_RE.test(merged.id)) fail(`${path}.id`, "must match ^[a-z0-9][a-z0-9._-]{0,63}$");
@@ -79,6 +79,10 @@ function validType(t: unknown, path: string, base?: BlockTypeDef): BlockTypeDef 
     color: merged.color,
     category: merged.category as CategoryId,
   };
+  if (merged.aspect !== undefined) {
+    if (!(ASPECTS as readonly unknown[]).includes(merged.aspect)) fail(`${path}.aspect`, `must be one of ${ASPECTS.join(", ")}`);
+    def.aspect = merged.aspect as Aspect;
+  }
   if (merged.match !== undefined) {
     def.match = Array.isArray(merged.match)
       ? merged.match.map((m, i) => validMatch(m, `${path}.match[${i}]`))
@@ -93,7 +97,7 @@ function validType(t: unknown, path: string, base?: BlockTypeDef): BlockTypeDef 
 }
 
 /** Validate a user manifest object. Throws ManifestError with a path and a reason. */
-export function validateManifest(raw: unknown, builtin: Manifest = BUILTIN_MANIFEST): Manifest {
+function validateManifest(raw: unknown, builtin: Manifest = BUILTIN_MANIFEST): Manifest {
   if (!isObj(raw)) fail("manifest", "must be a JSON object");
   for (const k of Object.keys(raw)) if (!["schema", "version", "types", "windowSizes"].includes(k)) fail(k, "unknown key");
   if (raw.schema !== 1) fail("schema", "must be 1");
@@ -126,7 +130,7 @@ export function validateManifest(raw: unknown, builtin: Manifest = BUILTIN_MANIF
  * that type in place. A new user type is matched before every built-in type, so it can specialize
  * a built-in match (for example one tool's results).
  */
-export function mergeManifests(builtin: Manifest, user?: Manifest): Manifest {
+function mergeManifests(builtin: Manifest, user?: Manifest): Manifest {
   if (!user) return builtin;
   const overrides = new Map(user.types.map((t) => [t.id, t]));
   const builtinIds = new Set(builtin.types.map((t) => t.id));

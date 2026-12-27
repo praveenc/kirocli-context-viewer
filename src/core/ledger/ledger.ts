@@ -35,7 +35,7 @@ import { consumerTotals } from "./consumers.js";
 import { IGNORED_TOOLS, callStatus, hookTrigger, resultStatus, toolName } from "./derive.js";
 
 /** Group of the unattributed block of each category (contract section 5). */
-export const UNATTRIBUTED_GROUP: Record<CategoryId, GroupId> = {
+const UNATTRIBUTED_GROUP: Record<CategoryId, GroupId> = {
   kiroInstructions: "always-on",
   toolSpecs: "always-on",
   mcpTools: "always-on",
@@ -84,6 +84,8 @@ interface Rec {
   requestIndex?: number;
   timestamp?: string;
   inWindow: boolean;
+  /** The first request without the block, once it left the window. */
+  evictedAt?: number;
   /** Main-file line the block was made on. */
   line: number;
   file: string;
@@ -115,6 +117,7 @@ interface CallRec {
 
 interface TurnRec {
   index: number;
+  prompt: string;
   turnId?: string;
   startedAt?: string;
   endedAt?: string;
@@ -156,8 +159,8 @@ interface CatIndex {
   recs: Set<Rec>;
   intChars: number;
   fractional: number;
-  /** Chars per group, split into the part that the last allocation anchored and the part made since. */
-  groups: Map<GroupId, { anchored: number; free: number }>;
+  /** Chars per block type, split into the part that the last allocation anchored and the part made since. */
+  types: Map<string, { group: GroupId; anchored: number; free: number }>;
 }
 
 /**
@@ -239,11 +242,11 @@ export interface LedgerState {
 
 const emptyLines = (): Lines => ({ recs: new Map(), calls: new Map(), skipped: new Set(), inWin: new Map(), steering: new Set(), pendingCalls: new Set(), alloc: new Map(), clock: 0, waitingHooks: [] });
 
-export function emptyDiagnostics(): Diagnostics {
+function emptyDiagnostics(): Diagnostics {
   return { lines: 0, malformedLines: 0, unknownTypes: {}, missingFields: {}, eventTypes: {} };
 }
 
-export interface LedgerOptions {
+interface LedgerOptions {
   manifest: CompiledManifest;
   session: SessionMeta;
   estimator?: TokenEstimator;
@@ -361,11 +364,11 @@ function linesOf(st: LedgerState, ev: Event): Lines {
   return l;
 }
 
-function groupChars(idx: CatIndex, g: GroupId): { anchored: number; free: number } {
-  let c = idx.groups.get(g);
+function typeChars(idx: CatIndex, r: Rec): { anchored: number; free: number } {
+  let c = idx.types.get(r.type);
   if (!c) {
-    c = { anchored: 0, free: 0 };
-    idx.groups.set(g, c);
+    c = { group: r.group, anchored: 0, free: 0 };
+    idx.types.set(r.type, c);
   }
   return c;
 }
@@ -375,12 +378,12 @@ function enter(lines: Lines, r: Rec): void {
   if (r.id.startsWith("unattributed:")) return;
   let idx = lines.inWin.get(r.category);
   if (!idx) {
-    idx = { recs: new Set(), intChars: 0, fractional: 0, groups: new Map() };
+    idx = { recs: new Set(), intChars: 0, fractional: 0, types: new Map() };
     lines.inWin.set(r.category, idx);
   }
   idx.recs.add(r);
   r.entered = ++lines.clock;
-  groupChars(idx, r.group).free += r.chars;
+  typeChars(idx, r).free += r.chars;
   if (Number.isInteger(r.chars)) idx.intChars += r.chars;
   else idx.fractional += 1;
 }
@@ -389,7 +392,7 @@ function leave(lines: Lines, r: Rec): void {
   const idx = lines.inWin.get(r.category);
   if (!idx?.recs.delete(r)) return;
   const al = lines.alloc.get(r.category);
-  const part = groupChars(idx, r.group);
+  const part = typeChars(idx, r);
   if (al && r.entered !== undefined && r.entered <= al.at) part.anchored -= r.chars;
   else part.free -= r.chars;
   if (Number.isInteger(r.chars)) idx.intChars -= r.chars;
@@ -413,6 +416,7 @@ function setChars(lines: Lines, r: Rec, chars: number): void {
   if (r.inWindow) leave(lines, r);
   r.chars = chars;
   r.inWindow = true;
+  delete r.evictedAt;
   if (lines.recs.get(r.id) === r) enter(lines, r);
 }
 
@@ -469,8 +473,11 @@ function activity(st: LedgerState, ev: Event, item: Omit<ActivityItem, "id" | "l
   return a;
 }
 
-function evict(lines: Lines, r: Rec): void {
-  if (r.inWindow) leave(lines, r);
+function evict(st: LedgerState, r: Rec): void {
+  if (r.inWindow) {
+    leave(st.main, r);
+    r.evictedAt = st.usage.length + 1;
+  }
   r.inWindow = false;
 }
 
@@ -513,9 +520,9 @@ function allocate(st: LedgerState, cats: Iterable<CategoryId>): void {
     const denom = Math.max(R, F);
     // Every in-window block of c is anchored by this allocation; anchorOf reads it.
     st.main.alloc.set(c, { at: ++st.main.clock, denom, K, sole: n === 1 && !ua });
-    for (const g of st.main.inWin.get(c)?.groups.values() ?? []) {
-      g.anchored += g.free;
-      g.free = 0;
+    for (const t of st.main.inWin.get(c)?.types.values() ?? []) {
+      t.anchored += t.free;
+      t.free = 0;
     }
     if (ua) ua.a = denom > 0 ? (ua.chars / denom) * K : 0;
     if (F > R) st.overCounted.add(c);
@@ -523,57 +530,107 @@ function allocate(st: LedgerState, cats: Iterable<CategoryId>): void {
   }
 }
 
-export const emptyGroups = (): GroupTokens => ({ "always-on": 0, "on-demand": 0, conversation: 0, "tool-io": 0, other: 0 });
+const emptyGroups = (): GroupTokens => ({ "always-on": 0, "on-demand": 0, conversation: 0, "tool-io": 0, other: 0 });
+
+/** Tokens of one block type in one group. Unattributed blocks are in several groups. */
+interface Share {
+  type: string;
+  group: GroupId;
+  tokens: number;
+  /** Tokens of the blocks made since the last allocation. */
+  free: number;
+}
 
 /**
- * Tokens per group right after a usage point or a breakdown: what `view()` would add up to, without
- * a pass over the blocks (O(categories), D-105). No block is fresh then (contract section 8.2). Sums
- * go through the estimator as one number, which is exact for an estimator that is linear in chars.
+ * Tokens per group and per block type right after a usage point or a breakdown: what `view()` would
+ * add up to, without a pass over the blocks (O(block types), D-105). No block is fresh then (contract
+ * section 8.2). Sums go through the estimator as one number, which is exact for an estimator that is
+ * linear in chars.
  */
-function groupTokens(st: LedgerState): GroupTokens {
+function windowTokens(st: LedgerState): Pick<UsagePoint, "groups" | "byType" | "used"> {
   const lines = st.main;
-  const out = emptyGroups();
-  const free = emptyGroups();
-  const groups = Object.keys(out) as GroupId[];
   const ratio = st.B ? st.B.r : DEFAULT_RATIO;
+  const shares: Share[] = [];
   for (const [c, idx] of lines.inWin) {
     const al = lines.alloc.get(c);
-    for (const [g, chars] of idx.groups) {
-      if (al && al.denom > 0) out[g] += (chars.anchored / al.denom) * al.K;
-      free[g] += chars.free;
+    for (const [type, t] of idx.types) {
+      shares.push({
+        type,
+        group: t.group,
+        tokens: al && al.denom > 0 ? (t.anchored / al.denom) * al.K : 0,
+        free: Math.max(0, st.estimator.estimate(t.free, { ratio, model: st.session.model })),
+      });
     }
   }
+  const unattributed = (group: GroupId, tokens: number): number => shares.push({ type: "unattributed", group, tokens, free: 0 });
   for (const c of CATEGORY_IDS) {
     const ua = lines.recs.get(`unattributed:${c}`);
-    if (ua?.inWindow) out[ua.group] += ua.a ?? 0;
+    if (ua?.inWindow) unattributed(ua.group, ua.a ?? 0);
   }
-  let P = 0;
-  for (const g of groups) {
-    free[g] = Math.max(0, st.estimator.estimate(free[g], { ratio, model: st.session.model }));
-    P += free[g];
-  }
+  const P = shares.reduce((s, x) => s + x.free, 0);
   if (st.U === null) {
-    for (const g of groups) out[g] += free[g];
-    return out;
+    for (const x of shares) x.tokens += x.free;
+    return totals(shares);
   }
   const T = (st.U / 100) * st.S;
   if (!st.B) {
-    for (const g of groups) out[g] = P > T && P > 0 ? (free[g] * T) / P : free[g];
-    out["always-on"] += Math.max(0, T - P);
-    return out;
+    for (const x of shares) x.tokens = P > T && P > 0 ? (x.free * T) / P : x.free;
+    unattributed("always-on", Math.max(0, T - P));
+    return totals(shares);
   }
-  const A = groups.reduce((s, g) => s + out[g], 0);
+  const A = shares.reduce((s, x) => s + x.tokens, 0);
   if (T >= A) {
-    if (P > 0) for (const g of groups) out[g] += (free[g] * (T - A)) / P;
-    else if (T - A > EPS) out.conversation += T - A;
-    return out;
+    if (P > 0) for (const x of shares) x.tokens += (x.free * (T - A)) / P;
+    else if (T - A > EPS) unattributed("conversation", T - A);
+    return totals(shares);
   }
-  const AO = out["always-on"];
-  for (const g of groups) {
-    if (g === "always-on") out[g] = T >= AO ? AO : T;
-    else out[g] = T >= AO && A > AO ? (out[g] * (T - AO)) / (A - AO) : 0;
+  const AO = shares.reduce((s, x) => s + (x.group === "always-on" ? x.tokens : 0), 0);
+  for (const x of shares) {
+    if (x.group === "always-on") x.tokens = T >= AO ? x.tokens : (x.tokens * T) / AO;
+    else x.tokens = T >= AO && A > AO ? (x.tokens * (T - AO)) / (A - AO) : 0;
   }
-  return out;
+  return totals(shares);
+}
+
+function totals(shares: Share[]): Pick<UsagePoint, "groups" | "byType" | "used"> {
+  const groups = emptyGroups();
+  const byType: Record<string, number> = {};
+  let used = 0;
+  for (const { type, group, tokens } of shares) {
+    if (tokens <= 0) continue;
+    groups[group] += tokens;
+    byType[type] = (byType[type] ?? 0) + tokens;
+    used += tokens;
+  }
+  return { groups, byType, used };
+}
+
+/**
+ * Before the first breakdown and the first `session_start`, always-on tokens are one unattributed
+ * sum. Once they are split, give the earlier usage points the same split, so a part that was there
+ * from the start does not look like something that a later request added. Runs at most twice.
+ */
+function splitStartup(st: LedgerState): void {
+  const now = new Map<string, number>();
+  const add = (type: string, tokens: number) => now.set(type, (now.get(type) ?? 0) + tokens);
+  for (const [c, idx] of st.main.inWin) {
+    const al = st.main.alloc.get(c);
+    if (al && al.denom > 0) for (const [type, t] of idx.types) if (t.group === "always-on") add(type, (t.anchored / al.denom) * al.K);
+  }
+  for (const c of CATEGORY_IDS) {
+    const ua = st.main.recs.get(`unattributed:${c}`);
+    if (ua?.inWindow && ua.group === "always-on") add("unattributed", ua.a ?? 0);
+  }
+  for (const p of st.usage) {
+    let open = p.groups["always-on"];
+    for (const type of now.keys()) if (type !== "unattributed") open -= p.byType[type] ?? 0;
+    const missing = [...now].map(([type, tokens]) => [type, type === "unattributed" ? tokens : Math.max(0, tokens - (p.byType[type] ?? 0))] as const);
+    const sum = missing.reduce((s, [, tokens]) => s + tokens, 0);
+    if (open <= EPS || sum <= 0) continue;
+    p.byType.unattributed = Math.max(0, (p.byType.unattributed ?? 0) - open);
+    for (const [type, tokens] of missing) if (tokens > 0) p.byType[type] = (p.byType[type] ?? 0) + (open * tokens) / sum;
+    if (p.byType.unattributed <= EPS) delete p.byType.unattributed;
+  }
 }
 
 function upsertCategoryBlock(st: LedgerState, cat: CategoryId, chars: number, line: number, meta: Record<string, number>): void {
@@ -583,7 +640,7 @@ function upsertCategoryBlock(st: LedgerState, cat: CategoryId, chars: number, li
   if (!r) {
     if (chars <= 0) return;
     const def = typeDef(st, spec.type);
-    r = { id: spec.id, type: def.id, group: def.group, category: cat, title: def.label, chars, charsProv: "reported", inWindow: true, line, file: "m", meta: {}, request: 0 };
+    r = { id: spec.id, type: def.id, group: def.group, category: cat, title: def.label, chars, charsProv: "reported", inWindow: true, line, file: "m", meta: {}, request: def.group === "always-on" ? 0 : st.usage.length };
     put(st.main, r);
   }
   setChars(st.main, r, Math.max(0, chars));
@@ -593,6 +650,7 @@ function upsertCategoryBlock(st: LedgerState, cat: CategoryId, chars: number, li
 
 function applyBreakdown(st: LedgerState, b: Breakdown, ev: Event): void {
   const line = ev.pos.line;
+  const first = st.B === null;
   // kiro-cli writes the breakdown percentage equal to the last contextUsage value. When the field
   // is missing, use that value; with no value at all the breakdown cannot anchor tokens, so skip it.
   const pct = b.usagePercentage ?? st.U;
@@ -637,7 +695,8 @@ function applyBreakdown(st: LedgerState, b: Breakdown, ev: Event): void {
   if (t) t.lastU = b.usagePercentage as number;
   // The breakdown splits the figure of the last usage point, so that point gets the better split.
   const point = st.usage.at(-1);
-  if (point && point.turnIndex === turnFor(st) && !point.placeholder) point.groups = groupTokens(st);
+  if (point && point.turnIndex === turnFor(st) && !point.placeholder) Object.assign(point, windowTokens(st));
+  if (first) splitStartup(st);
 }
 
 // ---------- the startup budget (FR-11) ----------
@@ -715,7 +774,7 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
       if (!child && ev.opensTurn) {
         st.cur += 1;
         st.open = true;
-        const t: TurnRec = { index: st.cur, credits: null, requests: -1, usageLines: 0, approvalWaitMs: 0, lastU: null, ended: false };
+        const t: TurnRec = { index: st.cur, prompt: cut(ev.title), credits: null, requests: -1, usageLines: 0, approvalWaitMs: 0, lastU: null, ended: false };
         if (ev.pos.timestamp) t.startedAt = ev.pos.timestamp;
         st.turns.push(t);
         st.main.waitingHooks = [];
@@ -758,6 +817,7 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
       if (server) info.server = server;
       if (pre.reason) info.reason = pre.reason;
       if (ev.loads) info.loads = ev.loads;
+      if (ev.limited) info.limited = true;
       r.call = info;
       if (ev.hash) r.hash = ev.hash;
       for (const h of lines.waitingHooks) h.meta.causedBy = r.id;
@@ -845,14 +905,14 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
         st.mainAtPoint = st.credits.main;
         st.splitSincePoint = false;
       }
-      const point: UsagePoint = { line: ev.pos.line, turnIndex: turnFor(st), usagePercentage: ev.usagePercentage, placeholder: false, credits, groups: emptyGroups() };
+      const point: UsagePoint = { line: ev.pos.line, request: st.usage.length + 1, turnIndex: turnFor(st), usagePercentage: ev.usagePercentage, placeholder: false, credits, groups: emptyGroups(), byType: {}, used: 0 };
       if (ev.pos.timestamp) point.timestamp = ev.pos.timestamp;
       if (st.placeholderArmed) {
         st.placeholderArmed = false;
         if (ev.usagePercentage === 20) {
           point.usagePercentage = null;
           point.placeholder = true;
-          point.groups = groupTokens(st);
+          Object.assign(point, windowTokens(st));
           st.usage.push(point);
           break;
         }
@@ -862,7 +922,7 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
       st.seqU = ev.pos.line;
       if (ev.pos.timestamp) st.anchorTs = ev.pos.timestamp;
       if (!st.B) st.alwaysOnPlaceholder = true;
-      point.groups = groupTokens(st);
+      Object.assign(point, windowTokens(st));
       if (t) t.lastU = ev.usagePercentage;
       break;
     }
@@ -989,10 +1049,13 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
       }
       if (st.sessionStarts > 1) {
         for (const r of st.main.steering) {
-          if (!listed.has(r.id) && r.inWindow) evict(st.main, r);
+          if (!listed.has(r.id) && r.inWindow) evict(st, r);
         }
       }
-      if (st.B) allocate(st, ["kiroInstructions", "steering"]);
+      if (st.B) {
+        allocate(st, ["kiroInstructions", "steering"]);
+        if (startup) splitStartup(st);
+      }
       captureStartup(st, ev);
       break;
     }
@@ -1004,7 +1067,7 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
         const before = L ?? ev.pos.line;
         // The index holds exactly the in-window blocks that are not unattributed.
         for (const idx of st.main.inWin.values()) {
-          for (const r of idx.recs) if ((r.group === "conversation" || r.group === "tool-io") && r.line >= 0 && r.line < before) evict(st.main, r);
+          for (const r of idx.recs) if ((r.group === "conversation" || r.group === "tool-io") && r.line >= 0 && r.line < before) evict(st, r);
         }
         st.main.recs.delete("unattributed:history");
         st.main.recs.delete("unattributed:toolIO");
@@ -1015,7 +1078,7 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
       } else if (ev.tombstone === "checkpoint_revert") {
         if (L !== undefined) {
           for (const idx of st.main.inWin.values()) {
-            for (const r of idx.recs) if (r.group !== "always-on" && r.line >= L && r.line <= ev.pos.line) evict(st.main, r);
+            for (const r of idx.recs) if (r.group !== "always-on" && r.line >= L && r.line <= ev.pos.line) evict(st, r);
           }
         }
         activity(st, ev, { kind: "revert" });
@@ -1117,6 +1180,7 @@ function toBlock(r: Rec, tokens: number, S: number, used: number, tokensProv: Pr
   if (r.requestIndex !== undefined) b.requestIndex = r.requestIndex;
   if (r.request !== undefined && scope === "main") b.request = r.request;
   if (r.timestamp !== undefined) b.timestamp = r.timestamp;
+  if (r.evictedAt !== undefined) b.evictedAt = r.evictedAt;
   if (r.ref) b.ref = { ...r.ref };
   if (r.call) b.call = { ...r.call };
   if (r.hash) b.hash = r.hash;
@@ -1263,6 +1327,7 @@ export function view(st: LedgerState): LedgerView {
     const tools = { ...(toolsByTurn.get(t.index) ?? { total: 0, ok: 0, failed: 0, denied: 0, cancelled: 0, missing: 0, pending: 0 }) };
     const s: TurnSummary = {
       index: t.index,
+      prompt: t.prompt,
       credits: t.credits,
       requests: t.requests >= 0 ? t.requests : t.usageLines,
       requestsProvenance: t.requests >= 0 ? "reported" : "derived",
@@ -1316,7 +1381,7 @@ export function view(st: LedgerState): LedgerView {
     turns,
     credits: st.credits ? { ...st.credits } : null,
     markers: st.markers.map((m) => ({ ...m })),
-    usage: st.usage.map((u) => ({ ...u, groups: { ...u.groups } })),
+    usage: st.usage.map((u) => ({ ...u, groups: { ...u.groups }, byType: { ...u.byType } })),
     activity: st.activity.map((a) => ({ ...a })),
     subLedgers,
     children,

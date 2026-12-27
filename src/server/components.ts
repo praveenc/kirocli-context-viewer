@@ -8,6 +8,7 @@ import type { SessionEntry } from "../core/store/discovery.js";
 import type { FsPort } from "../core/store/fsport.js";
 import type { Block, ComponentDetail, ComponentLoad, ComponentSummary, HookRun, ServerTool } from "../core/types.js";
 import { readContent, readRaw } from "./content.js";
+import { specSizes } from "./parts.js";
 
 const WITH_CONTENT = new Set(["system", "steering", "skill"]);
 
@@ -60,26 +61,6 @@ export function listComponents(v: LedgerView): ComponentSummary[] {
     for (const s of new Set((b.call?.loads ?? []).map(serverOf))) if (s) add(`server:${s}`, "server", s, b);
   }
   return [...found].map(([id, c]) => summarize(v, id, c.kind, c.blocks.length > 1 && c.kind === "unattributed" ? "Unattributed" : c.name, c.blocks));
-}
-
-/** Sizes of the specs in the result of a tool-loading call, by tool name. Null when it names no tools. */
-function specSizes(text: string): Map<string, number> | null {
-  let list: unknown;
-  try {
-    list = JSON.parse(text);
-  } catch {
-    try {
-      list = text.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l) as unknown);
-    } catch {
-      return null;
-    }
-  }
-  const out = new Map<string, number>();
-  for (const x of Array.isArray(list) ? list : [list]) {
-    const name = typeof x === "object" && x !== null ? (x as { name?: unknown }).name : undefined;
-    if (typeof name === "string") out.set(name, JSON.stringify(x).length);
-  }
-  return out.size ? out : null;
 }
 
 function serverDetail(entry: SessionEntry, v: LedgerView, server: string, blocks: Block[], fs: FsPort): ComponentDetail["server"] {

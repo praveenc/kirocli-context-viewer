@@ -53,29 +53,24 @@ async function watchLongTasks(page: Page): Promise<void> {
 async function openSession(page: Page, id: string, timeout = 30_000): Promise<number> {
   const t0 = Date.now();
   await page.goto(`${url}#/s/${id}`);
-  await expect(page.getByTestId("finding")).toBeVisible({ timeout });
+  await expect(page.getByTestId("dashboard")).toBeVisible({ timeout });
   return Date.now() - t0;
 }
 
-async function openBlocks(page: Page): Promise<void> {
-  await page.getByTestId("open-details").click();
-  await page.locator("#tab-blocks").click();
-  await expect(page.getByTestId("block-rows")).toBeVisible();
-}
-
-/** Click each group chip twice (filter on, filter off) and time until the list has changed. */
-async function chipTimes(page: Page, rounds: number): Promise<number[]> {
+/** Click each part of the legend twice (filter on, filter off) and time until the table has changed. In-page timing. */
+async function filterTimes(page: Page, rounds: number): Promise<number[]> {
+  await page.getByTestId("show-all").click();
   return page.evaluate(async (n) => {
+    const count = document.querySelector("[data-testid=block-count]")!;
+    const parts = document.querySelectorAll("[data-testid=legend] button").length;
     const out: number[] = [];
-    for (let i = 0; i < n; i++) {
-      const chips = [...document.querySelectorAll<HTMLButtonElement>("[data-testid=group-chip]")];
-      const chip = chips[i % chips.length]!;
+    for (let i = 0; i < n * parts; i++) {
       for (let k = 0; k < 2; k++) {
-        const want = chip.getAttribute("aria-pressed") !== "true";
+        const before = count.textContent;
         const t0 = performance.now();
-        chip.click();
+        document.querySelectorAll<HTMLButtonElement>("[data-testid=legend] button")[i % parts]!.click();
         await new Promise<void>((r) => {
-          const check = () => (chip.getAttribute("aria-pressed") === String(want) ? r() : requestAnimationFrame(check));
+          const check = () => (count.textContent !== before || performance.now() - t0 > 5000 ? r() : requestAnimationFrame(check));
           check();
         });
         await new Promise((r) => requestAnimationFrame(() => r(null)));
@@ -86,32 +81,6 @@ async function chipTimes(page: Page, rounds: number): Promise<number[]> {
   }, rounds);
 }
 
-/** Type into the title filter and time until the summary line changes. In-page timing. */
-async function filterTimes(page: Page, terms: string[]): Promise<number[]> {
-  return page.evaluate(async (ts) => {
-    const input = document.querySelector<HTMLInputElement>("[data-testid=filter-text]")!;
-    const summary = document.querySelector("[data-testid=filter-summary]")!;
-    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
-    const out: number[] = [];
-    for (const t of ts) {
-      const before = summary.textContent;
-      const t0 = performance.now();
-      setter.call(input, t);
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-      await new Promise<void>((resolve) => {
-        const check = () => (summary.textContent !== before || performance.now() - t0 > 5000 ? resolve() : requestAnimationFrame(check));
-        check();
-      });
-      await new Promise((r) => requestAnimationFrame(() => r(null)));
-      out.push(performance.now() - t0);
-    }
-    return out;
-  }, terms);
-}
-
-// Each term alternates with the empty filter, so the summary line changes on every step.
-const TERMS = ["file-1", "file-12", "file-123", "file-9", "file-77", "file-777", "result", "file-5", "file-3", "file-33"].flatMap((t) => [t, ""]);
-
 // A filter has 100 ms. The shared macOS runner of GitHub Actions measured 104 to 281 ms at p95, so it
 // uses 500 ms (D-130). Every other host, the Linux runner too, keeps 100 ms.
 const FILTER_LIMIT_MS = process.env.GITHUB_ACTIONS === "true" && process.platform === "darwin" ? 500 : 100;
@@ -120,34 +89,28 @@ test("AC-25 with 10,000 blocks at 95 percent no long task exceeds 1 s and a filt
   test.setTimeout(120_000);
   await watchLongTasks(page);
   const loadMs = await openSession(page, LARGE.k10);
-  const chips = stats(await chipTimes(page, 6));
-  await openBlocks(page);
-  await expect(page.getByTestId("usage-pct")).toHaveText("95.00%");
-  const times = await filterTimes(page, TERMS);
-  await page.locator(".rows").evaluate((el) => el.scrollTo({ top: el.scrollHeight }));
+  await expect(page.getByTestId("figure-used")).toContainText("95.0%");
+  const times = await filterTimes(page, 4);
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   await page.waitForTimeout(300);
   const long = await page.evaluate(() => (window as unknown as { __long: number[] }).__long);
   const f = stats(times);
   const maxLong = Math.round(Math.max(0, ...long));
-  save("AC-25-10k-blocks", { criterion: "AC-25", blocks: 10000, usagePct: 95, loadMs, filterMs: f, listFilterMs: chips, thresholdFilterMs: FILTER_LIMIT_MS, longTaskMaxMs: maxLong, thresholdLongTaskMs: 1000, pass: f.p95 <= FILTER_LIMIT_MS && chips.p95 <= FILTER_LIMIT_MS && maxLong <= 1000 });
+  save("AC-25-10k-blocks", { criterion: "AC-25", blocks: 10000, usagePct: 95, loadMs, filterMs: f, thresholdFilterMs: FILTER_LIMIT_MS, longTaskMaxMs: maxLong, thresholdLongTaskMs: 1000, pass: f.p95 <= FILTER_LIMIT_MS && maxLong <= 1000 });
   expect(maxLong).toBeLessThanOrEqual(1000);
   expect(f.p95).toBeLessThanOrEqual(FILTER_LIMIT_MS);
-  expect(chips.p95).toBeLessThanOrEqual(FILTER_LIMIT_MS);
 });
 
 test("AC-25 with 50,000 blocks filters respond in 100 ms or less (NFR-S1)", async ({ page }) => {
   test.setTimeout(180_000);
   await watchLongTasks(page);
   const loadMs = await openSession(page, LARGE.k50, 60_000);
-  const chips = stats(await chipTimes(page, 6));
-  await openBlocks(page);
-  const times = await filterTimes(page, TERMS);
+  const times = await filterTimes(page, 4);
   const long = await page.evaluate(() => (window as unknown as { __long: number[] }).__long);
   const f = stats(times);
   const maxLong = Math.round(Math.max(0, ...long));
-  save("AC-25-50k-blocks", { criterion: "AC-25", blocks: 50000, loadMs, filterMs: f, listFilterMs: chips, thresholdFilterMs: FILTER_LIMIT_MS, longTaskMaxMs: maxLong, thresholdLongTaskMs: 1000, pass: f.p95 <= FILTER_LIMIT_MS && chips.p95 <= FILTER_LIMIT_MS && maxLong <= 1000 });
+  save("AC-25-50k-blocks", { criterion: "AC-25", blocks: 50000, loadMs, filterMs: f, thresholdFilterMs: FILTER_LIMIT_MS, longTaskMaxMs: maxLong, thresholdLongTaskMs: 1000, pass: f.p95 <= FILTER_LIMIT_MS && maxLong <= 1000 });
   expect(f.p95).toBeLessThanOrEqual(FILTER_LIMIT_MS);
-  expect(chips.p95).toBeLessThanOrEqual(FILTER_LIMIT_MS);
   expect(maxLong).toBeLessThanOrEqual(1000);
 });
 
@@ -184,7 +147,7 @@ test("AC-22 the inspector renders 256 KB of JSON in 100 ms or less at p95 over 3
         const ms = performance.now() - t0;
         location.hash = `#/s/${sid}`;
         await new Promise<void>((resolve) => {
-          const check = () => (!document.querySelector("[data-testid=inspector]") ? resolve() : requestAnimationFrame(check));
+          const check = () => (!document.querySelector("[data-testid=insp-content]") ? resolve() : requestAnimationFrame(check));
           check();
         });
         return ms;
@@ -209,7 +172,7 @@ test("NFR-P4 a 50 MB trace loads in 3 s or less with a visible progress state", 
         const obs = new MutationObserver(() => {
           const s = document.querySelector("[data-testid=stream-status]")?.textContent ?? "";
           if (states.at(-1) !== s) states.push(s);
-          if (document.querySelector("[data-testid=finding]")) {
+          if (document.querySelector("[data-testid=dashboard]")) {
             obs.disconnect();
             resolve(states);
           }

@@ -1,39 +1,26 @@
-// Number and label formatting. Every number in the UI shows its provenance next to it.
-import type { Provenance, TurnSummary } from "../../core/types.js";
+// Number and label formatting.
+import type { Provenance } from "../../core/types.js";
 
-const nf0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
-const nf1 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
-const nf2 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
-const nf3 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 });
-
-/** The unit of token and character counts: thousands, millions, or every digit (D-113). */
-export type NumberStyle = "k" | "M" | "raw";
-let style: NumberStyle = "k";
+/** How token and character counts look: 1.2k or 1,234. */
+export type NumberStyle = "short" | "full";
+let style: NumberStyle = "short";
 
 export function setNumberStyle(s: NumberStyle): void {
   style = s;
 }
 
-/** One unit for every size, so rows compare at a glance: 12,345 is 12.3k and 147 is 0.15k. */
-function inUnit(n: number, unit: "k" | "M"): string {
-  if (n === 0) return "0";
-  const v = n / (unit === "k" ? 1000 : 1_000_000);
-  if (Math.abs(v) >= 1) return `${nf1.format(v)}${unit}`;
-  const least = unit === "k" ? 0.01 : 0.001;
-  if (Math.abs(v) < least / 2) return `<${least}${unit}`;
-  return `${(unit === "k" ? nf2 : nf3).format(v)}${unit}`;
-}
+export const fmtFull = (n: number): string => Math.round(n).toLocaleString("en-US");
 
-/** Characters: whole numbers when raw. */
-export function fmtInt(n: number): string {
-  return style === "raw" ? nf0.format(Math.round(n)) : inUnit(n, style);
-}
-
-/** Tokens. Raw: whole numbers above 10, one decimal below. */
+/** A token or character count. Below 1,000 every digit shows in both styles. */
 export function fmtTokens(n: number): string {
-  if (style !== "raw") return inUnit(n, style);
-  return n >= 10 ? nf0.format(Math.round(n)) : nf1.format(n);
+  if (n > 0 && n < 0.5) return "<1";
+  if (style === "full" || n < 999.5) return fmtFull(n);
+  if (n >= 999_500) return `${(n / 1e6).toFixed(2)}M`;
+  return `${(n / 1000).toFixed(n >= 99_950 ? 0 : 1)}k`;
 }
+
+/** Characters look like tokens, but are not: a separate name keeps the two apart (D-94). */
+export const fmtChars = fmtTokens;
 
 /** Percentages to two decimals, so a 0.1 change is always visible. */
 export function fmtPct(p: number): string {
@@ -65,48 +52,30 @@ export function fmtAgo(iso: string | undefined, now = Date.now()): string {
   return `${Math.round(s / 86400)} d ago`;
 }
 
-/** A share for headlines and rows: whole numbers from 10 percent, one decimal below. */
-export function fmtShare(p: number): string {
-  if (p <= 0) return "0%";
-  if (p < 0.1) return "under 0.1%";
-  return `${p >= 10 ? Math.round(p) : p.toFixed(1)}%`;
+export function fmtWhen(ms: number): string {
+  return new Date(ms).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }
 
-export const PROVENANCE_LABEL: Record<Provenance, string> = {
-  reported: "reported",
-  derived: "derived",
-  estimated: "estimated",
-};
+/** A share of the used window: whole numbers from 10 percent, one decimal below. */
+export function fmtShare(p: number): string {
+  if (p <= 0) return "0%";
+  if (p < 0.1) return "<0.1%";
+  return `${p >= 9.95 ? Math.round(p) : p.toFixed(1)}%`;
+}
 
-export const PROVENANCE_HELP: Record<Provenance, string> = {
-  reported: "Written by kiro-cli in the session files.",
-  derived: "Computed from kiro-cli's own figures or from file content.",
-  estimated: "Estimated: kiro-cli's total shared out by characters.",
-};
-
-export const GROUP_LABEL: Record<string, string> = {
-  "always-on": "Always-on",
-  "on-demand": "On-demand",
-  conversation: "Conversation",
-  "tool-io": "Tool I/O",
-  other: "Other",
+export const PROVENANCE: Record<Provenance, { mark: string; help: string }> = {
+  reported: { mark: "●", help: "Reported: kiro-cli wrote this number" },
+  derived: { mark: "◐", help: "Derived: computed from reported numbers" },
+  estimated: { mark: "◌", help: "Estimated: kiro-cli's total, shared out by characters" },
 };
 
 export const STATUS_LABEL: Record<string, string> = {
-  ok: "pass",
-  failed: "fail",
+  ok: "ok",
+  failed: "failed",
   denied: "denied",
   cancelled: "cancelled",
   missing: "no result",
   pending: "running",
-  none: "no status",
 };
 
-/** The tool calls of a turn. The parts always add up to the total. */
-export function toolCounts(t: TurnSummary["tools"]): { text: string; title: string } {
-  const other = t.total - t.ok - t.failed - t.denied;
-  return {
-    text: `${t.ok} pass · ${t.failed} fail · ${t.denied} denied${other > 0 ? ` · ${other} other` : ""}`,
-    title: other > 0 ? `Other: ${t.cancelled} cancelled, ${t.missing} with no result, ${t.pending} running` : "Tool calls: pass, fail, denied",
-  };
-}
+export const plural = (n: number, one: string, many = `${one}s`): string => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;

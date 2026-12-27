@@ -12,8 +12,10 @@ export interface Kcv {
   id(fixture: string): string;
   writer(fixture: string): LiveWriter;
   open(page: Page, sessionId: string): Promise<void>;
-  /** Open one tab of the details drawer. */
-  details(page: Page, tab: "startup" | "activity" | "blocks" | "turns" | "about"): Promise<void>;
+  /** Open a card that is collapsed by default. */
+  expand(page: Page, card: "findings" | "breakdown"): Promise<void>;
+  /** Show every block in the table, not only the 15 largest. */
+  showAll(page: Page): Promise<void>;
 }
 
 export const test = base.extend<{ kcv: Kcv }>({
@@ -32,12 +34,15 @@ export const test = base.extend<{ kcv: Kcv }>({
       async open(page, sessionId) {
         await page.goto(`${url}#/s/${sessionId}`);
         await expect(page.getByTestId("stream-status")).toHaveAttribute("data-state", /live|idle/);
-        await expect(page.getByTestId("finding")).toBeVisible();
+        await expect(page.getByTestId("dashboard")).toBeVisible();
       },
-      async details(page, tab) {
-        if (!(await page.getByTestId("details").isVisible())) await page.getByTestId("open-details").click();
-        await page.locator(`#tab-${tab}`).click();
-        await expect(page.locator(`#tab-${tab}`)).toHaveAttribute("aria-selected", "true");
+      async expand(page, card) {
+        await page.getByTestId(card).locator("summary").click({ position: { x: 20, y: 20 } });
+        await expect(page.getByTestId(card)).toHaveAttribute("open", "");
+      },
+      async showAll(page) {
+        const all = page.getByTestId("show-all");
+        if (await all.isVisible()) await all.click();
       },
     };
     await use(k);

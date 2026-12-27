@@ -1,32 +1,52 @@
-// The app shell. With no session open, the session list. With one open: the finding, four figures,
-// the context chart and the ranked list, with the inspector beside them and the details drawer on top.
+// The app shell. With no session open, the session list. With one open, one column: the figures, what
+// to fix, the chart, the turns, where the window goes and the blocks, with the inspector over it.
 import { useEffect, type JSX } from "react";
-import { follow, goHome, loadManifest, readRoute } from "./lib/api.js";
-import { getState, setState, useStore } from "./lib/store.js";
-import { TopBar } from "./components/TopBar.js";
-import { SessionBrowser } from "./components/SessionBrowser.js";
-import { Footer } from "./components/Footer.js";
-import { Finding } from "./components/Finding.js";
+import { follow, goHome, loadManifest } from "./lib/api.js";
+import { MomentProvider } from "./lib/moment.js";
+import { readRoute, sameSel } from "./lib/nav.js";
+import { getState, setState, useStore, type SessionData } from "./lib/store.js";
+import { BlocksTable } from "./components/BlocksTable.js";
+import { Breakdown } from "./components/Breakdown.js";
 import { ContextChart } from "./components/ContextChart.js";
-import { Consumers } from "./components/Consumers.js";
+import { Figures } from "./components/Figures.js";
+import { Findings } from "./components/Findings.js";
+import { Footer } from "./components/Footer.js";
 import { Inspector } from "./components/Inspector.js";
-import { DetailsDrawer } from "./components/DetailsDrawer.js";
-import { SubAgentView } from "./components/SubAgentView.js";
+import { SessionBrowser } from "./components/SessionBrowser.js";
+import { Tooltip } from "./components/Tooltip.js";
+import { TopBar } from "./components/TopBar.js";
+import { Turns } from "./components/Turns.js";
 
 function syncRoute(): void {
   const r = readRoute();
-  const s = getState();
-  if (r.session && r.session !== s.currentId) follow(r.session);
-  if (!r.session && s.currentId) goHome();
-  setState({ selectedId: r.block, selectedRow: r.row });
+  if (r.session && r.session !== getState().currentId) follow(r.session);
+  if (!r.session && getState().currentId) goHome();
+  const { sel, hist } = getState();
+  // The browser's own Back also goes one view back in the inspector.
+  if (!sameSel(r.sel, sel)) setState({ sel: r.sel, hist: r.sel && sameSel(hist.at(-1), r.sel) ? hist.slice(0, -1) : [] });
+}
+
+function Dashboard({ data }: { data: SessionData }): JSX.Element {
+  return (
+    <MomentProvider data={data}>
+      <main className="wrap page" data-testid="dashboard">
+        <Figures />
+        <Findings />
+        <ContextChart />
+        <Turns />
+        <Breakdown />
+        <BlocksTable />
+      </main>
+      <Inspector />
+    </MomentProvider>
+  );
 }
 
 export function App(): JSX.Element {
   const current = useStore((s) => s.currentId);
-  const hasData = useStore((s) => Boolean(s.data));
+  const data = useStore((s) => s.data);
   const pickerOpen = useStore((s) => s.pickerOpen);
   const missing = useStore((s) => s.stream === "missing");
-  const drawerOpen = useStore((s) => Boolean(s.data && s.drawer));
   useEffect(() => {
     void loadManifest();
     syncRoute();
@@ -34,36 +54,21 @@ export function App(): JSX.Element {
     return () => window.removeEventListener("hashchange", syncRoute);
   }, []);
   return (
-    <div className={current ? "app" : "app home-page"}>
-      <div className="shell" inert={drawerOpen || Boolean(current && pickerOpen)}>
+    <>
+      <div className={current ? "shell" : "shell home"} inert={Boolean(current && pickerOpen)}>
         <TopBar />
-        {!current && <SessionBrowser mode="page" />}
-        {current && !hasData && !missing && <p className="empty" data-testid="loading">Loading the session…</p>}
-        {current && !hasData && missing && (
+        {!current && <main className="home-main"><SessionBrowser mode="page" /></main>}
+        {current && !data && !missing && <p className="empty" role="status" data-testid="loading">Loading the session…</p>}
+        {current && !data && missing && (
           <p className="empty" role="alert" data-testid="missing">
-            This session does not exist.{" "}
-            <button type="button" className="linklike" onClick={goHome}>
-              Show all sessions
-            </button>
+            This session does not exist. <button type="button" className="lnk" onClick={goHome}>Show all sessions</button>
           </p>
         )}
-        {current && hasData && (
-          <main className="dashboard" data-testid="dashboard">
-            <Finding />
-            <div className="work">
-              <div className="work-main">
-                <ContextChart />
-                <Consumers />
-              </div>
-              <Inspector />
-            </div>
-          </main>
-        )}
+        {current && data && <Dashboard key={current} data={data} />}
         <Footer />
       </div>
       {current && pickerOpen && <SessionBrowser mode="dialog" />}
-      <DetailsDrawer />
-      <SubAgentView />
-    </div>
+      <Tooltip />
+    </>
   );
 }

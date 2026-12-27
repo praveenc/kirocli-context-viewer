@@ -150,6 +150,16 @@ function loadedToolIds(toolName: string, args: unknown): string[] {
   return [...out];
 }
 
+const LIMIT_KEY = /^(limit|head_?limit|max_?(items|results|lines|length|count|matches|depth)|page_?size|top_?k|start_?line|end_?line|line_?range|offset)$/i;
+const LIMIT_COMMAND = /(^|[|;&]\s*)(head|tail)\b|\|\s*(grep|rg|jq|wc|cut|awk|sed)\b|--(max-items|max-count|max-results|limit|query|page-size|tail|lines)\b/;
+
+/** Does a call ask for part of the output? Looks at the names of its arguments and at a shell command. */
+function isLimited(args: unknown): boolean {
+  if (Array.isArray(args)) return args.some(isLimited);
+  if (!isObj(args)) return false;
+  return Object.entries(args).some(([k, v]) => (LIMIT_KEY.test(k) && v !== null) || (k === "command" && typeof v === "string" && LIMIT_COMMAND.test(v)) || isLimited(v));
+}
+
 function firstLine(s: string): string {
   const t = s.trimStart();
   const i = t.indexOf("\n");
@@ -285,6 +295,7 @@ function decodePayload(type: string, p: Obj, missing: string[]): EventBody {
       const pd = policyDenial(k.policyDenial);
       if (pd) body.policyDenial = pd;
       if (loads.length) body.loads = loads;
+      if (isLimited(args)) body.limited = true;
       body.hash = contentHash(argsText);
       if (agentMode) body.agentMode = agentMode;
       return body;

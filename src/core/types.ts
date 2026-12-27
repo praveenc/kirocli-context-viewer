@@ -42,6 +42,22 @@ export const CATEGORY_IDS: readonly CategoryId[] = [
   "other",
 ];
 
+/** The parts of the agent harness that put tokens in the window. The UI colors and filters by part. */
+export const ASPECTS = [
+  "System prompt",
+  "Tool schemas",
+  "Skills",
+  "Steering",
+  "Files",
+  "Conversation",
+  "Tool calls",
+  "Tool output",
+  "Sub-agents",
+  "Other",
+] as const;
+
+export type Aspect = (typeof ASPECTS)[number];
+
 /** "m" for messages.jsonl, "s/<subExecutionId>" for a child file. */
 type FileKey = string;
 
@@ -67,6 +83,17 @@ export interface CallInfo {
   loads?: string[];
   /** The skill that this call loaded. */
   skill?: string;
+  /** The arguments ask for part of the output: a line range, a maximum, or a filter such as head. */
+  limited?: true;
+}
+
+/** One section of a skill, or one tool of a loaded schema. */
+export interface BlockPart {
+  /** A redacted heading, or a tool name without its server. */
+  name: string;
+  chars: number;
+  /** MCP server of a loaded tool. */
+  server?: string;
 }
 
 interface ContentRef {
@@ -93,11 +120,15 @@ export interface Block {
   request?: number;
   timestamp?: string;
   inWindow: boolean;
+  /** The first request that no longer had this block: a compaction, a revert or an agent change removed it. */
+  evictedAt?: number;
   scope: Scope;
   ref?: ContentRef;
   call?: CallInfo;
   /** Keyed hash of the content. Equal hashes mean equal content. It changes with each start of the viewer. */
   hash?: string;
+  /** What is inside a skill body or a loaded tool schema. Main blocks only. */
+  parts?: BlockPart[];
   meta: Record<string, MetaValue>;
 }
 
@@ -163,6 +194,8 @@ interface ToolCounts {
 
 export interface TurnSummary {
   index: number;
+  /** The first line of the prompt that opened the turn, redacted. */
+  prompt: string;
   turnId?: string;
   startedAt?: string;
   endedAt?: string;
@@ -191,6 +224,8 @@ export interface Marker {
 
 export interface UsagePoint {
   line: number;
+  /** Session-wide request number, from 1. */
+  request: number;
   timestamp?: string;
   turnIndex: number;
   usagePercentage: number | null;
@@ -199,9 +234,13 @@ export interface UsagePoint {
   credits: number | null;
   /** Tokens per group when this request was recorded. */
   groups: GroupTokens;
+  /** Tokens per block type when this request was recorded. A type with no tokens is absent. */
+  byType: Record<BlockTypeId, number>;
+  /** Tokens in the window when this request was recorded: the sum of `byType`. */
+  used: number;
 }
 
-export type ActivityKind =
+type ActivityKind =
   | "tool"
   | "skill"
   | "steering"
@@ -424,6 +463,8 @@ export interface BlockTypeDef {
   icon: string;
   color: string;
   category: CategoryId;
+  /** The harness part that the UI counts this type in. Without one, the category decides (`aspectOf`). */
+  aspect?: Aspect;
   match?: ManifestMatch | ManifestMatch[];
   description?: string;
 }

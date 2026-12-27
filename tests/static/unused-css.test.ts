@@ -15,23 +15,7 @@ function walk(dir: string, re: RegExp): string[] {
 
 // Classes that the code builds from state or data, so no literal word exists in a .ts/.tsx file.
 // Key: class name. Value: why it is allowed.
-const ALLOW: Record<string, string> = {
-  // TopBar.tsx: className={`stream-${stream}`}
-  "stream-live": "built from the stream state",
-  "stream-stale": "built from the stream state",
-  "stream-missing": "built from the stream state",
-  "stream-loading": "built from the stream state",
-  "stream-connecting": "built from the stream state",
-  // common.tsx: className={`prov prov-${p}`}
-  "prov-reported": "built from the provenance value",
-  "prov-derived": "built from the provenance value",
-  "prov-estimated": "built from the provenance value",
-  // Timeline.tsx: className={`marker-${kind}`}
-  "marker-compaction": "built from the marker kind",
-  "marker-revert": "built from the marker kind",
-  "marker-model": "built from the marker kind",
-  "marker-agent": "built from the marker kind",
-};
+const ALLOW: Record<string, string> = {};
 
 const WEB = join(REPO, "src", "web");
 

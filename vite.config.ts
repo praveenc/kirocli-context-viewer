@@ -15,6 +15,8 @@ export default defineConfig({
     cssCodeSplit: false,
     sourcemap: false,
     target: "es2022",
+    // These have light-dark(), so the build keeps it.
+    cssTarget: ["chrome123", "firefox120", "safari17.5"],
     chunkSizeWarningLimit: 1500,
   },
   server: { host: "127.0.0.1", strictPort: true },

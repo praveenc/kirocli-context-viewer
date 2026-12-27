@@ -77,10 +77,12 @@ interface Block {
   request?: number;           // session-wide request number, 0 for startup
   timestamp?: string;
   inWindow: boolean;          // false when evicted
+  evictedAt?: number;         // the first request without the block
   scope: "main" | { subExecutionId: string; agent: string };
   ref?: { file: FileKey; byteOffset: number; byteLength: number };  // where the content is, for drill-down
-  call?: { id: string; tool: string; server?: string; target: string; reason?: string; loads?: string[]; skill?: string };  // the same on a call and its result
+  call?: { id: string; tool: string; server?: string; target: string; reason?: string; loads?: string[]; skill?: string; limited?: true };  // the same on a call and its result
   hash?: string;              // keyed content hash: equal hashes, equal content
+  parts?: { name: string; chars: number; server?: string }[];  // sections of a skill, or tools of a loaded schema
   meta: Record<string, string | number | boolean>;  // tool name, MCP server, skill name, model, uri, scope
 }
 ```
@@ -142,7 +144,7 @@ The block types live in a JSON manifest, not in code. A built-in manifest ships 
 }
 ```
 
-Rules: first match wins in file order after the merge. A manifest that fails validation is rejected with the reason and the built-in manifest stays active. The server reloads a changed user manifest without a restart. A new type needs no code change when it uses the existing `match` keys. The `where` keys are the flat fields of the event view that `src/core/manifest/builtin.ts` lists for each event, for example `tool`, `toolName`, `server`, `skillLoad` and `success` for `tool_result`. A key that the event view does not have never matches. A type has no `charsFrom` or `titleFrom` key: the size of a block is always the character count of its content (ledger contract section 2), and the ledger makes each title from the event. A manifest with one of these keys is rejected.
+Rules: first match wins in file order after the merge. A manifest that fails validation is rejected with the reason and the built-in manifest stays active. The server reloads a changed user manifest without a restart. A new type needs no code change when it uses the existing `match` keys. The `where` keys are the flat fields of the event view that `src/core/manifest/builtin.ts` lists for each event, for example `tool`, `toolName`, `server`, `skillLoad` and `success` for `tool_result`. A key that the event view does not have never matches. `aspect` names the harness part that the UI counts the type in (`System prompt`, `Tool schemas`, `Skills`, `Steering`, `Files`, `Conversation`, `Tool calls`, `Tool output`, `Sub-agents` or `Other`); without it, the category decides. A type has no `charsFrom` or `titleFrom` key: the size of a block is always the character count of its content (ledger contract section 2), and the ledger makes each title from the event. A manifest with one of these keys is rejected.
 
 ## 7. Attribution rules
 
@@ -152,13 +154,13 @@ The ledger is the viewer's estimate. Anchors are kiro-cli's own numbers. The vie
 
 **R-2 Category tokens at a breakdown.** `categoryTokens = category.chars / totalChars * usedTokens`. Provenance: `derived`.
 
-**R-3 Block tokens inside a category.** `blockTokens = block.chars / category.chars * categoryTokens`. Provenance: `estimated`. When the blocks found in a category sum to less than `category.chars`, one `unattributed` block holds the remainder. When they sum to more, the blocks scale down in proportion and the UI flags the category as over-counted.
+**R-3 Block tokens inside a category.** `blockTokens = block.chars / category.chars * categoryTokens`. Provenance: `estimated`. When the blocks found in a category sum to less than `category.chars`, one `unattributed` block holds the remainder. When they sum to more, the blocks scale down in proportion and the stream flags the category as over-counted.
 
 **R-4 Always-on split.** At `session_start`, split `steering` into one block per steering document and per agent file resource. Compute `system.instructions` as `len(content) - sum(steeringFiles.chars) - learningsChars - knowledgeChars + len(agent_note.content)`. These formulas are verified against 61 sessions in `context/kirocli-sessions-traces.md`, section 8.3.
 
 **R-5 Between breakdowns.** A new event adds a block with `estimated` tokens: `chars / ratio`, where `ratio` is `totalChars / usedTokens` from the last breakdown, or 2.6 before the first. When a new `contextUsage` arrives, compute `dynamicTokens = usedTokens - alwaysOnTokens` and rescale the estimated blocks of the current turn so the ledger total equals `usedTokens`.
 
-**R-6 Before the first anchor.** During the first turn there is no breakdown and no `session_start`. Show one `unattributed` Always-on block equal to `usedTokens` minus the estimated conversation blocks, once the first `contextUsage` arrives. If an earlier session on the host has the same `agentMode` and workspace, offer its always-on split as a labeled preview with provenance `estimated`.
+**R-6 Before the first anchor.** During the first turn there is no breakdown and no `session_start`. Show one `unattributed` Always-on block equal to `usedTokens` minus the estimated conversation blocks, once the first `contextUsage` arrives. If an earlier session on the host has the same `agentMode` and workspace, the route `/preview` offers its always-on split with provenance `estimated`. The page does not show it (D-136).
 
 **R-7 What counts.** A `tool.result` counts its inline `content` only. The spill file under `tool-outputs/` is not in the window; the drill-down links to it. A `tool.call` counts the serialized `args`. Image and document payloads count through `media`, not through characters.
 
@@ -181,7 +183,7 @@ The ledger is the viewer's estimate. Anchors are kiro-cli's own numbers. The vie
 | Session model | `session.json.modelId` and `effortLevel` |
 | Response model | `assistant.reasoningModelId` with `qdev::` removed |
 | Sub-agent model | `reasoningModelId` in the child file |
-| Model or agent switch | Detected by a change in `reasoningModelId` or `_meta.kiro.agentMode`, shown as a marker on the timeline |
+| Model or agent switch | Detected by a change in `reasoningModelId` or `_meta.kiro.agentMode`, kept as a marker in the stream. The inspector shows the model of each turn |
 | Requests | `usage_summary.requestIds.length` per turn, running count from `contextUsage` lines |
 
 ## 9. Functional requirements
@@ -190,26 +192,21 @@ The ledger is the viewer's estimate. Anchors are kiro-cli's own numbers. The vie
 |---|---|
 | FR-1 | List sessions on the host, the session launched last first (D-62), with agent, model, workspace, last activity, context percentage and credits |
 | FR-2 | Follow one session live. New events appear without a reload |
-| FR-3 | Show the biggest cost as one sentence, then four figures: window used, biggest jump, failed or blocked calls, startup size. The details drawer shows the window as one bar, split by block type |
-| FR-4 | Show each block type with a color and an icon with a text label |
-| FR-5 | List blocks in window order with type, title, characters, tokens, percentage of window, status and turn |
-| FR-6 | Filter blocks by type, group, status, turn, scope (main or a sub-agent) and title text |
-| FR-7 | Show the largest consumers: top 8, expandable to all, by block type (the default), item, tool or MCP server, with a plain fix hint per item. Repeated calls, and the failures of one tool, are one row each |
-| FR-8 | Inspect one item, content first: a tool call with its result, a steering file, a skill, the system instructions, a hook, an MCP server, the unattributed tokens, or a list of repeated calls. Metadata, share of the window and of used space, and provenance are in a collapsed section. A long output shows its start, its heaviest part and its end |
+| FR-3 | Show five figures: context used, biggest jump, loaded but never used, failed or denied calls, and credits. Each opens what it counts |
+| FR-4 | Color and filter by harness part, ten parts with a label each. Show each block type with a text label |
+| FR-5 | List the blocks in the window with turn, request, title, type, status, tokens, share of the used window and characters: the 15 largest first, then all. Sort by a column, group by turn or by part |
+| FR-6 | Narrow the page to a harness part, a turn or a turn × part cell, from the chart, the turns or the breakdown. One button clears every filter and the replay |
+| FR-7 | Show where the used window goes in three columns: harness part, block and what is inside the block, with the height in tokens |
+| FR-8 | Inspect a block, a request, a turn, a part, a cell, a figure or a sub-agent run in a panel over the page. A block shows its size, why it is there, how to fix it, the call or the result that belongs to it, and its content. A long output shows its start, its heaviest part and its end. The address keeps the open item |
 | FR-9 | Render JSON content with syntax highlighting, collapsible nodes and wrapping at 120 characters |
-| FR-10 | Show a live activity feed: tool calls with pass, fail and denied status, skill loads, steering inclusions, hooks, sub-agent starts and ends, compactions |
-| FR-11 | Show a startup budget: every always-on component with its size at the first anchor |
+| FR-10 | Show the turns as a cumulative waterfall, or as a table by harness part. A turn opens in place and lists its requests, with each tool result under its call, its status and what loaded: skills, tools, sub-agents and compactions |
+| FR-11 | Show what loaded before the first prompt as the first row of the turns, with every always-on component and its size |
 | FR-12 | Show credits, model, effort and request count for the session and each turn, and the model for each sub-agent run |
-| FR-13 | Show one chart with three lanes on a shared request axis: tokens per group, tokens added per request, and failed, blocked and cancelled calls, with turn, compaction and switch markers. A replay draws the chart request by request (D-115). The details drawer shows the credits of each request |
+| FR-13 | Show one chart over the requests: the share of the window used, the tokens that each request added by harness part, and marks for skills, loaded tools, sub-agents, files, compactions, failed and denied calls. A replay or a slider shows the whole page as of an earlier request |
 | FR-14 | Show each sub-agent run as its own ledger, linked from the parent block |
 | FR-15 | Show evicted blocks on request, visually distinct from in-window blocks |
 | FR-16 | Provide `kcv doctor`: a read-only check of the local store that reports schema drift without printing content |
-
-Optional, after version 1:
-
-| Id | Requirement |
-|---|---|
-| FR-17 | Findings: rules that flag likely waste, for example an always-loaded steering file above a size threshold, MCP servers configured and never called, skill index size against skills loaded, characters spent on failed tool results, repeated identical tool results |
+| FR-17 | Findings, in a card "What to fix": large outputs without a limit, schemas and tools never called, large skill sections, failed and denied calls, and skills never loaded, each with a fix (D-133) |
 
 ## 10. Non-functional requirements
 
@@ -221,10 +218,10 @@ Optional, after version 1:
 | NFR-P4 | A 50 MB session file loads in 3 s or less with a visible progress state | Load bench |
 | NFR-S1 | Filter and drill-down stay within 100 ms at 10,000 and 50,000 blocks (a filter: 500 ms on the GitHub Actions macOS runner) | Browser bench |
 | NFR-S2 | Percentages are accurate to 0.1 for any window size | Property test on R-10 |
-| NFR-U1 | Each block type differs by color and by icon with label | Manifest check plus rendered check |
+| NFR-U1 | Each harness part differs by color and has a label. A status has a shape and a word | Rendered check |
 | NFR-U2 | JSON view: highlighting, collapse, wrap at 120 | Component tests |
-| NFR-U3 | Largest consumers: 8 by default, all on request (D-111) | End-to-end test |
-| NFR-R1 | Every number shows its provenance: estimates in a lighter style with one legend per view, and the word on hover and for screen readers (D-110). Anchored totals equal kiro-cli's figures | Unit tests on R-1 to R-3, UI check |
+| NFR-U3 | Blocks table: the 15 largest by default, all on request | End-to-end test |
+| NFR-R1 | Every block count shows its provenance: an estimate starts with "~", a mark in the table and the inspector, the word in a tooltip and for screen readers, and one legend in the footer. Anchored totals equal kiro-cli's figures | Unit tests on R-1 to R-3, UI check |
 | NFR-R2 | A "stale" indicator appears when the stream is silent for more than 2 s | End-to-end test that stops the server |
 | NFR-R3 | A malformed line, an unknown event or a missing field never stops the view | Drift fixture tests |
 | NFR-SEC1 | Loopback bind only. `Host`, `Sec-Fetch-Site` and CSP guards as in the Python viewer | Server tests |
@@ -285,11 +282,11 @@ type Delta = {
 type WindowState = {
   sizeTokens: number; sizeProvenance: Provenance; usedTokens: number; usagePercentage: number; usageKnown: boolean;
   usedProvenance: Provenance; anchorAgeMs: number; epoch: number; hasBreakdown: boolean;
-  groups: Record<GroupId, number>;  // tokens per group; each UsagePoint has the same field for its request
+  groups: Record<GroupId, number>;  // tokens per group; each UsagePoint has the same field for its request, with request, used and byType
   categories: CategoryState[]; residuals: Residual[]; media?: MediaState;
 };
 type TurnSummary = {
-  index: number; turnId?: string; startedAt?: string; endedAt?: string; stopReason?: string; status?: string;
+  index: number; prompt: string; turnId?: string; startedAt?: string; endedAt?: string; stopReason?: string; status?: string;
   credits: number | null; requests: number; requestsProvenance: Provenance; elapsedMs?: number; model: string;
   agent: string; approvalWaitMs: number; contextPct: number | null; tools: ToolCounts; live: boolean;
 };
@@ -348,16 +345,16 @@ Each criterion has one machine check. Tests carry the criterion id in their name
 | AC-17 | A run over a fixture store changes no byte and no mtime in it, and the tool writes no file that holds fixture content | Integration |
 | AC-18 | An appended line reaches a stream client in 200 ms or less at p95 | Bench |
 | AC-19 | The live view shows a new block after an append with no reload | End-to-end |
-| AC-20 | Filters by type, status, turn and scope show the right rows and leave the totals unchanged | End-to-end |
-| AC-21 | Largest consumers shows 8, then all, in the right order | End-to-end |
+| AC-20 | Filters by harness part, by turn and by a turn × part cell show the right rows and leave the totals unchanged. Evicted blocks look different | End-to-end |
+| AC-21 | The figures and the findings lead to the right items, and the blocks table shows the 15 largest blocks, then all, in the right order | End-to-end |
 | AC-22 | The inspector shows content, percentages and provenance, and renders 256 KB of JSON in 100 ms or less at p95 (130 ms or less on the GitHub Actions runner, 500 ms or less on its macOS runner) | End-to-end, bench |
 | AC-23 | The JSON view highlights, collapses and wraps at 120 | Component |
 | AC-24 | The stale indicator appears between 2 s and 3 s after the stream stops, and clears on recovery | End-to-end |
 | AC-25 | With 10,000 blocks at 95 percent, no long task exceeds 1 s and a filter responds in 100 ms or less (500 ms or less on the GitHub Actions macOS runner) | Bench |
-| AC-26 | Each block type renders with a distinct color and an icon with label, and the page has no critical accessibility violation | End-to-end |
-| AC-27 | The startup budget lists every always-on block of the golden session with the right sizes | End-to-end |
+| AC-26 | Each harness part has a distinct color and a label, each block type has a label, and the page has no critical accessibility violation | End-to-end |
+| AC-27 | The startup view lists every always-on block of the golden session with the right sizes | End-to-end |
 | AC-28 | `kcv doctor` reports unknown types and missing fields for the drift fixture and prints no content | Integration |
-| AC-29 | The activity feed shows pass, fail and denied tool calls, a skill load, a steering inclusion and a sub-agent run for the golden session | End-to-end |
+| AC-29 | The page shows ok, failed and denied tool calls, a skill load, a steering inclusion and a sub-agent run for the golden session | End-to-end |
 | AC-30 | Type check, lint and the dependency rule (`src/core` imports neither `src/server` nor `src/web`) pass | Static |
 
 ## 14. Open questions

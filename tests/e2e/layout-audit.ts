@@ -13,15 +13,15 @@ function layoutFaults(page: Page): Promise<string[]> {
       const s = getComputedStyle(e);
       if (s.visibility === "hidden" || s.display === "none" || Number(s.opacity) === 0) return false;
       const b = e.getBoundingClientRect();
-      return b.width > 0 && b.height > 0 && !e.closest(".sr-only") && !e.closest("details:not([open]) > .pick-list");
+      return b.width > 0 && b.height > 0 && !e.closest("[inert]");
     };
     const all = [...document.querySelectorAll("body *")].filter((e) => !(e instanceof SVGElement) && vis(e));
     if (document.documentElement.scrollWidth > innerWidth) out.push(`page scrolls sideways by ${document.documentElement.scrollWidth - innerWidth} px`);
     for (const e of all) {
       const text = [...e.childNodes].some((c) => c.nodeType === 3 && c.textContent!.trim());
       if (text && getComputedStyle(e).overflowX === "visible" && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 2) out.push(`text spills out of ${name(e)}: "${e.textContent!.trim().slice(0, 30)}"`);
-      // The top bar and the inspector stay in place over the page by design. The box of an inline text on two lines covers both, so it says nothing.
-      const kids = [...e.children].filter((k) => !(k instanceof SVGElement) && vis(k) && !["absolute", "fixed", "sticky"].includes(getComputedStyle(k).position) && !(getComputedStyle(k).display === "inline" && k.getClientRects().length > 1));
+      // The header and the inspector stay in place over the page by design. The box of an inline text on two lines covers both, so it says nothing.
+      const kids = [...e.children].filter((k) => !(k instanceof SVGElement) && k.tagName !== "COLGROUP" && vis(k) && !["absolute", "fixed", "sticky"].includes(getComputedStyle(k).position) && !(getComputedStyle(k).display === "inline" && k.getClientRects().length > 1));
       for (let i = 0; i < kids.length; i++)
         for (let j = i + 1; j < kids.length; j++) {
           const a = kids[i]!.getBoundingClientRect(), b = kids[j]!.getBoundingClientRect();
@@ -32,7 +32,7 @@ function layoutFaults(page: Page): Promise<string[]> {
   });
 }
 
-/** Every view, drawer tab, filter picker, dialog and inspector row at one window width. */
+/** Every session, card, panel view, dialog and inspector view at one window width. */
 export async function auditLayout(page: Page, kcv: Kcv, w: number): Promise<void> {
   await size(page, w);
   await page.goto(kcv.url);
@@ -42,28 +42,24 @@ export async function auditLayout(page: Page, kcv: Kcv, w: number): Promise<void
     await page.goto("about:blank");
     await kcv.open(page, kcv.id(f));
     expect(await layoutFaults(page), `${f} at ${w} px`).toEqual([]);
-    for (const tab of ["startup", "activity", "blocks", "turns", "about"] as const) {
-      await kcv.details(page, tab);
-      expect(await layoutFaults(page), `${f} ${tab} at ${w} px`).toEqual([]);
-    }
+    await kcv.expand(page, "findings");
+    await kcv.expand(page, "breakdown");
+    await kcv.showAll(page);
+    for (const row of await page.getByTestId("turn-row").all()) await row.getByRole("button").first().click();
+    expect(await layoutFaults(page), `${f} with every card and turn open at ${w} px`).toEqual([]);
+    await page.getByRole("button", { name: "Turn × part" }).click();
+    await page.getByRole("group", { name: "Group the blocks by" }).getByRole("button", { name: "Turn" }).click();
+    expect(await layoutFaults(page), `${f} matrix and groups at ${w} px`).toEqual([]);
   }
-  await kcv.details(page, "blocks");
-  for (const n of ["type", "group", "status", "turn"]) {
-    await page.getByTestId(`filter-${n}`).locator("summary").click();
-    expect(await layoutFaults(page), `f09 ${n} picker at ${w} px`).toEqual([]);
-    await page.keyboard.press("Escape");
-  }
-  await page.getByTestId("details-close").click();
   await page.getByTestId("open-picker").click();
   expect(await layoutFaults(page), `session dialog at ${w} px`).toEqual([]);
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Item", exact: true }).click();
-  const rows = page.getByTestId("consumer");
-  for (let i = 0; i < Math.min(8, await rows.count()); i++) {
-    await rows.nth(i).getByRole("button").click();
-    await expect(page.getByTestId("inspector")).toBeVisible();
-    await page.waitForTimeout(100);
-    expect(await layoutFaults(page), `inspector, row ${i + 1} at ${w} px`).toEqual([]);
-    await page.keyboard.press("Escape");
+  const id = kcv.id("f09-secrets");
+  const ids = await page.getByTestId("table-row").evaluateAll((els) => els.slice(0, 5).map((e) => e.getAttribute("data-block")!));
+  for (const path of ["r/0", "r/1", "t/1", "p/Steering", "f/unused", "f/failed", "f/credits", ...ids.map((b) => `b/${encodeURIComponent(b)}`)]) {
+    await page.evaluate((h) => (location.hash = h), `#/s/${id}/${path}`);
+    await expect(page.getByTestId("inspector")).toHaveAttribute("data-open", "true");
+    await expect(page.getByTestId("inspector")).not.toContainText("Loading…");
+    expect(await layoutFaults(page), `inspector ${path} at ${w} px`).toEqual([]);
   }
 }
