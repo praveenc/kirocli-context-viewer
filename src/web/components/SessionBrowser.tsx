@@ -98,6 +98,7 @@ export function SessionBrowser({ mode }: { mode: "page" | "dialog" }): JSX.Eleme
   const b = useMemo(() => browse(sessions, f), [sessions, f]);
 
   useEffect(() => {
+    const from = document.activeElement;
     void loadSessions();
     const t = window.setInterval(() => void loadSessions(), 3000);
     const onKey = (e: globalThis.KeyboardEvent) => {
@@ -113,6 +114,7 @@ export function SessionBrowser({ mode }: { mode: "page" | "dialog" }): JSX.Eleme
     return () => {
       window.clearInterval(t);
       window.removeEventListener("keydown", onKey);
+      if (mode === "dialog" && from instanceof HTMLElement && from.isConnected) from.focus({ preventScroll: true });
     };
   }, [mode]);
 

@@ -25,6 +25,7 @@ export function App(): JSX.Element {
   const current = useStore((s) => s.currentId);
   const hasData = useStore((s) => Boolean(s.data));
   const pickerOpen = useStore((s) => s.pickerOpen);
+  const missing = useStore((s) => s.stream === "missing");
   const drawerOpen = useStore((s) => Boolean(s.data && s.drawer));
   useEffect(() => {
     void loadManifest();
@@ -34,10 +35,18 @@ export function App(): JSX.Element {
   }, []);
   return (
     <div className={current ? "app" : "app home-page"}>
-      <div className="shell" inert={drawerOpen}>
+      <div className="shell" inert={drawerOpen || Boolean(current && pickerOpen)}>
         <TopBar />
         {!current && <SessionBrowser mode="page" />}
-        {current && !hasData && <p className="empty" data-testid="loading">Loading the session…</p>}
+        {current && !hasData && !missing && <p className="empty" data-testid="loading">Loading the session…</p>}
+        {current && !hasData && missing && (
+          <p className="empty" role="alert" data-testid="missing">
+            This session does not exist.{" "}
+            <button type="button" className="linklike" onClick={goHome}>
+              Show all sessions
+            </button>
+          </p>
+        )}
         {current && hasData && (
           <main className="dashboard" data-testid="dashboard">
             <Finding />

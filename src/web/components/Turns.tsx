@@ -2,7 +2,7 @@
 // requests and the tool outcomes. A row shows a switch where the model or agent changed.
 import type { JSX } from "react";
 import type { Marker, TurnSummary } from "../../core/types.js";
-import { fmtCredits, fmtMs, fmtPct } from "../lib/format.js";
+import { fmtCredits, fmtMs, fmtPct, toolCounts } from "../lib/format.js";
 import { useStore } from "../lib/store.js";
 import { Panel, Prov } from "./common.js";
 import "./feed.css";
@@ -10,6 +10,7 @@ import "./feed.css";
 function Row({ t, effort, switches }: { t: TurnSummary; effort: string; switches: Marker[] }): JSX.Element {
   const model = switches.find((m) => m.kind === "model");
   const agent = switches.find((m) => m.kind === "agent");
+  const tools = toolCounts(t.tools);
   return (
     <tr data-testid="turn-row" data-turn={t.index} data-live={t.live ? "true" : undefined}>
       <td className="num-cell" data-col="index">
@@ -53,8 +54,8 @@ function Row({ t, effort, switches }: { t: TurnSummary; effort: string; switches
       <td className="num-cell" data-col="approval">
         {fmtMs(t.approvalWaitMs)} <Prov p="derived" />
       </td>
-      <td data-col="tools" title="Tool calls: pass, fail, denied">
-        {t.tools.ok} pass · {t.tools.failed} fail · {t.tools.denied} denied
+      <td data-col="tools" title={tools.title}>
+        {tools.text}
       </td>
       <td data-col="stop">{t.stopReason ?? "—"}</td>
     </tr>

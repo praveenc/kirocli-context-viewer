@@ -276,7 +276,8 @@ type Snapshot = {
   diagnostics: Diagnostics; startup: StartupSnapshot | null; consumers: ConsumerTotals; manifestVersion: string; seq: number;
 };
 type Delta = {
-  seq: number; added: Block[]; updated: (Partial<Block> & { id: string })[]; evicted: string[]; removed: string[];
+  seq: number; session?: HeaderMeta;  // title, agent, model, effort and workspace, when one of them changed
+  added: Block[]; updated: (Partial<Block> & { id: string })[]; evicted: string[]; removed: string[];
   window?: WindowState; turns?: TurnSummary[]; credits?: Credits | null; activity?: ActivityItem[];
   markers?: Marker[]; usage?: UsagePoint[]; subLedgers?: SubLedgerSummary[]; diagnostics?: Diagnostics;
   startup?: StartupSnapshot | null; consumers?: ConsumerTotals;

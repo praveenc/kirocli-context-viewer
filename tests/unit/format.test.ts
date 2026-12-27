@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { fmtAgo, fmtInt, fmtMs, fmtTokens, setNumberStyle } from "../../src/web/lib/format.js";
+import { loadSessionDir } from "../../src/core/ledger/load.js";
+import { view } from "../../src/core/ledger/ledger.js";
+import { BUILTIN } from "../../src/core/manifest/index.js";
+import { fixtureDir, listing } from "../helpers/live-writer.js";
+import { fmtAgo, fmtInt, fmtMs, fmtTokens, setNumberStyle, toolCounts } from "../../src/web/lib/format.js";
 
 describe("unit of counts", () => {
   afterEach(() => setNumberStyle("k"));
@@ -33,4 +37,17 @@ describe("times", () => {
     const ago: [number, string][] = [[59, "59 s ago"], [60, "1 min ago"], [3569, "59 min ago"], [3590, "1 h ago"], [84_599, "23 h ago"], [86_390, "1 d ago"]];
     for (const [s, text] of ago) expect(fmtAgo(new Date(0).toISOString(), s * 1000)).toBe(text);
   });
+});
+
+it("AC-12 the tool counts of a turn add up to its calls", () => {
+  let others = 0;
+  for (const name of Object.keys(listing().fixtures)) {
+    for (const t of view(loadSessionDir(fixtureDir(name), { manifest: BUILTIN })).turns) {
+      const { text } = toolCounts(t.tools);
+      expect([...text.matchAll(/\d+/g)].reduce((n, m) => n + Number(m[0]), 0), `${name} turn ${t.index}`).toBe(t.tools.total);
+      if (text.includes("other")) others += 1;
+    }
+  }
+  expect(others).toBeGreaterThan(0);
+  expect(toolCounts({ total: 3, ok: 0, failed: 0, denied: 0, cancelled: 1, missing: 0, pending: 2 }).title).toBe("Other: 1 cancelled, 0 with no result, 2 running");
 });

@@ -25,7 +25,7 @@ import type {
   WindowState,
 } from "../../core/types.js";
 
-type StreamState = "idle" | "connecting" | "loading" | "live" | "stale";
+type StreamState = "idle" | "connecting" | "loading" | "live" | "stale" | "missing";
 
 export interface Filters {
   types: string[];
@@ -33,6 +33,7 @@ export interface Filters {
   statuses: string[];
   turns: number[];
   /** "main", or a subExecutionId. Empty means every scope. */
+  /** Sub-agent runs. Empty: the main session. */
   scopes: string[];
   text: string;
   showEvicted: boolean;
@@ -242,9 +243,10 @@ function applyDelta(d: SessionData, delta: Delta): SessionData {
   next.activity = mergeBy(d.activity, delta.activity, (a) => a.id);
   next.usage = mergeBy(d.usage, delta.usage, (u) => u.line).sort((a, b) => a.line - b.line);
   next.subLedgers = mergeBy(d.subLedgers, delta.subLedgers, (s) => s.subExecutionId);
-  if (delta.window || delta.credits !== undefined) {
+  if (delta.session || delta.window || delta.credits !== undefined) {
     next.header = {
       ...d.header,
+      ...delta.session,
       contextPct: next.window.usageKnown ? next.window.usagePercentage : null,
       credits: next.credits,
     };

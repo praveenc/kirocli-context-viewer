@@ -386,8 +386,12 @@ export interface Snapshot {
   seq: number;
 }
 
+/** The stored fields of a session header. They can change while the session is open. */
+export type HeaderMeta = Pick<SessionHeader, "title" | "agent" | "model" | "effort" | "workspace">;
+
 export interface Delta {
   seq: number;
+  session?: HeaderMeta;
   added: Block[];
   updated: (Partial<Block> & { id: string })[];
   evicted: string[];

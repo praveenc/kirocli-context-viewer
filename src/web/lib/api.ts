@@ -85,6 +85,12 @@ export function follow(id: string): void {
   const es = new EventSource(`/api/sessions/${encodeURIComponent(id)}/stream`);
   source = es;
   for (const k of ["snapshot", "delta", "progress", "heartbeat"] as const) listen(es, k);
+  // A lost connection reopens by itself. The browser closes the stream only when the server refuses it.
+  es.addEventListener("error", () => {
+    if (source !== es || es.readyState !== EventSource.CLOSED) return;
+    unfollow();
+    setState({ stream: "missing" });
+  });
   staleTimer = window.setInterval(() => {
     const s = getState();
     if (s.stream !== "stale" && s.stream !== "idle" && performance.now() - s.lastEventAt > STALE_MS) setState({ stream: "stale" });

@@ -19,6 +19,7 @@ const ALLOW: Record<string, string> = {
   // TopBar.tsx: className={`stream-${stream}`}
   "stream-live": "built from the stream state",
   "stream-stale": "built from the stream state",
+  "stream-missing": "built from the stream state",
   "stream-loading": "built from the stream state",
   "stream-connecting": "built from the stream state",
   // common.tsx: className={`prov prov-${p}`}

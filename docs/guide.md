@@ -98,11 +98,11 @@ Activity lists tool calls with their result (pass, fail, denied), skill loads, s
 
 The bar splits the used part of the window by block type. Each type has its own color and its own icon with a label. Click a type in the legend to show only that type in the table. The unit switch at the top right is the same one as in the top bar.
 
-The table lists every block in window order. Filter by type, group, status, turn, sub-agent run or title. Filters change the table only. The totals stay the same. A table that is wider than the drawer scrolls sideways, and a shadow at its edge shows that more columns are on that side.
+The table lists every block in window order. Filter by type, group, status, turn, sub-agent run or title. The scope is the main session or one sub-agent run. Filters change the table only. The totals stay the same. A table that is wider than the drawer scrolls sideways, and a shadow at its edge shows that more columns are on that side.
 
 #### Turns and credits
 
-This tab shows the session credits, then each turn's model, effort, agent, model requests, credits, context at the end of the turn and approval wait. If Kiro CLI recorded no credits for a turn, the turn shows "unknown", not 0.
+This tab shows the session credits, then each turn's model, effort, agent, model requests, credits, context at the end of the turn and approval wait. The tool calls are counted as pass, fail and denied. "Other" counts the calls that were cancelled, have no result or still run. If Kiro CLI recorded no credits for a turn, the turn shows "unknown", not 0.
 
 ![The Turns table with a model switch in turn 2](images/turns.png)
 
@@ -121,6 +121,7 @@ A sub-agent runs in its own window. Open a sub-agent run from its block or from 
 | Live | The connection is open and the session is writing. |
 | Idle | The connection is open, but the session is not writing. |
 | Stale | The viewer received nothing for 2 seconds. The connection reopens by itself. |
+| Session not found | The session is not in the store. Its link is wrong or its files are gone. |
 
 ## After a Kiro CLI upgrade
 

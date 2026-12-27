@@ -13,6 +13,7 @@ const STREAM_LABEL: Record<string, string> = {
   loading: "Loading",
   live: "Live",
   stale: "Stale: no data for 2 s",
+  missing: "Session not found",
 };
 
 function StreamStatus(): JSX.Element {

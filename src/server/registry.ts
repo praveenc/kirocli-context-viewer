@@ -14,8 +14,8 @@ import { findSession, listSubExecutions, refreshSession, type SessionEntry } fro
 import type { FsPort } from "../core/store/fsport.js";
 import { LineFramer } from "../core/tail/framer.js";
 import { DirWatcher, Tailer } from "../core/tail/tailer.js";
-import type { Block, SessionHeader } from "../core/types.js";
-import { diff, remember, snapshotOf, type Sent } from "./delta.js";
+import type { Block, HeaderMeta, SessionHeader } from "../core/types.js";
+import { diff, metaOf, remember, snapshotOf, type Sent } from "./delta.js";
 import { SECURITY_HEADERS } from "./guards.js";
 
 const HEARTBEAT_MS = 500;
@@ -84,8 +84,12 @@ class Follower extends EventEmitter {
   private fresh(): void {
     this.st = createLedger({ manifest: this.manifest, session: readSessionMeta(this.entry.dir, this.fs) });
     this.last = view(this.st);
-    this.sent = remember(this.last);
+    this.sent = remember(this.last, this.meta());
     this.incarnation = randomBytes(6).toString("hex");
+  }
+
+  private meta(): HeaderMeta {
+    return metaOf(this.headerCache.header(this.entry));
   }
 
   private eid(seq = this.seq): string {
@@ -199,17 +203,18 @@ class Follower extends EventEmitter {
   /** Compute the view, send a delta when it changed. `silent` records the state without sending. */
   private flush(silent: boolean): void {
     const v = view(this.st);
-    const d = silent ? null : diff(this.sent, v, this.seq + 1);
+    const meta = this.meta();
+    const d = silent ? null : diff(this.sent, v, meta, this.seq + 1);
     this.last = v;
     if (silent) {
       this.seq += 1;
-      this.sent = remember(v);
+      this.sent = remember(v, meta);
       this.ring = [];
       return;
     }
     if (d) {
       this.seq = d.seq;
-      this.sent = remember(v);
+      this.sent = remember(v, meta);
       this.ring.push({ seq: d.seq, delta: d });
       if (this.ring.length > RING) this.ring.shift();
       for (const c of this.clients) {
@@ -255,6 +260,7 @@ class Follower extends EventEmitter {
     if (++this.beats % 10 === 0) {
       const e = refreshSession(this.opts.home, this.entry, { fs: this.fs });
       if (e) this.entry = e;
+      if (JSON.stringify(this.meta()) !== this.sent.session) this.schedule();
     }
     for (const c of this.clients) write(c.res, "heartbeat", { t, seq: this.seq, live: this.entry.live, loading: !this.loaded });
   }
