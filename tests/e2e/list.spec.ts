@@ -129,7 +129,9 @@ test("AC-20 the scope filter lists one sub-agent run and leaves the totals uncha
   // The exchange rows offer an "Open run" button.
   await expect(page.getByRole("button", { name: "Open run" }).first()).toBeVisible();
 
-  await page.getByTestId("filter-scope").selectOption("main");
+  // The main session, then one option for each run (#93).
+  await expect(page.getByTestId("filter-scope").locator("option")).toHaveCount(1 + runs.length);
+  await expect(page.getByTestId("filter-scope").locator("option:checked")).toHaveText("Main session");
   expect(sorted(await rowIds(page))).toEqual(sorted(main.map((b) => b.id)));
 
   for (const [id, run] of runs) {

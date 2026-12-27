@@ -31,7 +31,7 @@ export function BlockList(): JSX.Element | null {
 
   // One sub-agent run selected in the scope filter: list that run's own ledger. Closing the
   // view of the run closes the stream, so the list keeps the last blocks it received.
-  const subScope = filters.scopes.length === 1 && filters.scopes[0] !== "main" ? filters.scopes[0]! : undefined;
+  const subScope = filters.scopes[0];
   useEffect(() => {
     if (subScope) {
       if (getState().sub?.id !== subScope) openSub(subScope, false);

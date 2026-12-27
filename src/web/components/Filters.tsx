@@ -124,7 +124,6 @@ export function Filters({ shown, total }: { shown: number; total: number }): JSX
   const groupOptions = [...groups].map((g) => ({ value: g, label: GROUP_LABEL[g] ?? g }));
   const statusOptions = STATUS_OPTIONS.map((s) => ({ value: s, label: s === "none" ? "No status" : (STATUS_LABEL[s] ?? s) }));
   const turnOptions = (data?.turns ?? []).map((t) => ({ value: t.index, label: `Turn ${t.index}` }));
-  const scope = f.scopes.length === 1 ? f.scopes[0]! : "";
   const active = f.types.length + f.groups.length + f.statuses.length + f.turns.length + f.scopes.length > 0 || f.text !== "" || f.showEvicted;
 
   return (
@@ -135,9 +134,8 @@ export function Filters({ shown, total }: { shown: number; total: number }): JSX
       <MultiPick name="turn" label="Turn" options={turnOptions} selected={f.turns} onChange={(turns) => patch({ turns })} />
       <label>
         Scope
-        <select data-testid="filter-scope" value={scope} onChange={(e) => patch({ scopes: e.target.value ? [e.target.value] : [] })}>
-          <option value="">All scopes</option>
-          <option value="main">Main session</option>
+        <select data-testid="filter-scope" value={f.scopes[0] ?? ""} onChange={(e) => patch({ scopes: e.target.value ? [e.target.value] : [] })}>
+          <option value="">Main session</option>
           {(data?.subLedgers ?? []).map((s) => (
             <option key={s.subExecutionId} value={s.subExecutionId}>
               {scopeLabel(s.agent, s.subExecutionId)}

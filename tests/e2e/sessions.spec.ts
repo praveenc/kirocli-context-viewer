@@ -52,3 +52,24 @@ test("AC-01 ui the list opens over a session and keeps its filters", async ({ pa
   await expect(page).toHaveURL(new RegExp(`#/s/${kcv.id("f03-subagent")}$`));
   await expect(list).toHaveCount(0);
 });
+
+test("AC-01 ui a link to a missing session says so and leads back to the list (#92)", async ({ page, kcv }) => {
+  await page.goto(`${kcv.url}#/s/sess_ffffffff-0000-4000-8000-000000000000`);
+  await expect(page.getByTestId("missing")).toContainText("This session does not exist");
+  await expect(page.getByTestId("loading")).toHaveCount(0);
+  await expect(page.getByTestId("stream-status")).toHaveAttribute("data-state", "missing");
+  await page.getByTestId("missing").getByRole("button").click();
+  await expect(page.getByTestId("picker")).toBeVisible();
+});
+
+test("AC-26 ui the page behind the session picker is inert, and focus returns on close (#94)", async ({ page, kcv }) => {
+  await kcv.open(page, kcv.id("f02-tools"));
+  const button = page.getByTestId("open-picker");
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("session-search")).toBeFocused();
+  await expect(page.locator(".shell")).toHaveAttribute("inert", "");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".shell")).not.toHaveAttribute("inert");
+  await expect(button).toBeFocused();
+});

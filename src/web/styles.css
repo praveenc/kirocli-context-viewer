@@ -112,8 +112,8 @@ code, .mono { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywher
 .stream-live::before { background: var(--g-conversation); animation: pulse 1.6s ease-in-out infinite; }
 .stream-idle { color: var(--ink-2); }
 .stream-loading, .stream-connecting { color: var(--ink-2); }
-.stream-stale { background: var(--ink); color: var(--bg); }
-.stream-stale::before { background: var(--bg); }
+.stream-stale, .stream-missing { background: var(--ink); color: var(--bg); }
+.stream-stale::before, .stream-missing::before { background: var(--bg); }
 @keyframes pulse { 50% { opacity: 0.3; } }
 
 .headline { display: flex; gap: 10px 24px; align-items: baseline; flex-wrap: wrap; margin-bottom: 20px; }

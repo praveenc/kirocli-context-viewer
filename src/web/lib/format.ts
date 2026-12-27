@@ -1,5 +1,5 @@
 // Number and label formatting. Every number in the UI shows its provenance next to it.
-import type { Provenance } from "../../core/types.js";
+import type { Provenance, TurnSummary } from "../../core/types.js";
 
 const nf0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
@@ -101,3 +101,12 @@ export const STATUS_LABEL: Record<string, string> = {
   pending: "running",
   none: "no status",
 };
+
+/** The tool calls of a turn. The parts always add up to the total. */
+export function toolCounts(t: TurnSummary["tools"]): { text: string; title: string } {
+  const other = t.total - t.ok - t.failed - t.denied;
+  return {
+    text: `${t.ok} pass · ${t.failed} fail · ${t.denied} denied${other > 0 ? ` · ${other} other` : ""}`,
+    title: other > 0 ? `Other: ${t.cancelled} cancelled, ${t.missing} with no result, ${t.pending} running` : "Tool calls: pass, fail, denied",
+  };
+}

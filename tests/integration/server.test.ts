@@ -332,6 +332,17 @@ describe("startup preview", () => {
   });
 });
 
+describe("session fields", () => {
+  it("AC-18 a new title in session.json reaches an open stream as a delta (#91)", async () => {
+    const c = sse(`/api/sessions/${id("f01-single-turn")}/stream`);
+    await c.first((e) => e.event === "snapshot");
+    const file = join(home, listing().fixtures["f01-single-turn"]!.path, "session.json");
+    writeFileSync(file, JSON.stringify({ ...(JSON.parse(readFileSync(file, "utf8")) as object), title: "Renamed while open" }));
+    const e = await c.first((x) => x.event === "delta", 8000);
+    expect((e.data as Delta).session!.title).toBe("Renamed while open");
+  });
+});
+
 describe("project audit", () => {
   const sid = () => id("f03-subagent");
 

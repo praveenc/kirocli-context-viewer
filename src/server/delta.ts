@@ -1,11 +1,12 @@
 // Snapshots and deltas from ledger views. A delta carries only what changed since the last one:
 // blocks by id, and turns, activity, usage points and sub-ledgers by key (the client merges them).
 import type { LedgerView } from "../core/ledger/ledger.js";
-import type { Block, Delta, SessionHeader, Snapshot } from "../core/types.js";
+import type { Block, Delta, HeaderMeta, SessionHeader, Snapshot } from "../core/types.js";
 
 const key = (b: unknown) => JSON.stringify(b);
 
 export interface Sent {
+  session: string;
   blocks: Map<string, string>;
   inWindow: Map<string, boolean>;
   window: string;
@@ -20,8 +21,13 @@ export interface Sent {
   consumers: string;
 }
 
-export function remember(v: LedgerView): Sent {
+export function metaOf(h: SessionHeader): HeaderMeta {
+  return { title: h.title, agent: h.agent, model: h.model, effort: h.effort, workspace: h.workspace };
+}
+
+export function remember(v: LedgerView, meta: HeaderMeta): Sent {
   return {
+    session: key(meta),
     blocks: new Map(v.blocks.map((b) => [b.id, key(b)])),
     inWindow: new Map(v.blocks.map((b) => [b.id, b.inWindow])),
     window: key(v.window),
@@ -63,7 +69,7 @@ function changed<T, K>(items: T[], idOf: (t: T) => K, prev: Map<K, string>): T[]
 }
 
 /** The delta from `prev` to `v`, or null when nothing changed. */
-export function diff(prev: Sent, v: LedgerView, seq: number): Delta | null {
+export function diff(prev: Sent, v: LedgerView, meta: HeaderMeta, seq: number): Delta | null {
   const added: Block[] = [];
   const updated: Block[] = [];
   const evicted: string[] = [];
@@ -80,6 +86,10 @@ export function diff(prev: Sent, v: LedgerView, seq: number): Delta | null {
   const removed = [...prev.blocks.keys()].filter((id) => !seen.has(id));
   const d: Delta = { seq, added, updated, evicted, removed };
   let any = added.length + updated.length + removed.length > 0;
+  if (key(meta) !== prev.session) {
+    d.session = meta;
+    any = true;
+  }
   if (key(v.window) !== prev.window) {
     d.window = v.window;
     any = true;
