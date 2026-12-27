@@ -282,14 +282,14 @@ describe("follower lifetime", () => {
     await s.app.close();
     s = await start(home, { graceMs: 300 });
     const sid = id("f01-single-turn");
-    expect((await get(s.port, `/api/sessions/${sid}/preview`)).status).toBe(200);
+    expect((await get(s.port, `/api/sessions/${sid}/blocks/m%3A239`)).status).toBe(200);
     expect(s.app.registry.get(sid)).toBeDefined();
     await sleep(900);
     expect(s.app.registry.get(sid), "closed with no stream client").toBeUndefined();
 
     const c = sse(`/api/sessions/${sid}/stream`);
     await c.next((e) => e.event === "snapshot");
-    await get(s.port, `/api/sessions/${sid}/preview`);
+    await get(s.port, `/api/sessions/${sid}/blocks/m%3A239`);
     await sleep(900);
     expect(s.app.registry.get(sid), "kept open by the stream").toBeDefined();
     c.close();
@@ -315,20 +315,6 @@ describe("rebuild during the first load", () => {
     expect(JSON.stringify(snap.turns)).toBe(JSON.stringify(want.turns));
     expect(snap.activity.length).toBe(want.activity.length);
     expect(snap.usage.length).toBe(want.usage.length);
-  });
-});
-
-describe("startup preview", () => {
-  it("AC-27 a first-turn session gets the always-on split of an earlier session with the same agent and workspace", async () => {
-    const r = JSON.parse((await get(s.port, `/api/sessions/${id("f06-first-turn")}/preview`)).body) as { preview: { sourceSessionId: string; blocks: Block[] } | null };
-    expect(r.preview).not.toBeNull();
-    expect(r.preview!.blocks.length).toBeGreaterThan(0);
-    for (const b of r.preview!.blocks) {
-      expect(b.group).toBe("always-on");
-      expect(b.provenance).toEqual({ chars: "estimated", tokens: "estimated" });
-      expect(b.meta.preview).toBe(true);
-    }
-    expect(r.preview!.sourceSessionId).not.toBe(id("f06-first-turn"));
   });
 });
 

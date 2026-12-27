@@ -510,10 +510,3 @@ export interface BlockContent {
   /** Set by a range read or a first look: `content` is then empty and these lines are what was read. */
   parts?: TextPart[];
 }
-
-/** The always-on split of an earlier session with the same agent and workspace (rule R-6). */
-export interface Preview {
-  sourceSessionId: string;
-  sourceTitle: string;
-  blocks: Block[];
-}

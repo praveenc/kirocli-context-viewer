@@ -160,7 +160,7 @@ The ledger is the viewer's estimate. Anchors are kiro-cli's own numbers. The vie
 
 **R-5 Between breakdowns.** A new event adds a block with `estimated` tokens: `chars / ratio`, where `ratio` is `totalChars / usedTokens` from the last breakdown, or 2.6 before the first. When a new `contextUsage` arrives, compute `dynamicTokens = usedTokens - alwaysOnTokens` and rescale the estimated blocks of the current turn so the ledger total equals `usedTokens`.
 
-**R-6 Before the first anchor.** During the first turn there is no breakdown and no `session_start`. Show one `unattributed` Always-on block equal to `usedTokens` minus the estimated conversation blocks, once the first `contextUsage` arrives. If an earlier session on the host has the same `agentMode` and workspace, the route `/preview` offers its always-on split with provenance `estimated`. The page does not show it (D-136).
+**R-6 Before the first anchor.** During the first turn there is no breakdown and no `session_start`. Show one `unattributed` Always-on block equal to `usedTokens` minus the estimated conversation blocks, once the first `contextUsage` arrives.
 
 **R-7 What counts.** A `tool.result` counts its inline `content` only. The spill file under `tool-outputs/` is not in the window; the drill-down links to it. A `tool.call` counts the serialized `args`. Image and document payloads count through `media`, not through characters.
 
@@ -257,7 +257,6 @@ kcv --help | --version
 | `GET /api/sessions/:id/components` | The components of the session: steering files, skills, hooks, MCP servers, system instructions, category totals and unattributed tokens, each with an id, a kind, its blocks, its loads and its tokens |
 | `GET /api/sessions/:id/components/:componentId` | One component: its content once (redacted; `?reveal=1` as for a block), every load, and what its kind adds: the tools of an MCP server with spec size and calls, the runs of a hook, or reported against found tokens per category |
 | `GET /api/sessions/:id/sub/:subExecutionId/stream` | Same stream shape for one sub-agent run |
-| `GET /api/sessions/:id/preview` | The always-on split of the newest earlier session with the same agent and workspace (rule R-6). Every value is estimated |
 | `GET /api/sessions/:id/spill/:name` | A spilled tool output from the `tool-outputs/` folder of the session, redacted, at most 4 MB. `?reveal=1` and `?lines=` work as for a block |
 | `GET /api/manifest` | The merged manifest and the reason when the user manifest is rejected: `{version, manifest, userError?, viewerVersion, checkedKiroCli}` |
 | `GET /healthz` | `{ok: true}` |
