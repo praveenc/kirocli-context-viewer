@@ -105,7 +105,7 @@ class Follower extends EventEmitter {
   private async load(): Promise<void> {
     this.heartbeat ??= setInterval(() => this.beat(), HEARTBEAT_MS);
     const gen = this.gen;
-    for (const id of listSubExecutions(this.entry.dir, this.fs)) this.addChild(id, true);
+    for (const id of listSubExecutions(this.entry.dir, this.fs)) this.addChild(id);
     const { offset, line, ino } = await this.loadMain(gen);
     if (this.stopped) return;
     if (gen !== this.gen) return this.start(); // a rebuild started a new load (#36): wait for that one
@@ -125,7 +125,11 @@ class Follower extends EventEmitter {
     const dirOpts: { pollMs?: number } = {};
     if (this.opts.pollMs !== undefined) dirOpts.pollMs = this.opts.pollMs;
     this.dir = new DirWatcher(join(this.entry.dir, "sub-executions"), (n) => n.endsWith(".jsonl") && SUB_ID_RE.test(n.slice(0, -6)), dirOpts);
-    this.dir.on("added", (name: string) => this.addChild(name.slice(0, -6), false));
+    this.dir.on("added", (name: string) => this.addChild(name.slice(0, -6)));
+    this.dir.on("changed", (names?: ReadonlySet<string>) => {
+      // A replaced file starts a rebuild inside this loop, so read only the tailers that are still current.
+      for (const [id, t] of [...this.children]) if ((!names || names.has(`${id}.jsonl`)) && this.children.get(id) === t) this.readChild(t);
+    });
     this.dir.on("error", () => undefined);
     this.dir.start();
     this.loaded = true;
@@ -162,24 +166,26 @@ class Follower extends EventEmitter {
     }
   }
 
-  private addChild(id: string, initial: boolean): void {
+  /** Read one sub-agent file. The folder watcher calls this, so the tailer needs no watcher of its own. */
+  private readChild(t: Tailer): void {
+    try {
+      t.readNow();
+    } catch {
+      /* an unreadable file: the poll tries it again */
+    }
+  }
+
+  private addChild(id: string): void {
     if (this.children.has(id) || !SUB_ID_RE.test(id)) return;
-    const t = new Tailer(join(this.entry.dir, "sub-executions", `${id}.jsonl`), this.opts.pollMs !== undefined ? { pollMs: this.opts.pollMs } : {});
+    const t = new Tailer(join(this.entry.dir, "sub-executions", `${id}.jsonl`));
     t.on("lines", (ls) => {
       if (this.children.get(id) !== t) return; // a tailer replaced by a rebuild
       applyLines(this.st, ls, id);
       this.schedule();
     });
     t.on("reset", () => void this.rebuild().catch(ignore));
-    t.on("error", () => undefined);
     this.children.set(id, t);
-    try {
-      t.readNow();
-    } catch {
-      /* an unreadable file: the poll tries it again */
-    }
-    if (!initial || this.loaded) t.start();
-    else queueMicrotask(() => !this.stopped && t.start());
+    this.readChild(t);
   }
 
   /** A file shrank or was replaced: drop everything and read again from byte 0. */
