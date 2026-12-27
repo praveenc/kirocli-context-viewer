@@ -139,6 +139,15 @@ export function redactText(text: string): { text: string; findings: Finding[] } 
 
 export function redactJson(value: unknown): { value: unknown; findings: Finding[] } {
   const findings: Finding[] = [];
+  // A map can have a secret as its key. Two keys with the same mask must both stay.
+  const keyIn = (o: object, k: string): string => {
+    if (/^[\w-]{0,15}$/.test(k)) return k; // too short for every pattern: the usual key, kept fast
+    const r = redactText(k);
+    for (const f of r.findings) findings.push(f);
+    let name = r.text;
+    for (let n = 2; Object.hasOwn(o, name); n++) name = `${r.text} (${n})`;
+    return name;
+  };
   const walk = (v: unknown, sensitiveKey: boolean): unknown => {
     if (typeof v === "string") {
       if (sensitiveKey && v.length > 0 && !MASK_RE.test(v)) {
@@ -163,7 +172,7 @@ export function redactJson(value: unknown): { value: unknown; findings: Finding[
       const entries = Object.entries(v as Record<string, unknown>);
       // The name/value form: {"name": "DB_PASSWORD", "value": "..."} or {"key": ..., "value": ...}.
       const label = entries.find(([k, x]) => /^(name|key|id)$/i.test(k) && typeof x === "string" && SENSITIVE_KEY.test(x));
-      for (const [k, x] of entries) o[k] = walk(x, sensitiveKey || SENSITIVE_KEY.test(k) || (label !== undefined && /^value$/i.test(k)));
+      for (const [k, x] of entries) o[keyIn(o, k)] = walk(x, sensitiveKey || SENSITIVE_KEY.test(k) || (label !== undefined && /^value$/i.test(k)));
       return o;
     }
     return v;

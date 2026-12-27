@@ -318,6 +318,8 @@ Applied on the server before content leaves it. Masked by default:
 - Values of JSON keys that match `token|secret|password|passwd|api[_-]?key|authorization|cookie|credential|private[_-]?key|session[_-]?id` (case-insensitive).
 - AWS access key ids and secret keys, bearer tokens, JWTs, PEM private key blocks (also the key lines of a block that was cut before its END line), `Authorization` and `Cookie` header values, URLs with user info.
 
+The text patterns also apply to JSON object keys and to the session title.
+
 A masked value shows its length and kind, for example `[redacted: bearer token, 512 chars]`. Reveal is per block, lasts until the page reloads, and is never stored. Character counts always use the original text.
 
 ## 13. Acceptance criteria
