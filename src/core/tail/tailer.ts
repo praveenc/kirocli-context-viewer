@@ -42,6 +42,8 @@ abstract class Watched extends EventEmitter {
   private pollTimer: NodeJS.Timeout | undefined;
   private burstTimer: NodeJS.Timeout | undefined;
   private running = false;
+  /** Names seen in the current burst. Undefined when an event had no name: then everything may have changed. */
+  private changed: Set<string> | undefined = new Set();
 
   constructor(
     protected readonly watchDir: string,
@@ -52,7 +54,8 @@ abstract class Watched extends EventEmitter {
     this.pollMs = pollMs;
   }
 
-  protected abstract tick(): void;
+  /** `changed`: the names that an event reported. Undefined on a poll. */
+  protected abstract tick(changed?: ReadonlySet<string>): void;
 
   start(): void {
     if (this.running) return;
@@ -89,6 +92,8 @@ abstract class Watched extends EventEmitter {
         if (!this.running) return;
         const n = name === null || name === undefined ? undefined : String(name);
         if (n !== undefined && this.nameFilter && !this.nameFilter(n)) return;
+        if (n === undefined) this.changed = undefined;
+        else this.changed?.add(n);
         this.schedule();
       });
       w.on("error", () => {
@@ -105,13 +110,15 @@ abstract class Watched extends EventEmitter {
     if (this.burstTimer) return;
     this.burstTimer = setTimeout(() => {
       this.burstTimer = undefined;
-      if (this.running) this.safeTick();
+      const changed = this.changed;
+      this.changed = new Set();
+      if (this.running) this.safeTick(changed);
     }, COALESCE_MS);
   }
 
-  private safeTick(): void {
+  private safeTick(changed?: ReadonlySet<string>): void {
     try {
-      this.tick();
+      this.tick(changed);
     } catch (e) {
       emitError(this, e);
     }
@@ -200,7 +207,10 @@ export class Tailer extends Watched {
 
 type NameFilter = (name: string) => boolean;
 
-/** Emits `added(name)` once per file in a directory that matches the filter. Existing files count on first scan. */
+/**
+ * Emits `added(name)` once per file in a directory that matches the filter. Existing files count on
+ * first scan. Then emits `changed(names)`: the files that may have new content, or undefined for all.
+ */
 export class DirWatcher extends Watched {
   private readonly seen = new Set<string>();
   private readonly filter: NameFilter;
@@ -214,8 +224,9 @@ export class DirWatcher extends Watched {
     this.filter = filter;
   }
 
-  protected override tick(): void {
+  protected override tick(changed?: ReadonlySet<string>): void {
     this.scanNow();
+    this.emit("changed", changed);
   }
 
   scanNow(): void {
