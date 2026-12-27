@@ -49,6 +49,7 @@ test("AC-21 ui What to fix names the findings, and a chip opens the block with i
   await expect(cards).toHaveCount(0);
   await expect(card.locator("summary")).toContainText(/\d findings/);
   await sample.expand(page, "findings");
+  await expect(cards.first()).toBeVisible(); // the cards render after the toggle event, and the next line does not wait
   const rank = await cards.locator(".sev").allTextContents();
   expect(rank.length).toBeGreaterThan(2);
   const order = ["high", "medium", "low"];
