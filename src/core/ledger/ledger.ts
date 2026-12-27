@@ -15,7 +15,6 @@ import type {
   CallInfo,
   CategoryId,
   CategoryState,
-  ConsumerTotals,
   Credits,
   Diagnostics,
   GroupId,
@@ -31,7 +30,6 @@ import type {
   WindowState,
 } from "../types.js";
 import { CATEGORY_IDS } from "../types.js";
-import { consumerTotals } from "./consumers.js";
 import { IGNORED_TOOLS, callStatus, hookTrigger, resultStatus, toolName } from "./derive.js";
 
 /** Group of the unattributed block of each category (contract section 5). */
@@ -1156,7 +1154,6 @@ export interface LedgerView {
   children: Record<string, Block[]>;
   diagnostics: Diagnostics;
   startup: StartupSnapshot | null;
-  consumers: ConsumerTotals;
 }
 
 function toBlock(r: Rec, tokens: number, S: number, used: number, tokensProv: Provenance, scope: Block["scope"]): Block {
@@ -1385,7 +1382,6 @@ export function view(st: LedgerState): LedgerView {
     activity: st.activity.map((a) => ({ ...a })),
     subLedgers,
     children,
-    consumers: consumerTotals(blocks, { sizeTokens: S }),
     startup: st.startup ? { ...st.startup, blocks: st.startup.blocks.map((b) => ({ ...b, meta: { ...b.meta } })) } : null,
     diagnostics: {
       lines: st.diag.lines,

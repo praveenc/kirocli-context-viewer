@@ -300,48 +300,6 @@ export interface SubLedgerSummary {
   parentBlockId?: string;
 }
 
-// ---------- components and consumers ----------
-
-type ComponentKind = "system" | "specs" | "steering" | "index" | "memory" | "workspace" | "skill" | "hook" | "server" | "unattributed";
-
-/** What one row of the ranked list stands for. */
-export type ConsumerKind = ComponentKind | "calls" | "failures" | "blocks" | "subagent" | "tool" | "type";
-
-/** How the ranked list groups the blocks. */
-export type ConsumerMode = "item" | "tool" | "server" | "type";
-
-export interface Hint {
-  /** "warn" marks waste. "info" is advice. */
-  level: "warn" | "info";
-  text: string;
-}
-
-/** One row of the ranked list, with its totals over the in-window main blocks. */
-export interface Consumer {
-  /** Unique within one mode. For a component it is the component id. */
-  id: string;
-  mode: ConsumerMode;
-  kind: ConsumerKind;
-  name: string;
-  /** The group of the largest block. */
-  group: GroupId;
-  tokens: number;
-  pctOfWindow: number;
-  provenance: Provenance;
-  blocks: number;
-  calls: number;
-  failedCalls: number;
-  failedTokens: number;
-  /** The largest block. */
-  topBlockId: string;
-  hint?: Hint;
-  /** MCP servers: tokens of the tool specs known to belong to it, or null when Kiro CLI does not split them. */
-  specTokens?: number | null;
-}
-
-/** The largest consumers of each mode, precomputed on the server. */
-export type ConsumerTotals = Record<ConsumerMode, { total: number; rows: Consumer[] }>;
-
 /** The always-on blocks at the first anchor after the always-on split (FR-11). */
 export interface StartupSnapshot {
   /** Main-file line of the anchor the sizes come from. */
@@ -363,7 +321,6 @@ export interface Snapshot {
   subLedgers: SubLedgerSummary[];
   diagnostics: Diagnostics;
   startup: StartupSnapshot | null;
-  consumers: ConsumerTotals;
   manifestVersion: string;
   seq: number;
 }
@@ -387,7 +344,6 @@ export interface Delta {
   subLedgers?: SubLedgerSummary[];
   diagnostics?: Diagnostics;
   startup?: StartupSnapshot | null;
-  consumers?: ConsumerTotals;
 }
 
 // ---------- manifest ----------
