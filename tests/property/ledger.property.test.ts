@@ -55,7 +55,7 @@ function breakdownOf(s: Extract<Step, { k: "breakdown" }>): Breakdown {
   const categories: Breakdown["categories"] = {};
   CATEGORY_IDS.forEach((c, i) => (categories[c] = { chars: s.cats[i]! }));
   const total = s.cats.reduce((a, b) => a + b, 0);
-  return { totalChars: total, sizeTokens: s.size, usagePercentage: s.pct, compacted: false, modelCalls: 1, categories, media: { images: 0, imageBytes: 0, documents: 0, documentBytes: 0 } };
+  return { totalChars: total, sizeTokens: s.size, usagePercentage: s.pct, categories, media: { images: 0, imageBytes: 0, documents: 0, documentBytes: 0 } };
 }
 
 /** Turn steps into events; returns the events and the indexes of anchor lines (usage and breakdown). */
@@ -157,7 +157,7 @@ describe("R-10 invariants", () => {
           reduce(st, ev);
           if (ev.kind === "context_usage" || (ev.kind === "usage_summary" && ev.breakdown)) errs.push(...checkAnchor(st, ev));
         }
-        errs.push(...checkAnchor(st, { kind: "metadata", key: "end", pos: { line: -1, offset: 0, length: 0 } }, false));
+        errs.push(...checkAnchor(st, { kind: "metadata", pos: { line: -1, offset: 0, length: 0 } }, false));
         expect(errs).toEqual([]);
       }),
       { numRuns: 400 },

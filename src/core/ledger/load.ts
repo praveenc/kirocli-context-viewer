@@ -1,11 +1,10 @@
 // Build a ledger from whole files: the first load of a session, replay, tests and kcv doctor.
 // Live sessions feed the same functions with lines from the tailer.
 import { join } from "node:path";
-import type { Event, LinePos, SessionMeta } from "../adapter/events.js";
+import type { Event, LinePos } from "../adapter/events.js";
 import { decodeLine } from "../adapter/kiro3.js";
-import { decodeSessionJson } from "../adapter/session.js";
 import type { CompiledManifest } from "../manifest/index.js";
-import { listSubExecutions } from "../store/discovery.js";
+import { listSubExecutions, readSessionMeta } from "../store/discovery.js";
 import { nodeFs, type FsPort } from "../store/fsport.js";
 import { LineFramer, type FramedLine } from "../tail/framer.js";
 import type { TokenEstimator } from "../tokens/index.js";
@@ -39,19 +38,6 @@ export interface LoadOptions {
   estimator?: TokenEstimator;
   /** Apply main-file lines up to and including this 0-based index. */
   throughLine?: number;
-}
-
-export function readSessionMeta(dir: string, fs: FsPort = nodeFs): SessionMeta {
-  const buf = fs.readFile(join(dir, "session.json"));
-  let raw: unknown = {};
-  if (buf) {
-    try {
-      raw = JSON.parse(buf.toString("utf8"));
-    } catch {
-      raw = {};
-    }
-  }
-  return decodeSessionJson(raw, dir.split(/[\\/]/).pop() ?? "");
 }
 
 /** Load a session folder: every child file, then the main trace. */

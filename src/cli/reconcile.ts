@@ -3,7 +3,7 @@
 import type { Event } from "../core/adapter/events.js";
 import { BUILTIN } from "../core/manifest/index.js";
 import { createLedger, reduce, view } from "../core/ledger/ledger.js";
-import { readSessionMeta } from "../core/ledger/load.js";
+import { readSessionMeta } from "../core/store/discovery.js";
 import { nodeFs, type FsPort } from "../core/store/fsport.js";
 import { CATEGORY_IDS } from "../core/types.js";
 import { runDoctor, type CategoryResidual, type DoctorReport, type Reconciliation } from "./doctor.js";

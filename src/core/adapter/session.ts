@@ -30,14 +30,12 @@ export function decodeSessionJson(raw: unknown, fallbackId = ""): SessionMeta {
     workspace: str(ws[0]) ?? "",
   };
   const created = str(o.createdAt);
-  const modified = str(o.lastModifiedAt);
   if (created) meta.createdAt = created;
-  if (modified) meta.lastModifiedAt = modified;
   if (typeof cat.tokens === "number" && cat.tokens > 0) meta.windowTokens = cat.tokens;
   return meta;
 }
 
-/** Keys of session.json that the adapter reads. Used by kcv doctor to report drift. */
+/** Keys of session.json that the adapter knows. Used by kcv doctor to report drift. */
 export const SESSION_JSON_KEYS = [
   "id",
   "title",

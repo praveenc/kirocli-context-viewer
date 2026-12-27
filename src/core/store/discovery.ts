@@ -1,5 +1,5 @@
 // Session discovery under <kiro-home>/sessions/<16-hex>/sess_<uuid>/. Directory names are untrusted.
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { decodeSessionJson } from "../adapter/session.js";
 import type { SessionMeta } from "../adapter/events.js";
 import type { LiveState } from "../types.js";
@@ -47,7 +47,8 @@ export function listToolOutputs(dir: string, fs: FsPort = nodeFs): string[] {
   return out.sort();
 }
 
-function readMeta(dir: string, id: string, fs: FsPort): SessionMeta {
+/** Read session.json of a session folder. A missing or broken file gives empty fields. */
+export function readSessionMeta(dir: string, fs: FsPort = nodeFs): SessionMeta {
   const buf = fs.readFile(join(dir, "session.json"));
   let raw: unknown = null;
   if (buf) {
@@ -57,7 +58,7 @@ function readMeta(dir: string, id: string, fs: FsPort): SessionMeta {
       raw = null;
     }
   }
-  return decodeSessionJson(raw, id);
+  return decodeSessionJson(raw, basename(dir));
 }
 
 const RANK: Record<LiveState, number> = { live: 0, recent: 1, idle: 2 };
@@ -88,7 +89,7 @@ function readEntry(
     messagesPath,
     size: st.size,
     mtimeMs: st.mtimeMs,
-    meta: readMeta(dir, id, fs),
+    meta: readSessionMeta(dir, fs),
     live,
     subExecutions: listSubExecutions(dir, fs),
   };
