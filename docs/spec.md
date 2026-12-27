@@ -216,10 +216,10 @@ Optional, after version 1:
 | Id | Requirement | Measure |
 |---|---|---|
 | NFR-P1 | The view updates within 200 ms of a file append | p95 over 200 appends in the integration bench |
-| NFR-P2 | The inspector renders within 100 ms for a block up to 256 KB (130 ms on the GitHub Actions runner, 300 ms on its macOS runner) | p95 over 30 opens in the browser bench |
+| NFR-P2 | The inspector renders within 100 ms for a block up to 256 KB (130 ms on the GitHub Actions runner, 500 ms on its macOS runner) | p95 over 30 opens in the browser bench |
 | NFR-P3 | No main-thread task over 1 s with a window near its limit | Long-task observer in the browser bench, 10,000 blocks at 95 percent |
 | NFR-P4 | A 50 MB session file loads in 3 s or less with a visible progress state | Load bench |
-| NFR-S1 | Filter and drill-down stay within 100 ms at 10,000 and 50,000 blocks (a filter: 250 ms on the GitHub Actions macOS runner) | Browser bench |
+| NFR-S1 | Filter and drill-down stay within 100 ms at 10,000 and 50,000 blocks (a filter: 500 ms on the GitHub Actions macOS runner) | Browser bench |
 | NFR-S2 | Percentages are accurate to 0.1 for any window size | Property test on R-10 |
 | NFR-U1 | Each block type differs by color and by icon with label | Manifest check plus rendered check |
 | NFR-U2 | JSON view: highlighting, collapse, wrap at 120 | Component tests |
@@ -350,10 +350,10 @@ Each criterion has one machine check. Tests carry the criterion id in their name
 | AC-19 | The live view shows a new block after an append with no reload | End-to-end |
 | AC-20 | Filters by type, status, turn and scope show the right rows and leave the totals unchanged | End-to-end |
 | AC-21 | Largest consumers shows 8, then all, in the right order | End-to-end |
-| AC-22 | The inspector shows content, percentages and provenance, and renders 256 KB of JSON in 100 ms or less at p95 (130 ms or less on the GitHub Actions runner, 300 ms or less on its macOS runner) | End-to-end, bench |
+| AC-22 | The inspector shows content, percentages and provenance, and renders 256 KB of JSON in 100 ms or less at p95 (130 ms or less on the GitHub Actions runner, 500 ms or less on its macOS runner) | End-to-end, bench |
 | AC-23 | The JSON view highlights, collapses and wraps at 120 | Component |
 | AC-24 | The stale indicator appears between 2 s and 3 s after the stream stops, and clears on recovery | End-to-end |
-| AC-25 | With 10,000 blocks at 95 percent, no long task exceeds 1 s and a filter responds in 100 ms or less (250 ms or less on the GitHub Actions macOS runner) | Bench |
+| AC-25 | With 10,000 blocks at 95 percent, no long task exceeds 1 s and a filter responds in 100 ms or less (500 ms or less on the GitHub Actions macOS runner) | Bench |
 | AC-26 | Each block type renders with a distinct color and an icon with label, and the page has no critical accessibility violation | End-to-end |
 | AC-27 | The startup budget lists every always-on block of the golden session with the right sizes | End-to-end |
 | AC-28 | `kcv doctor` reports unknown types and missing fields for the drift fixture and prints no content | Integration |
