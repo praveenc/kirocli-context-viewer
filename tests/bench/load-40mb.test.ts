@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { loadSessionDir, loadSessionDirAsync } from "../../src/core/ledger/load.js";
+import { loadSessionDir } from "../../src/core/ledger/load.js";
 import { BUILTIN } from "../../src/core/manifest/index.js";
 import { writeEvidence } from "../helpers/evidence.js";
 import { writeRepeatedSession } from "../helpers/large-session.js";
@@ -33,17 +33,13 @@ const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.len
 describe("large session load bench", () => {
   it(
     "AC-25 a 40 MB session with no compaction loads in 4 s or less (#65)",
-    async () => {
+    () => {
       const runs: number[] = [];
       for (let i = 0; i < RUNS; i++) {
         const t0 = performance.now();
         loadSessionDir(dir, { manifest: BUILTIN });
         runs.push(Math.round(performance.now() - t0));
       }
-      // The chunked reader of the startup preview runs the same reducer; time it too.
-      const t0 = performance.now();
-      await loadSessionDirAsync(dir, { manifest: BUILTIN });
-      const asyncMs = Math.round(performance.now() - t0);
       const loadMs = median(runs);
       const result = {
         criterion: "AC-25",
@@ -51,7 +47,6 @@ describe("large session load bench", () => {
         bytes,
         loadMs,
         runs,
-        asyncMs,
         thresholdMs: THRESHOLD_MS,
         pass: loadMs <= THRESHOLD_MS,
         node: process.version,
@@ -60,7 +55,7 @@ describe("large session load bench", () => {
       writeEvidence("bench/AC-25-40mb-no-compaction.json", JSON.stringify(result, null, 2) + "\n");
       expect(loadMs).toBeLessThanOrEqual(THRESHOLD_MS);
     },
-    // Three loads at the threshold, the async load and slack for a slow CI host.
+    // Three loads at the threshold and slack for a slow CI host.
     90_000,
   );
 });

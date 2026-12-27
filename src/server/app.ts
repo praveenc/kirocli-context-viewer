@@ -12,7 +12,6 @@ import { SESSION_ID_RE, SUB_ID_RE } from "../core/store/ids.js";
 import { listComponents, readComponent } from "./components.js";
 import { readContent, readSpill, type LineSelection } from "./content.js";
 import { BIND_ADDRESS, checkRequest, revealAllowed, send, sendError } from "./guards.js";
-import { PreviewCache } from "./preview-cache.js";
 import { openStream, Registry } from "./registry.js";
 import { loadStatic, PLACEHOLDER_PAGE } from "./static.js";
 
@@ -84,7 +83,6 @@ export function createApp(o: AppOptions): App {
   const registry = new Registry(o.kiroHome, manifest.current, fs, registryOpts);
   manifest.on("change", (m) => registry.setManifest(m));
   const files = loadStatic(o.webRoot);
-  const previews = new PreviewCache(fs);
   let port = 0;
 
   const handle = (req: IncomingMessage, res: ServerResponse): string => {
@@ -183,14 +181,6 @@ export function createApp(o: AppOptions): App {
           else sendError(res, 404, "no such component");
         });
         return "/api/sessions/:id/components/:component";
-      }
-      if (parts[4] === "preview" && parts.length === 5) {
-        const all = listSessions(o.kiroHome, { fs });
-        previews.get(f.entry, all, registry.currentManifest()).then(
-          (preview) => send(res, 200, { preview }),
-          () => sendError(res, 500, "internal error"),
-        );
-        return "/api/sessions/:id/preview";
       }
       if (parts[4] === "spill" && parts.length === 6) {
         const name = decode(parts[5] ?? "");
