@@ -195,25 +195,9 @@ jobs:
           pattern: evidence-*
           path: evidence/
           merge-multiple: true
-      # Each milestone branch requires the criteria of its milestone and the ones before it.
-      # main, the release branch and any other branch require all 30.
-      - name: Choose the criteria scope
-        id: scope
-        env:
-          HEAD_REF: ${{ github.head_ref || github.ref_name }}
-        run: |
-          case "$HEAD_REF" in
-            feat/m0-*) scope="--through M0" ;;
-            feat/m1-*) scope="--through M1" ;;
-            feat/m2-*) scope="--through M2" ;;
-            feat/m3-*) scope="--through M3" ;;
-            feat/m4-*) scope="--through M4" ;;
-            *) scope="" ;;
-          esac
-          echo "args=$scope" >> "$GITHUB_OUTPUT"
       - name: Map the reports to criteria
         if: always()
-        run: node scripts/verify.mjs --collect ${{ steps.docs.outputs.only == 'true' && '--docs-only' || '' }} ${{ steps.scope.outputs.args }}
+        run: node scripts/verify.mjs --collect ${{ steps.docs.outputs.only == 'true' && '--docs-only' || '' }}
       # A failed, cancelled or skipped job fails the gate even when the reports it left pass.
       - name: Every needed job succeeded
         if: always()

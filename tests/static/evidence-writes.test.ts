@@ -1,4 +1,4 @@
-// Guard for #38: a plain `npm test` must not rewrite tracked files in evidence/.
+// Guard for #38: a plain `npm test` must not rewrite the evidence of the last full run.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";

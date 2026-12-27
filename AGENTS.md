@@ -17,7 +17,7 @@ A local, read-only web app that shows what fills the context window of a Kiro CL
 - Never write session content to a file or a log. Content leaves the server only after redaction.
 - Read Kiro CLI session files only, not Kiro config files: those can hold tokens.
 - Add no runtime dependency. `src/core` and `src/server` use the Node standard library only.
-- Never commit real session content, local store counts or anything from `context/`.
+- Never commit real session content, local store counts or anything from `context/` or `evidence/`.
 
 ## Work
 
@@ -37,5 +37,4 @@ A local, read-only web app that shows what fills the context window of a Kiro CL
 
 - Do not commit, push or open a PR unless the owner asks.
 - Conventional Commits, subject under 72 characters. No AI signatures.
-- Commit `evidence/` only after a full `npm run verify` that passed. After a partial or failed run, undo it: `git restore evidence && git clean -fd evidence`.
 - Rebase merges only.

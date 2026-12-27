@@ -1,10 +1,6 @@
 # Local reference material. Holds internal names and measurements. Never commit.
 context/
 
-# Real-store report from `kcv doctor`. Holds local measurements. Never commit.
-evidence/doctor.md
-evidence/doctor.json
-
 node_modules/
 dist/
 coverage/
@@ -15,11 +11,6 @@ playwright-report/
 *.log
 .DS_Store
 
-# Evidence: summary.md, summary.json and bench/*.json are committed. The raw test reports hold
-# absolute local paths, so they stay local and travel as the CI artifact.
-evidence/vitest.json
-evidence/junit.xml
-evidence/playwright.json
-# Per-job reports of the split CI gate (scripts/verify.mjs --part); the gate merges them.
-evidence/playwright-*.json
-evidence/steps-*.json
+# Written by scripts/verify.mjs and `kcv doctor`. It holds local paths and measurements. Never commit.
+# The evidence of a run is its CI artifact (D-128).
+evidence/

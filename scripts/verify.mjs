@@ -192,7 +192,7 @@ for (const f of pwFiles) for (const s of readJson(f)?.suites ?? []) walkPw(s, []
 
 // --- map to criteria ---
 const stepOk = (n) => steps.find((s) => s.name === n)?.ok === true;
-// Without the benches, evidence/bench holds only the committed files of an older run.
+// Without the benches, evidence/bench holds only the files of an older run.
 const benchFiles = !docsOnly && existsSync(join(EV, "bench")) ? readdirSync(join(EV, "bench")) : [];
 const rows = criteria.map((c) => {
   const mine = tests.filter((t) => (t.name.match(/AC-\d{2}/g) ?? []).includes(c.id));
