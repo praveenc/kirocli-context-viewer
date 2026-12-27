@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { BUILTIN } from "../../src/core/manifest/index.js";
 import { loadSessionDir } from "../../src/core/ledger/load.js";
 import { view, type LedgerView } from "../../src/core/ledger/ledger.js";
-import { readSessionMeta } from "../../src/core/ledger/load.js";
+import { readSessionMeta } from "../../src/core/store/discovery.js";
 import type { Block } from "../../src/core/types.js";
 import type { TokenEstimator } from "../../src/core/tokens/index.js";
 import { REPO, fixtureDir } from "./live-writer.js";

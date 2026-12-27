@@ -39,8 +39,6 @@ export interface Breakdown {
   sizeTokens: number;
   /** null when the breakdown has no window.usagePercentage. */
   usagePercentage: number | null;
-  compacted: boolean;
-  modelCalls: number;
   categories: Record<string, BreakdownCategory>;
   media: { images: number; imageBytes: number; documents: number; documentBytes: number };
 }
@@ -51,9 +49,9 @@ export interface PolicyDenial {
 }
 
 export type EventBody =
-  | { kind: "agent_note"; chars: number; model?: string }
+  | { kind: "agent_note"; chars: number }
   | { kind: "user"; chars: number; opensTurn: boolean; synthetic: boolean; images: number; documents: number; title: string; agentMode?: string }
-  | { kind: "assistant"; op: "Reasoning" | "Say" | "Summary"; chars: number; model?: string; agentMode?: string; responseId?: string; title: string }
+  | { kind: "assistant"; op: "Reasoning" | "Say" | "Summary"; chars: number; model?: string; agentMode?: string; title: string }
   | {
       kind: "tool_call";
       callId: string;
@@ -64,7 +62,7 @@ export type EventBody =
       summary: string;
       serverName?: string;
       mcpToolId?: string;
-      skill?: { name: string; uri?: string };
+      skill?: { name: string };
       policyDenial?: PolicyDenial;
       /** Tool ids ("server::tool") that this call loads. */
       loads?: string[];
@@ -86,21 +84,20 @@ export type EventBody =
       hash?: string;
       agentMode?: string;
     }
-  | { kind: "pending_interaction"; callId: string; interactionType: string }
-  | { kind: "interaction_resolved"; callId: string; outcome?: string; selected?: string }
+  | { kind: "pending_interaction"; callId: string }
+  | { kind: "interaction_resolved"; callId: string }
   | { kind: "context_usage"; usagePercentage: number }
   | { kind: "credit_split"; main: number; delegated: number; auxiliary: number }
-  | { kind: "metadata"; key: string }
+  | { kind: "metadata" }
   | { kind: "turn_start"; executionId: string }
   | { kind: "turn_end"; stopReason?: string }
-  | { kind: "session_event"; category?: string }
+  | { kind: "session_event" }
   | { kind: "usage_summary"; credits: number | null; requests: number; elapsedMs?: number; status?: string; breakdown?: Breakdown }
   | { kind: "steering_inclusion"; docs: SteeringDoc[] }
   | { kind: "hook"; name: string; status?: string; actionType?: string }
   | {
       kind: "session_start";
       contentChars: number;
-      agentType?: string;
       steeringDocuments: SteeringDoc[];
       steeringFiles: AgentFile[];
       learningsChars: number;
@@ -115,8 +112,6 @@ export type Event = EventBody & {
   pos: LinePos;
   /** Set for lines of a sub-execution file. */
   subExecutionId?: string;
-  /** `_meta.kiro.agentSubtaskId`: the line belongs to an agent subtask. */
-  subtaskId?: string;
   /** Required fields that were absent, as "<type>.<field>". */
   missing?: string[];
 };
@@ -133,6 +128,5 @@ export interface SessionMeta {
   effort: string;
   workspace: string;
   createdAt?: string;
-  lastModifiedAt?: string;
   windowTokens?: number;
 }

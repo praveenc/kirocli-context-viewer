@@ -98,7 +98,6 @@ const IMAGE_BYTES = /("kind":"bytes","data":)\[[\d,]*\]/g;
 const SOFT_JSON = /"(?:isError|success)"\s*:\s*(?:true|false)/;
 const EXIT_CODE = /Exit Code: (-?\d+)/g;
 const SPILL = /tool-outputs\/([\w.-]{1,255})/;
-const MODEL_NOTE = /The current model is (.+?)\.?\s*$/m;
 const PURPOSE_KEYS = ["__tool_use_purpose", "description", "explanation"];
 
 /** Content text of a tool result: a string as is, anything else serialized. */
@@ -210,8 +209,6 @@ function breakdownOf(b: unknown, missing: string[] = []): Breakdown | undefined 
     totalChars: num(b.totalChars) ?? Object.values(categories).reduce((a, c) => a + c.chars, 0),
     sizeTokens: num(w.sizeTokens) ?? 0,
     usagePercentage: num(w.usagePercentage) ?? (missing.push("usage_summary.contextBreakdown.window.usagePercentage"), null),
-    compacted: b.compacted === true,
-    modelCalls: num(b.modelCalls) ?? 0,
     categories,
     media: {
       images: num(m.images) ?? 0,
@@ -236,8 +233,7 @@ function decodePayload(type: string, p: Obj, missing: string[]): EventBody {
   switch (type) {
     case "agent_note": {
       const text = textOf(p.content);
-      const m = MODEL_NOTE.exec(text);
-      return m ? { kind: "agent_note", chars: text.length, model: normModel(m[1]) } : { kind: "agent_note", chars: text.length };
+      return { kind: "agent_note", chars: text.length };
     }
     case "user": {
       const text = textOf(p.content);
@@ -259,8 +255,6 @@ function decodePayload(type: string, p: Obj, missing: string[]): EventBody {
       const model = normModel(p.reasoningModelId);
       if (model) body.model = model;
       if (agentMode) body.agentMode = agentMode;
-      const rid = str(p.responseMessageId);
-      if (rid) body.responseId = rid;
       return body;
     }
     case "tool_call": {
@@ -286,8 +280,7 @@ function decodePayload(type: string, p: Obj, missing: string[]): EventBody {
       // The store also marks skill loads made through other tools (decision D-30).
       if (dc && (dc.type === "skill" || (dc.type === undefined && toolName === "disclose_context"))) {
         const name = str(dc.displayName) ?? (isObj(args) ? str(args.name) : undefined) ?? "";
-        const uri = str(dc.uri);
-        body.skill = uri ? { name, uri } : { name };
+        body.skill = { name };
       }
       const pd = policyDenial(k.policyDenial);
       if (pd) body.policyDenial = pd;
@@ -320,14 +313,9 @@ function decodePayload(type: string, p: Obj, missing: string[]): EventBody {
       return body;
     }
     case "pending_interaction":
-      return { kind: "pending_interaction", callId: str(p.toolCallId) ?? "", interactionType: str(p.interactionType) ?? "" };
+      return { kind: "pending_interaction", callId: str(p.toolCallId) ?? "" };
     case "interaction_resolved": {
-      const body: EventBody = { kind: "interaction_resolved", callId: str(p.toolCallId) ?? "" };
-      const outcome = str(p.outcome);
-      if (outcome) body.outcome = outcome;
-      const sel = str(p.selectedOption);
-      if (sel) body.selected = sel;
-      return body;
+      return { kind: "interaction_resolved", callId: str(p.toolCallId) ?? "" };
     }
     case "session_metadata": {
       const key = str(p.key) ?? "";
@@ -340,7 +328,7 @@ function decodePayload(type: string, p: Obj, missing: string[]): EventBody {
       if (key === "creditSplit") {
         return { kind: "credit_split", main: num(v.main) ?? 0, delegated: num(v.delegated) ?? 0, auxiliary: num(v.auxiliary) ?? 0 };
       }
-      return { kind: "metadata", key };
+      return { kind: "metadata" };
     }
     case "turn_start":
       return { kind: "turn_start", executionId: str(p.executionId) ?? str(p.turnId) ?? "" };
@@ -349,8 +337,7 @@ function decodePayload(type: string, p: Obj, missing: string[]): EventBody {
       return stop ? { kind: "turn_end", stopReason: stop } : { kind: "turn_end" };
     }
     case "session_event": {
-      const c = str(p.category);
-      return c ? { kind: "session_event", category: c } : { kind: "session_event" };
+      return { kind: "session_event" };
     }
     case "usage_summary": {
       const list = Array.isArray(p.promptTurnSummaries) ? p.promptTurnSummaries : [];
@@ -388,8 +375,6 @@ function decodePayload(type: string, p: Obj, missing: string[]): EventBody {
         learningsChars: num(c.learningsChars) ?? 0,
         knowledgeChars: num(c.knowledgeChars) ?? 0,
       };
-      const at = str(p.agentType);
-      if (at) body.agentType = at;
       return body;
     }
     case "tombstone": {
@@ -452,10 +437,7 @@ export function decodeLine(bytes: Buffer | string, pos: LinePos, subExecutionId?
   const missing: string[] = [];
   if (KNOWN.has(type)) {
     for (const f of REQUIRED[type] ?? []) if (!(f in p) || p[f] === null) missing.push(`${type}.${f}`);
-    const ev = base(decodePayload(type, p, missing), missing);
-    const st = str(kiroMeta(p).agentSubtaskId);
-    if (st) ev.subtaskId = st;
-    return { ok: true, event: ev };
+    return { ok: true, event: base(decodePayload(type, p, missing), missing) };
   }
   return { ok: true, event: base({ kind: "unknown", eventType: type, chars: ser(p).length }, missing) };
 }

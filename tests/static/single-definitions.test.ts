@@ -39,6 +39,10 @@ describe("single definitions", () => {
   /** The files under `dir` that match, one entry per match. */
   const hits = (dir: string, re: RegExp): string[] => files(join(REPO, dir)).flatMap((f) => [...readFileSync(f, "utf8").matchAll(re)].map(() => relative(REPO, f)));
 
+  it("AC-30 one module of src/core reads session.json (#99)", () => {
+    expect(hits(join("src", "core"), /"session\.json"/g)).toEqual([join("src", "core", "store", "discovery.ts")]);
+  });
+
   it("AC-30 only isCallBlock compares a call id with a block id", () => {
     expect(hits("src", /\b(\w+)\.call\??\.id === \1\.id\b/g)).toEqual([join("src", "core", "ledger", "consumers.ts")]);
   });
