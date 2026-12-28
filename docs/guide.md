@@ -57,6 +57,7 @@ The line shows how many findings there are and the worst one. Open it to see the
 - a large section of a skill
 - calls that failed or were denied
 - skills that were never loaded
+- a large always-on block that Kiro CLI did not split, so its schemas and skills could not be checked
 
 A finding is *high* from 15% of the used window, *medium* from 5%, and *low* below that. Click a block in a finding to open it.
 

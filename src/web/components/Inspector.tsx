@@ -113,6 +113,7 @@ function figureView(m: Moment, id: "unused" | "failed" | "credits"): View {
             </div>
           ))}
           {m.unused.length === 0 && <p className="hint">Everything that the viewer can check was used.</p>}
+          {!m.data.window.hasBreakdown && <p className="hint">MCP schemas and the skill index were not checked: this session has no context breakdown, so their sizes are not known.</p>}
           {m.now.some((b) => b.type === "tools.builtin_specs") && <p className="hint">The built-in tool schemas are not in this list: kiro-cli records their total size, not their names.</p>}
         </>
       ),

@@ -49,7 +49,7 @@ export function Figures(): JSX.Element {
         detail={jump ? <>Request {jump.request}, turn {jump.turn}{top && ` · ${shortName(top, m.labelOf(top), 30)}`}</> : "No request yet"}>
         {jump ? `+${fmtTokens(jump.added)}` : "–"}
       </Figure>
-      <Figure id="unused" label="Loaded, never used" tip="Sent with the requests, but this session never called or loaded it. kiro-cli does not name its built-in tools, so they do not count here."
+      <Figure id="unused" label="Loaded, never used" tip={`Sent with the requests, but this session never called or loaded it. kiro-cli does not name its built-in tools, so they do not count here.${data.window.hasBreakdown ? "" : " This session has no context breakdown, so MCP schemas and the skill index were not checked."}`}
         onClick={() => open({ k: "figure", id: "unused" }, null)}
         detail={unusedCount ? `${plural(unusedCount, "tool or skill", "tools and skills")} · ${shareOf(unusedTokens, step.used)} of used` : "Nothing found"}>
         {fmtTokens(unusedTokens)}

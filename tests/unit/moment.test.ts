@@ -168,7 +168,7 @@ describe("inside a block", () => {
 });
 
 describe("findings", () => {
-  const at = (s: Step): Finding[] => findingsOf(blocksAt(v.blocks, s, s === steps.at(-1)), activityOf(seenAt(v.blocks, s)), s.used);
+  const at = (s: Step): Finding[] => findingsOf(blocksAt(v.blocks, s, s === steps.at(-1)), activityOf(seenAt(v.blocks, s)), s.used, v.window.hasBreakdown);
 
   it("AC-21 large outputs, failed calls and denied calls are found, the worst first", () => {
     const found = at(steps.at(-1)!);
@@ -184,6 +184,25 @@ describe("findings", () => {
   it("AC-21 in a replay the findings are those of that request", () => {
     expect(at(steps[1]!).map((f) => f.id)).toContain("mcp-unused");
     expect(at(steps[1]!).map((f) => f.id)).not.toContain("failed");
-    expect(findingsOf([], activityOf([]), 0)).toEqual([]);
+    expect(findingsOf([], activityOf([]), 0, true)).toEqual([]);
+  });
+
+  it("AC-21 a large always-on block without a breakdown is a high finding, also in a replay (D-145)", () => {
+    const x = view(loadSessionDir(join(home, "sessions", "0a5a00000000005a", FIRST_TURN_ID), { manifest: BUILTIN }));
+    expect(x.window.hasBreakdown).toBe(false);
+    const list = stepsFor(x);
+    const last = list.at(-1)!;
+    const block = x.blocks.find((b) => b.id === "unattributed:always-on")!;
+    const of = (s: Step): Finding[] => findingsOf(blocksAt(x.blocks, s, s === last), activityOf(seenAt(x.blocks, s)), s.used, false);
+    expect(of(last)[0]).toMatchObject({ id: "always-on-unsplit", severity: "high", tokens: block.tokens, blocks: [block.id] });
+    expect(of(list[1]!)[0]).toMatchObject({ id: "always-on-unsplit", severity: "high" });
+    // Below 15% of used there is no card.
+    expect(findingsOf([{ ...block, tokens: 1400 }], activityOf([]), 10_000, false)).toEqual([]);
+  });
+
+  it("AC-21 with a breakdown there is no such finding, and the MCP and skill rules run (D-145)", () => {
+    const all = steps.map((s) => at(s).map((f) => f.id));
+    expect(all.flat()).not.toContain("always-on-unsplit");
+    expect(all[1]).toContain("mcp-unused");
   });
 });
