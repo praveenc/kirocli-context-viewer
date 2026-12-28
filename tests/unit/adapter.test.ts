@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { decodeLine, keyShape, textOf, ser } from "../../src/core/adapter/kiro3.js";
 import { normModel, decodeSessionJson } from "../../src/core/adapter/session.js";
+import { resultStatus } from "../../src/core/ledger/derive.js";
 import { frameAll } from "../../src/core/ledger/load.js";
 import { fixtureDir } from "../helpers/live-writer.js";
 
@@ -63,6 +64,22 @@ describe("adapter", () => {
     expect(d.ok && d.event.kind === "tool_result" && d.event.softFailure).toBe("MCP error");
     const e = decodeLine(env({ type: "tool_result", toolCallId: "t", content: "x\nExit Code: 0\nExit Code: 2\nsaved to tool-outputs/a-b.txt" }), pos());
     expect(e.ok && e.event.kind === "tool_result" && [e.event.exitCode, e.event.spillName]).toEqual([2, "a-b.txt"]);
+  });
+
+  it("AC-06 a JSON body that reports an error is a soft failure, with its text as the reason (D-146)", () => {
+    const soft = (content: unknown): string | undefined => {
+      const d = decodeLine(env({ type: "tool_result", toolCallId: "t", success: true, content }), pos());
+      if (!d.ok || d.event.kind !== "tool_result") throw new Error("not a tool result");
+      expect(resultStatus("pending", d.event).status).toBe(d.event.softFailure ? "failed" : "ok");
+      return d.event.softFailure;
+    };
+    expect(soft({ items: [], status: "error", error: "Unknown argument: q\nUse query.", ref: "r-1" })).toBe("Unknown argument: q");
+    expect(soft('{"status":"failed","error":"","message":"No access"}')).toBe("No access");
+    expect(soft({ status: "error", error: "bad key AKIAIOSFODNN7EXAMPLE" })).not.toContain("AKIAIOSFODNN7EXAMPLE");
+    // A status in a record, a status with no text, and text that is not JSON are not failures.
+    for (const ok of [{ status: "complete", items: [] }, { items: [{ status: "error", error: "x" }] }, { status: "error" }, { status: "error", error: { code: 1 } }, 'build log\n{"status": "error", "error": "x"}']) {
+      expect(soft(ok), JSON.stringify(ok)).toBeUndefined();
+    }
   });
 
   it("AC-05 keyShape reports key names and types only", () => {

@@ -95,7 +95,7 @@ export function ser(v: unknown): string {
 }
 
 const IMAGE_BYTES = /("kind":"bytes","data":)\[[\d,]*\]/g;
-const SOFT_JSON = /"(?:isError|success)"\s*:\s*(?:true|false)/;
+const SOFT_JSON = /"(?:isError|success)"\s*:\s*(?:true|false)|"status"\s*:\s*"(?:error|failed)"/;
 const EXIT_CODE = /Exit Code: (-?\d+)/g;
 const SPILL = /tool-outputs\/([\w.-]{1,255})/;
 const PURPOSE_KEYS = ["__tool_use_purpose", "description", "explanation"];
@@ -118,6 +118,11 @@ function softFailure(text: string): string | undefined {
   if (o.isError === true) return "MCP error";
   if (o.success === false) return "the tool reported a failure";
   if (isObj(o.content) && o.content.success === false) return "the tool reported a failure";
+  if (o.status === "error" || o.status === "failed") {
+    // A status alone can be data, for example the state of a build. It needs an error text next to it (D-146).
+    const text = [o.error, o.message].find((x): x is string => typeof x === "string" && x.trim() !== "");
+    if (text) return redactTitle(firstLine(text));
+  }
   return undefined;
 }
 

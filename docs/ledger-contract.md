@@ -104,7 +104,7 @@ Block type groups are in spec section 6.2. Each block belongs to exactly one cat
 Apply in order. The call block and the result block carry the same status.
 
 1. `tool_call.status: denied` or a `_meta.kiro.policyDenial` sets the call to `denied` before the result arrives.
-2. On the result: success when `success` is not `false` and the content is not a JSON object with `isError: true`, `success: false` or `content.success: false`. Success gives `ok`.
+2. On the result: success when `success` is not `false` and the content is not a JSON object with `isError: true`, `success: false`, `content.success: false`, or a top-level `status` of `error` or `failed` next to a non-empty string `error` or `message` (D-146). Success gives `ok`. For the last shape, the reason is the first line of that text, redacted.
 3. On failure, the first of these phrases found in the lower-cased first 600 characters of the content decides: "the user rejected" → denied, "user denied tool execution" → denied, "blocked by a permission rule" → denied, "denied by user's permissions" → denied, "tool use was not permitted" → denied, "cancelled before it was approved" → cancelled, "cancelled before it ran" → cancelled, "tool use was cancelled by the user" → cancelled, "tool execution was cancelled by the user" → cancelled, "[cancelled]" → cancelled, "has not been loaded yet" → failed, "command timed out" → failed, "mcp tool error" → failed.
 4. Else a failure keeps `denied` from step 1, or is `failed`.
 5. A call with no result when its turn's `turn_end` arrives is `missing`. A call with no result in a turn without `turn_end` is `pending`.
