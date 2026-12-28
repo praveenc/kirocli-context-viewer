@@ -147,7 +147,7 @@ kcv doctor
 
 The command reads your newest sessions and reports unknown event types, missing fields and fields the viewer does not read. It also compares the viewer's counts with Kiro CLI's figures for each category. It prints key names, types and numbers only, never content. Add `--json` for machine-readable output or `--limit 50` to read fewer sessions.
 
-The page footer shows the viewer version and the Kiro CLI version that the viewer was checked with, for example `Version 0.3.0 · checked with kiro-cli 3.14`. Kiro CLI does not write its version in the session files. If your Kiro CLI version is different, run `kcv doctor`.
+The page footer shows the viewer version and the Kiro CLI version that the viewer was checked with, for example `Version 0.4.0 · checked with kiro-cli 3.14`. Kiro CLI does not write its version in the session files. If your Kiro CLI version is different, run `kcv doctor`.
 
 ## Add a block type
 

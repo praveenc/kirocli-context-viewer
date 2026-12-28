@@ -1,11 +1,11 @@
 # Checkpoint
 
-Updated: 2026-12-27. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run the local checks in `AGENTS.md`.
+Updated: 2026-12-28. Read this first when you resume. Then read `docs/decisions.md` (D-61 onwards for the post-release work) and run the local checks in `AGENTS.md`.
 
 ## State
 
-- **Released:** `v0.3.0`: everything on `main` up to PR #115, with both dashboard redesigns (PRs #84 and #114), the project-review and audit fixes and the CI work. `v0.2.2` (PRs #31 and #32: the AC-22 limit is 130 ms on the CI runner, and the spec says so). `v0.2.1` is on bce02f1: PR #12 and the layout fixes, PRs #22 to #30. `v0.2.0` is on ad48507. `v0.1.0` is on 49d5f5c (M0 to M5, PRs #1 to #6).
-- **On `main` after v0.3.0:** nothing yet. T6.1 (M6 findings rules) waits for owner approval.
+- **Released:** `v0.4.0`: everything on `main` up to PR #128, with the landing page (PR #120, D-143), the README translations (PR #118, D-142), the new layout of the context chart (PR #125, D-144) and the fixes for #121 to #123 (PRs #126 to #128, D-145 to D-147). `v0.3.0`: everything on `main` up to PR #115, with both dashboard redesigns (PRs #84 and #114), the project-review and audit fixes and the CI work. `v0.2.2` (PRs #31 and #32: the AC-22 limit is 130 ms on the CI runner, and the spec says so). `v0.2.1` is on bce02f1: PR #12 and the layout fixes, PRs #22 to #30. `v0.2.0` is on ad48507. `v0.1.0` is on 49d5f5c (M0 to M5, PRs #1 to #6).
+- **On `main` after v0.4.0:** nothing yet. T6.1 (M6 findings rules) waits for owner approval.
 - **Layout bugs #13 to #21:** all fixed and closed, one PR per issue (one pair), merged in order:
 
 | Issue | PR | State | Test (now in tests/e2e/layout-*.spec.ts) | Decision |

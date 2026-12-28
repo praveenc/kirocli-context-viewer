@@ -107,7 +107,7 @@ Sitzungen, die noch keine Modellanfrage haben, sind ausgeblendet. Wähle *Show s
    Der Befehl kann ohne Ausgabe enden. Das ist normal.
 
 2. Öffne ein neues Terminalfenster.
-3. Führe `kcv --version` aus. Der Befehl gibt die Version aus, zum Beispiel `0.3.0`.
+3. Führe `kcv --version` aus. Der Befehl gibt die Version aus, zum Beispiel `0.4.0`.
 
 Wenn Schritt 3 `command not found` ausgibt, ist der Ordner, in dem npm Befehle ablegt, nicht in deinem `PATH`:
 
