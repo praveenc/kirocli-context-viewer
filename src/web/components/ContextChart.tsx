@@ -2,7 +2,7 @@
 // A replay shows the whole page as of an earlier request.
 import { memo, useEffect, useState, type JSX, type KeyboardEvent, type MouseEvent } from "react";
 import { ASPECTS, type Aspect } from "../../core/types.js";
-import { axisTop, binSize, mid, niceTop, replayPace } from "../lib/chart.js";
+import { axisStep, axisTop, binSize, mid, niceTop, placeLabel, replayPace, type LabelBox } from "../lib/chart.js";
 import { fmtFull, fmtTokens } from "../lib/format.js";
 import { openBlock, openRequest, turnName, useMoment, type Event, type EventKind, type Moment } from "../lib/moment.js";
 import { toggle } from "../lib/nav.js";
@@ -10,7 +10,9 @@ import { PART_TIP, partColor } from "../lib/parts.js";
 import { getState, setState, useStore, type Focus } from "../lib/store.js";
 import { EVENT_LABEL, Gly, GLYPH, Info, shortName, Sw, titleOf, useWidth } from "./common.js";
 
-const TOP = 14;
+/** The row with the names of the turns, and the top of the line plot under it. */
+const HEAD = 26;
+const TOP = HEAD + 20;
 
 interface Geo {
   left: number;
@@ -22,19 +24,26 @@ interface Geo {
   lineEnd: number;
   barTop: number;
   barEnd: number;
+  /** Baseline of the request numbers, and the end of the turn bands under them. */
+  reqs: number;
+  bandEnd: number;
+  /** Center of the row of marks. */
+  events: number;
   height: number;
 }
 
-function geoOf(w: number, n: number): Geo {
+function geoOf(w: number, n: number, marks: boolean): Geo {
   const small = w < 560;
   const left = 50;
   const right = small ? 8 : 14;
   const bin = binSize(n, w - left - right, 4);
   const cols = Math.ceil(n / bin);
   const lineEnd = TOP + Math.round(Math.max(150, Math.min(220, w * 0.22)));
-  const barTop = lineEnd + 22;
+  const barTop = lineEnd + 30;
   const barEnd = barTop + Math.round(Math.max(70, Math.min(110, w * 0.12)));
-  return { left, right, bin, cols, cw: (w - left - right) / cols, lineEnd, barTop, barEnd, height: barEnd + 64 };
+  const bandEnd = barEnd + 25;
+  const events = bandEnd + 14;
+  return { left, right, bin, cols, cw: (w - left - right) / cols, lineEnd, barTop, barEnd, reqs: barEnd + 17, bandEnd, events, height: marks ? events + 12 : bandEnd + 2 };
 }
 
 /** The request that a column stands for: the one that added the most. */
@@ -84,7 +93,7 @@ const label = (m: Moment, r: number): string => {
 
 const Plot = memo(function Plot({ m, w, g, focus, selected }: { m: Moment; w: number; g: Geo; focus: Focus | undefined; selected: number | undefined }): JSX.Element {
   const { steps, r } = m;
-  const { left, right, bin, cols, cw, lineEnd, barTop, barEnd } = g;
+  const { left, right, bin, cols, cw, lineEnd, barTop, barEnd, reqs, bandEnd, events } = g;
   const end = w - right;
   const x = (i: number): number => left + (i / bin) * cw;
   const yTop = axisTop(Math.max(...steps.map((s) => s.pct)));
@@ -114,48 +123,57 @@ const Plot = memo(function Plot({ m, w, g, focus, selected }: { m: Moment; w: nu
   };
   const past = path(0, r);
 
-  const placed: { x1: number; x2: number; y: number }[] = [];
-  const place = (text: string, at: number, base: number): { x: number; y: number } => {
-    const tw = text.length * 7;
-    const tx = at - tw - 6 >= left ? at - tw - 6 : Math.min(at + 7, end - tw);
-    let ty = Math.max(11, base - 7);
-    for (const p of placed) if (Math.abs(p.y - ty) < 14 && tx < p.x2 && tx + tw > p.x1) ty = p.y - 14 < 11 ? p.y + 14 : p.y - 14;
-    placed.push({ x1: tx, x2: tx + tw, y: ty });
-    return { x: tx, y: ty };
-  };
+  const lineTop = (x1: number, x2: number): number => Math.min(...steps.flatMap((s, i) => (x(i) < x2 && x(i + 1) > x1 ? [y(s.pct)] : [])), lineEnd);
+  const area = { left: left + 2, right: end, top: HEAD + 13 };
   const latest = `${steps[r]!.pct.toFixed(2)}%`;
   const latestX = Math.max(x(r + 1), left + latest.length * 7);
-  placed.push({ x1: latestX - latest.length * 7, x2: latestX, y: Math.max(11, y(steps[r]!.pct) - 8) });
+  const latestY = Math.max(area.top, y(steps[r]!.pct) - 9);
+  const startup = `Startup ${fmtTokens(steps[0]!.used)}`;
+  const startupY = y(steps[0]!.pct);
+  // Under the line, or above it when the line is too low and the label ends before the next step.
+  const startupBox = { x1: left + 7, x2: left + 7 + startup.length * 7, y: startupY + 18 > lineEnd - 5 && startup.length * 7 + 7 < cw / bin ? startupY - 9 : Math.min(startupY + 18, lineEnd - 5) };
+  const placed: LabelBox[] = [{ x1: latestX - latest.length * 7, x2: latestX, y: latestY }, startupBox];
   const jumps = steps.map((s, i) => ({ i, v: s.added })).slice(1, r + 1).filter((j) => j.v > 0).sort((a, b) => b.v - a.v).slice(0, w < 560 ? 1 : 3)
-    .map((j) => {
-      const text = `+${fmtTokens(j.v)} ${label(m, j.i)}`;
-      const cx = x(j.i) + cw / bin / 2;
-      const cy = y(steps[j.i]!.pct);
-      return { ...j, text, cx, cy, at: place(text, cx, cy) };
+    .flatMap((j) => {
+      const size = `+${fmtTokens(j.v)}`;
+      const name = label(m, j.i);
+      const at = placeLabel((size.length + name.length + 1) * 7, x(j.i), y(steps[j.i - 1]!.pct), y(steps[j.i]!.pct), area, lineTop, placed);
+      if (!at) return [];
+      placed.push(at);
+      // The text can be narrower than its box: keep it against the step.
+      return [{ i: j.i, size, name, y: at.y, step: x(j.i), end: Math.min(y(steps[j.i - 1]!.pct), y(steps[j.i]!.pct)), ...(at.x2 < x(j.i) ? { x: at.x2, anchor: "end" as const } : { x: at.x1, anchor: "start" as const }) }];
     });
 
   const digits = String(steps.length - 1).length * 7 + 10;
   const every = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find((k) => (k / bin) * cw >= digits) ?? steps.length;
-  const events = barEnd + 18;
-  const reqs = events + 20;
-  const turns = reqs + 18;
+  const step = axisStep(yTop);
+  const dots = cw / bin >= 12;
+  const marks = marksOf(m, g);
   let labelEnd = 0;
 
   return (
     <>
       {spans.map((s, i) => {
         const on = focus?.k === "turn" && focus.turn === s.turn;
-        return (i % 2 === 1 || on) && <rect key={i} x={x(s.a)} y={TOP} width={x(s.b) - x(s.a)} height={barEnd - TOP} style={{ fill: on ? "var(--sel)" : "var(--band)", opacity: on ? 0.09 : 1 }} />;
+        const at = { x: x(s.a), width: x(s.b) - x(s.a) };
+        return (
+          <g key={i}>
+            {i % 2 === 1 && <><rect {...at} y={0} height={HEAD} style={{ fill: "var(--turn)" }} /><rect {...at} y={HEAD} height={bandEnd - HEAD} style={{ fill: "var(--band)" }} /></>}
+            {on && <rect {...at} y={0} height={bandEnd} style={{ fill: "var(--sel)", opacity: 0.09 }} />}
+          </g>
+        );
       })}
-      {[0, yTop / 2, yTop].map((p) => <g key={p}><line className="gl" x1={left} x2={end} y1={y(p)} y2={y(p)} /><text x={left - 7} y={y(p) + 4} textAnchor="end">{p}%</text></g>)}
-      {[0, top / 2, top].map((v) => <g key={v}><line className="gl" x1={left} x2={end} y1={yb(v)} y2={yb(v)} /><text x={left - 7} y={yb(v) + 4} textAnchor="end">{v ? `+${fmtTokens(v).replace(".0k", "k")}` : "0"}</text></g>)}
-      <text x={left} y={barTop - 6}>Added in each request</text>
-      <path d={`${past}V${lineEnd}H${left}Z`} style={{ fill: "var(--area)" }} />
+      {Array.from({ length: Math.floor(yTop / step) + 1 }, (_, k) => k * step).map((p) => <g key={p}><line className="gl" x1={left} x2={end} y1={y(p)} y2={y(p)} /><text x={left - 7} y={y(p) + 4} textAnchor="end">{p}%</text></g>)}
+      {[0, top / 2, top].map((v) => <g key={v}><line className="gl" x1={left} x2={end} y1={yb(v)} y2={yb(v)} /><text x={left - 7} y={yb(v) + 4} textAnchor="end">{v ? fmtTokens(v).replace(".0k", "k") : "0"}</text></g>)}
+      <text x={end} y={barTop - 8} textAnchor="end">Tokens added per request</text>
+      <path d={`${past}V${lineEnd}H${left}Z`} style={{ fill: "var(--area)", opacity: 0.8 }} />
       <path d={past} style={{ fill: "none", stroke: "var(--sel)", strokeWidth: 2 }} data-testid="chart-line" />
       {r < steps.length - 1 && <path d={`M${x(r + 1)},${y(steps[r]!.pct)}${path(r + 1, steps.length - 1).replace("M", "L")}`} style={{ fill: "none", stroke: "var(--ink3)", strokeWidth: 1.5, strokeDasharray: "3 3" }} data-testid="chart-later" />}
-      <text x={left + 5} y={Math.min(y(steps[0]!.pct) + 15, lineEnd - 4)} className="lab">Startup {fmtTokens(steps[0]!.used)}</text>
-      {jumps.map((j) => <g key={j.i}><circle cx={j.cx} cy={j.cy} r={3.2} style={{ fill: "var(--sel)" }} /><text x={j.at.x} y={j.at.y} className="lab" data-testid="jump-label">{j.text}</text></g>)}
-      <text x={latestX} y={Math.max(11, y(steps[r]!.pct) - 8)} textAnchor="end" className="lab">{latest}</text>
+      {dots && steps.map((s, i) => <circle key={i} cx={x(i) + cw / bin / 2} cy={y(s.pct)} r={3.5} strokeWidth={1.5} opacity={i > r ? 0.35 : 1} style={{ fill: s.added > 0 ? "var(--sel)" : "var(--card)", stroke: "var(--sel)" }} />)}
+      <text x={startupBox.x1} y={startupBox.y} className="lab">{startup}</text>
+      {jumps.map((j) => j.end - j.y > 14 && <line key={j.i} x1={j.step} x2={j.step} y1={j.y - 8} y2={j.end} style={{ stroke: "var(--ink3)" }} />)}
+      {jumps.map((j) => <text key={j.i} x={j.x} y={j.y} textAnchor={j.anchor} className="lab" data-testid="jump-label">{j.size}<tspan style={{ fontWeight: 400 }}> {j.name}</tspan></text>)}
+      <text x={latestX} y={latestY} textAnchor="end" className="lab">{latest}</text>
       {cells.map((c, i) => {
         let sum = 0;
         const bw = Math.max(cw * 0.58, Math.min(3, cw - 1));
@@ -164,44 +182,52 @@ const Plot = memo(function Plot({ m, w, g, focus, selected }: { m: Moment; w: nu
           const v = c.parts.get(p);
           if (!v) return null;
           const y1 = yb(sum + v);
-          const h = Math.max(1.2, yb(sum) - y1);
+          const full = yb(sum) - y1;
+          // A thin gap between two parts of a bar.
+          const h = Math.max(1.2, bw > 4 && full > 3 ? full - 1 : full);
           sum += v;
           return <rect key={`${i}${p}`} data-part={p} x={left + i * cw + (cw - bw) / 2} y={y1} width={bw} height={h} rx={bw > 4 ? 1 : 0} style={{ fill: partColor(p) }} opacity={off ? 0.25 : focus?.k === "part" && focus.part !== p ? 0.15 : 1} />;
         });
       })}
       {selected !== undefined && steps[selected] && (
         <>
-          <rect x={x(selected)} y={TOP} width={Math.max(2, cw / bin)} height={barEnd - TOP} style={{ fill: "var(--sel)", opacity: 0.1 }} />
+          <rect x={x(selected)} y={HEAD} width={Math.max(2, cw / bin)} height={bandEnd - HEAD} style={{ fill: "var(--sel)", opacity: 0.1 }} />
           <circle cx={x(selected) + cw / bin / 2} cy={y(steps[selected].pct)} r={5} strokeWidth={2} style={{ fill: "var(--card)", stroke: "var(--sel)" }} />
         </>
       )}
-      <text x={left - 7} y={events + 4} textAnchor="end">Events</text>
-      {marksOf(m, g).map((k) => {
+      {marks.length > 0 && <text x={left - 7} y={events + 4} textAnchor="end">Events</text>}
+      {marks.map((k, i) => {
         const [first] = k.events;
+        const name = `${EVENT_LABEL[first!.kind]}${k.events.length > 1 ? ` +${k.events.length - 1}` : ""}`;
+        const room = (marks[i + 1] ? marks[i + 1]!.x - 12 : w) - k.x - 10;
         const text = k.events.slice(0, 5).map((e) => `${EVENT_LABEL[e.kind]}: ${titleOf(e.block, m.labelOf(e.block))}`).join("\n") + (k.events.length > 5 ? `\nand ${k.events.length - 5} more` : "");
         return (
           <g key={k.x} transform={`translate(${k.x},${events})`} className="ev" data-testid="chart-event" data-kind={first!.kind} data-tip={text} opacity={k.request > r ? 0.3 : 1}
             onClick={(e) => { e.stopPropagation(); if (k.events.length > 1) openRequest(m, first!.block.request ?? 0); else openBlock(m, first!.block); }}>
             <rect x={-7} y={-8} width={14} height={16} fill="transparent" />
             {GLYPH[first!.kind]}
+            {name.length * 7 <= room && <text x={10} y={4}>{name}</text>}
           </g>
         );
       })}
-      <text x={left - 7} y={reqs + 4} textAnchor="end">Req</text>
-      {steps.map((s, i) => i % every === 0 && <text key={i} x={x(i) + cw / bin / 2} y={reqs + 4} textAnchor="middle" className={i === r ? "cur" : undefined}>{s.request}</text>)}
+      <text x={left - 7} y={reqs} textAnchor="end">Req</text>
+      {steps.map((s, i) => i % every === 0 && <text key={i} x={x(i) + cw / bin / 2} y={reqs} textAnchor="middle" className={i === r ? "cur" : undefined}>{s.request}</text>)}
       {spans.map((s, i) => {
         const width = x(s.b) - x(s.a);
-        const text = width >= 48 ? turnName(s.turn).replace("Startup", "Start") : s.turn > 0 ? `T${s.turn}` : "S";
-        const tw = text.length * 7;
-        const cx = x(s.a) + width / 2;
-        const show = cx - tw / 2 > labelEnd + 3;
-        if (show) labelEnd = cx + tw / 2;
         const prompt = m.data.turns.find((t) => t.index === s.turn)?.prompt;
+        const chars = Math.floor((width - 14) / 7);
+        const name = s.turn > 0 ? `T${s.turn}` : chars >= 5 ? "Start" : "S";
+        const fits = name.length <= chars;
+        // A narrow turn has its number in the middle, if the number before it leaves room.
+        const at = fits ? x(s.a) + 7 : Math.max(left, Math.min(x(s.a) + width / 2 - name.length * 3.5, w - name.length * 7));
+        if (at <= labelEnd + 3) return null;
+        labelEnd = at + name.length * 7;
+        const rest = chars - name.length - 1;
+        const text = prompt && rest >= 4 ? (prompt.length > rest ? `${prompt.slice(0, rest - 1).trimEnd()}…` : prompt) : "";
         return (
-          <g key={i}>
-            <line x1={x(s.a) + Math.min(3, width / 4)} x2={x(s.b) - Math.min(3, width / 4)} y1={turns - 12} y2={turns - 12} style={{ stroke: "var(--line2)" }} />
-            {show && <text x={cx} y={turns + 2} textAnchor="middle" className={focus?.k === "turn" && focus.turn === s.turn ? "turn cur" : "turn"} data-tip={prompt || turnName(s.turn)} onClick={(e) => { e.stopPropagation(); toggle({ k: "turn", turn: s.turn }); }}>{text}</text>}
-          </g>
+          <text key={i} x={at} y={HEAD - 9} className={focus?.k === "turn" && focus.turn === s.turn ? "turn cur" : "turn"} data-tip={prompt || turnName(s.turn)} onClick={(e) => { e.stopPropagation(); toggle({ k: "turn", turn: s.turn }); }}>
+            {name}{text && <tspan style={{ fontWeight: 400 }}> {text}</tspan>}
+          </text>
         );
       })}
     </>
@@ -260,6 +286,17 @@ function Replay(): JSX.Element {
   );
 }
 
+/** What the line, the bars and the bands stand for. */
+function Key({ top }: { top: number }): JSX.Element {
+  return (
+    <div className="legend" data-testid="chart-key">
+      <span className="ev-key"><svg width="20" height="8" aria-hidden="true"><path d="M0 4H18" style={{ stroke: "var(--sel)", strokeWidth: 2 }} /></svg>Used, % of the window{top < 100 && ` (axis ends at ${top}%)`}</span>
+      <span className="ev-key"><svg width="12" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" style={{ fill: "var(--ink2)" }} /></svg>Tokens added, colored by part</span>
+      <span className="ev-key">Bands are turns</span>
+    </div>
+  );
+}
+
 function Legend(): JSX.Element {
   const m = useMoment();
   const focus = useStore((s) => s.focus);
@@ -289,7 +326,7 @@ export function ContextChart(): JSX.Element {
   const sel = useStore((s) => s.sel);
   const [box, w] = useWidth(900);
   const [hover, setHover] = useState<number>();
-  const g = geoOf(w, m.steps.length);
+  const g = geoOf(w, m.steps.length, m.events.size > 0);
   const last = m.steps.length - 1;
   const selected = sel?.k === "req" ? sel.request : sel?.k === "block" ? m.block(sel.id)?.request : undefined;
   const at = Math.min(selected ?? m.r, last);
@@ -312,20 +349,21 @@ export function ContextChart(): JSX.Element {
     <section className="card" aria-labelledby="h-chart" data-testid="context-chart">
       <div className="hd">
         <h2 id="h-chart">Context over the session</h2>
-        <Info label="About this chart" tip="Line: share of the window used after each request. Bars: tokens that each request added, by part of the harness. Hover for details, click a request to inspect it, use the arrow keys to step." />
+        <Info label="About this chart" tip="Line: share of the window used after each request. Bars: tokens that each request added, by part of the harness. An open dot is a request that added nothing. Hover for details, click a request to inspect it, use the arrow keys to step." />
       </div>
-      <Replay />
+      <Key top={axisTop(Math.max(...m.steps.map((x) => x.pct)))} />
       <div className="chart" ref={box}>
         <svg className="plot" width={w} height={g.height} viewBox={`0 0 ${w} ${g.height}`} tabIndex={0} role="slider" aria-label="Requests of the session" aria-valuemin={0} aria-valuemax={last} aria-valuenow={at}
           aria-valuetext={`Request ${at}, ${turnName(s.turn).toLowerCase()}: ${s.pct.toFixed(2)}% of the window used, ${fmtFull(s.added)} tokens added`} data-testid="plot"
           onPointerMove={(e) => setHover(colAt(e))} onPointerLeave={() => setHover(undefined)} onBlur={() => setHover(undefined)} onKeyDown={onKey}
           onClick={(e) => { const c = colAt(e); if (c !== undefined) openRequest(m, requestOf(m, g, c)); }}>
           <Plot m={m} w={w} g={g} focus={focus} selected={selected} />
-          {shown !== undefined && <rect x={g.left + shown * g.cw} y={TOP} width={g.cw} height={g.barEnd - TOP} style={{ fill: "var(--ink)", opacity: 0.06, pointerEvents: "none" }} />}
+          {shown !== undefined && <rect x={g.left + shown * g.cw} y={HEAD} width={g.cw} height={g.bandEnd - HEAD} style={{ fill: "var(--ink)", opacity: 0.06, pointerEvents: "none" }} />}
         </svg>
         {shown !== undefined && <Tip m={m} r={requestOf(m, g, shown)} x={g.left + (shown + 0.5) * g.cw} w={w} />}
       </div>
       <Legend />
+      <Replay />
     </section>
   );
 }

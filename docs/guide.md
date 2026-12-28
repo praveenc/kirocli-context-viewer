@@ -62,11 +62,11 @@ A finding is *high* from 15% of the used window, *medium* from 5%, and *low* bel
 
 ### Context over the session
 
-The line shows the share of the window after each model request. The axis ends just above the highest point, so read its percentage. The bars below show what each request added, by part. The marks show a loaded skill, loaded tools, a sub-agent, an attached file, a compaction, a failed call and a denied call.
+The line shows the share of the window after each model request. The axis ends just above the highest point, so read its percentage. An open dot is a request that added nothing. The bars below show what each request added, by part. The bands are the turns, with the start of each prompt at the top. The marks under the request numbers show a loaded skill, loaded tools, a sub-agent, an attached file, a compaction, a failed call and a denied call.
 
-Click a request to open it, or a mark to open its block. With the keyboard, move to the chart and press the left and right arrows. In a very long session, one bar holds several requests.
+Click a request to open it, a mark to open its block, or the name of a turn to filter by it. With the keyboard, move to the chart and press the left and right arrows. In a very long session, one bar holds several requests.
 
-Click **Replay** to watch the session grow, or move the slider to one request. The whole page then shows the session as of that request. Kiro CLI does not record what a block weighed earlier, so block sizes in a replay are estimates.
+Click **Replay** under the chart to watch the session grow, or move the slider to one request. The whole page then shows the session as of that request. Kiro CLI does not record what a block weighed earlier, so block sizes in a replay are estimates.
 
 ### Which turn did it
 
