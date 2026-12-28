@@ -7,6 +7,7 @@
   "layout-audit-wide.spec.ts": 11.9,
   "layout-text.spec.ts": 11.0,
   "blocks.spec.ts": 8.3,
+  "site.spec.ts": 8.2,
   "status.spec.ts": 6.3,
   "turns.spec.ts": 3.0,
   "manifest.spec.ts": 2.5,
