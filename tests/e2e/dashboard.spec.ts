@@ -129,6 +129,18 @@ test("AC-20 ui a legend part, a turn and a cell filter the table, and Reset filt
   await expect(matrix.locator("tfoot .t")).toHaveText((/([\d.]+k) of/.exec(total!))![1]!);
 });
 
+test("AC-12 ui the chart names each turn with its prompt, and the replay controls are under the legend (#124)", async ({ page, sample }) => {
+  await sample.open(page, SAMPLE_ID);
+  const turns = page.getByTestId("plot").locator("text.turn");
+  await expect(turns).toHaveCount(10);
+  await expect(turns.nth(1)).toHaveText(/^T1 Add a dark/);
+  await expect(page.getByTestId("jump-label").filter({ hasText: "execute_bash npm" })).toBeVisible();
+  const legend = (await page.getByTestId("legend").boundingBox())!;
+  expect((await page.getByTestId("replay").boundingBox())!.y).toBeGreaterThan(legend.y + legend.height);
+  await turns.nth(1).click();
+  await expect(turns.nth(1)).toHaveClass(/cur/);
+});
+
 test("AC-26 ui the chart works from the keyboard and the pointer", async ({ page, sample }) => {
   await sample.open(page, SAMPLE_ID);
   const plot = page.getByTestId("plot");

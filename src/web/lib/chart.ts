@@ -19,6 +19,42 @@ export function axisTop(maxPct: number): number {
   return TOPS.find((s) => s >= maxPct * 1.08) ?? 100;
 }
 
+/** The distance between two grid lines of the percent axis: 3 to 6 lines. */
+export function axisStep(top: number): number {
+  return [1, 2, 5, 10, 25].find((s) => top / s <= 5) ?? 25;
+}
+
+/** A label of the chart: its left and right end, and its baseline. */
+export interface LabelBox {
+  x1: number;
+  x2: number;
+  y: number;
+}
+
+const LINE = 15;
+
+/**
+ * A place for a label of a jump: next to the step at `at`, on the left if there is room, always above
+ * the line and clear of the labels in `placed`. `from` and `to` are the heights of the step, and
+ * `lineTop` gives the highest point of the line between two positions. Undefined when nothing near is free.
+ */
+export function placeLabel(width: number, at: number, from: number, to: number, area: { left: number; right: number; top: number }, lineTop: (x1: number, x2: number) => number, placed: LabelBox[]): LabelBox | undefined {
+  let best: (LabelBox & { cost: number }) | undefined;
+  for (const x1 of [at - 6 - width, at + 5]) {
+    const x2 = x1 + width;
+    if (x1 < area.left || x2 > area.right) continue;
+    for (let k = 0; k < 4; k++) {
+      const y = lineTop(x1, x2) - 9 - k * LINE;
+      if (y < area.top) break;
+      if (placed.some((p) => Math.abs(p.y - y) < LINE && x1 < p.x2 + 6 && x2 + 6 > p.x1)) continue;
+      const cost = Math.max(0, Math.min(from, to) - y);
+      if (!best || cost < best.cost) best = { x1, x2, y, cost };
+      break;
+    }
+  }
+  return best && { x1: best.x1, x2: best.x2, y: best.y };
+}
+
 /** The end of a token axis: a round number times a power of ten. */
 export function niceTop(max: number): number {
   const p = 10 ** Math.floor(Math.log10(Math.max(1, max)));

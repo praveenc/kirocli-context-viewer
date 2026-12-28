@@ -2,7 +2,7 @@
 // The pure parts of the dashboard: the chart scales, the replay pace, the routes and the part colors.
 import { beforeEach, describe, expect, it } from "vitest";
 import { ASPECTS, type Block } from "../../src/core/types.js";
-import { axisTop, binSize, mid, niceTop, replayPace, topBlocks } from "../../src/web/lib/chart.js";
+import { axisStep, axisTop, binSize, mid, niceTop, placeLabel, replayPace, topBlocks } from "../../src/web/lib/chart.js";
 import { back, clearFilter, close, open, readRoute, reset, toggle } from "../../src/web/lib/nav.js";
 import { partColor, partFill } from "../../src/web/lib/parts.js";
 import { getState, setState, type Sel } from "../../src/web/lib/store.js";
@@ -15,6 +15,28 @@ describe("chart scales", () => {
     expect([0, 7, 950, 1000, 15_000, 21_000, 65_000].map(niceTop)).toEqual([1, 8, 1000, 1000, 20_000, 30_000, 80_000]);
     expect(binSize(100, 800)).toBe(1);
     expect(binSize(4000, 800)).toBe(13);
+  });
+
+  it("AC-12 every percent axis has 3 to 6 grid lines, and the last one is its end (D-144)", () => {
+    for (const top of [5, 10, 15, 20, 25, 30, 40, 50, 75, 100]) {
+      const step = axisStep(top);
+      expect(top % step, String(top)).toBe(0);
+      expect(top / step + 1, String(top)).toBeGreaterThanOrEqual(3);
+      expect(top / step + 1, String(top)).toBeLessThanOrEqual(6);
+    }
+  });
+
+  it("AC-12 a jump label stands next to its step, above the line and clear of other labels (D-144)", () => {
+    const area = { left: 50, right: 800, top: 20 };
+    // The line is at 200, and goes up to 100 at x = 300.
+    const line = (x1: number, x2: number): number => (x2 > 300 ? 100 : x1 < 300 ? 200 : 100);
+    const one = placeLabel(120, 300, 200, 100, area, line, [])!;
+    expect(one).toEqual({ x1: 174, x2: 294, y: 191 });
+    // The same place is taken: the label goes one line up.
+    expect(placeLabel(120, 300, 200, 100, area, line, [one])).toEqual({ x1: 174, x2: 294, y: 176 });
+    // No room on the left: it starts at the step, above the new height.
+    expect(placeLabel(260, 300, 200, 100, area, line, [])).toEqual({ x1: 305, x2: 565, y: 91 });
+    expect(placeLabel(900, 300, 200, 100, area, line, [])).toBeUndefined();
   });
 
   it("AC-12 a replay takes at most about 12 seconds, however many requests it has", () => {

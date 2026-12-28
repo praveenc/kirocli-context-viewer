@@ -11,6 +11,7 @@
   --plane2: light-dark(#f8f9fb, #263c52);
   --hover: light-dark(#f3f4f6, #2d4a66);
   --band: light-dark(#f6f7f9, #1c3146);
+  --turn: light-dark(#eceef2, #2d4051);
   --area: light-dark(#edf1f8, #28426a);
   --ink: light-dark(#16181d, #e2e8f0);
   --ink2: light-dark(#5b606a, #a8c6dc);
@@ -168,11 +169,11 @@ details[open] .sum .top-one { visibility: hidden; }
 .blk:hover { border-color: var(--ink3); }
 
 /* chart */
-.cbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 6px; }
+.cbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 14px 0 0; }
 .asof { font-size: var(--t-s); color: var(--ink2); }
 .asof b { color: var(--ink); font-weight: 600; }
 .scrub { flex: 1 1 200px; accent-color: var(--sel); height: 28px; margin: 0; }
-.chart { position: relative; }
+.chart { position: relative; margin-top: 10px; }
 .plot { display: block; max-width: 100%; overflow: visible; cursor: pointer; border-radius: 4px; }
 .plot text { font: var(--t-xs) var(--kcv-sans); fill: var(--ink2); }
 .plot .gl { stroke: var(--line); }
@@ -186,7 +187,7 @@ details[open] .sum .top-one { visibility: hidden; }
 .legend button:hover { color: var(--ink); }
 .legend button.off .sw { opacity: 0.25; }
 .legend button.on { color: var(--ink); font-weight: 600; }
-.chart-tip { position: absolute; top: 20px; pointer-events: none; background: var(--ink); color: var(--card); font-size: var(--t-s); line-height: 1.4; padding: 9px 11px; border-radius: 9px; width: min(280px, 80vw); overflow-wrap: anywhere; box-shadow: 0 12px 28px var(--float); z-index: 3; }
+.chart-tip { position: absolute; top: 50px; pointer-events: none; background: var(--ink); color: var(--card); font-size: var(--t-s); line-height: 1.4; padding: 9px 11px; border-radius: 9px; width: min(280px, 80vw); overflow-wrap: anywhere; box-shadow: 0 12px 28px var(--float); z-index: 3; }
 .chart-tip b { font-weight: 600; }
 .chart-tip table { width: 100%; border-collapse: collapse; margin-top: 5px; }
 .chart-tip td { padding: 0; }
