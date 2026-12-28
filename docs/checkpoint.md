@@ -4,8 +4,8 @@ Updated: 2026-12-27. Read this first when you resume. Then read `docs/decisions.
 
 ## State
 
-- **Released:** `v0.2.2` (PRs #31 and #32: the AC-22 limit is 130 ms on the CI runner, and the spec says so). `v0.2.1` is on bce02f1: PR #12 and the layout fixes, PRs #22 to #30. `v0.2.0` is on ad48507. `v0.1.0` is on 49d5f5c (M0 to M5, PRs #1 to #6).
-- **On `main` after v0.2.2:** the project-review fixes, PRs #52 to #73 (issues #33 to #51 and #70), the fix for #65 (PR #77, D-100), the CI PRs #78 to #80 and the dashboard redesign (PR #84, D-105 to D-112), not released yet. T6.1 (M6 findings rules) waits for owner approval.
+- **Released:** `v0.3.0`: everything on `main` up to PR #115, with both dashboard redesigns (PRs #84 and #114), the project-review and audit fixes and the CI work. `v0.2.2` (PRs #31 and #32: the AC-22 limit is 130 ms on the CI runner, and the spec says so). `v0.2.1` is on bce02f1: PR #12 and the layout fixes, PRs #22 to #30. `v0.2.0` is on ad48507. `v0.1.0` is on 49d5f5c (M0 to M5, PRs #1 to #6).
+- **On `main` after v0.3.0:** nothing yet. T6.1 (M6 findings rules) waits for owner approval.
 - **Layout bugs #13 to #21:** all fixed and closed, one PR per issue (one pair), merged in order:
 
 | Issue | PR | State | Test (now in tests/e2e/layout-*.spec.ts) | Decision |
@@ -35,7 +35,7 @@ Updated: 2026-12-27. Read this first when you resume. Then read `docs/decisions.
 
 ## Next step
 
-Dashboard v2 (owner request, 27 December): merged in PR #114, decisions D-131 to D-140. The data model, the page, the browser tests, the spec, the guide and the screenshots are done. The routes and stream fields that the page no longer reads are removed in a follow-up, branch `refactor/remove-unread-api` (D-141). The pure logic is in `src/core/ledger/moment.ts` and `findings.ts`, the state of the page as of one request in `src/web/lib/moment.tsx`, and the navigation in `src/web/lib/nav.ts`.
+Dashboard v2 (owner request, 27 December): merged in PR #114, decisions D-131 to D-140. The data model, the page, the browser tests, the spec, the guide and the screenshots are done. The routes and stream fields that the page no longer reads are removed (PR #115, D-141). The pure logic is in `src/core/ledger/moment.ts` and `findings.ts`, the state of the page as of one request in `src/web/lib/moment.tsx`, and the navigation in `src/web/lib/nav.ts`.
 
 Dashboard redesign (owner request, 25 December): merged in PR #84, decisions D-105 to D-112. New files: `src/core/ledger/consumers.ts`, `src/core/sections.ts`, `src/core/hash.ts`, `src/server/components.ts`, `src/web/lib/chart.ts`, `src/web/lib/finding.ts` and the components of the dashboard and the inspector. The test session with failures, hooks, an MCP server and a long output is `tests/helpers/sample-session.ts`. The owner checked it on real sessions.
 

@@ -101,7 +101,7 @@ Sessions with no model request yet are hidden. Select *Show sessions with no mod
    The command can finish with no output. That is normal.
 
 2. Open a new terminal window.
-3. Run `kcv --version`. The command prints the version, for example `0.2.2`.
+3. Run `kcv --version`. The command prints the version, for example `0.3.0`.
 
 If step 3 prints `command not found`, the folder where npm puts commands is not on your `PATH`:
 
