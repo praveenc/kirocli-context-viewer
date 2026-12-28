@@ -57,6 +57,7 @@ export default tseslint.config(
       "no-restricted-syntax": ["error", { selector: "UnaryExpression[operator='void'] > CallExpression:not([callee.property.name='catch'])", message: "void hides an unhandled rejection. End the chain with .catch(...) or then(ok, failed)." }],
     },
   },
+  { files: ["site/**/*.js"], languageOptions: { globals: { ...globals.browser } } },
   {
     files: ["src/web/**/*.{ts,tsx}"],
     languageOptions: { globals: { ...globals.browser } },

@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KCV: Kiro Context Viewer</title>
+  <meta name="description" content="See what fills your context window. KCV shows what your Kiro CLI agent loads and what it costs.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="KCV: Kiro Context Viewer">
+  <meta property="og:description" content="See what fills your context window. KCV shows what your Kiro CLI agent loads and what it costs.">
+  <meta property="og:url" content="https://praveenc.github.io/kirocli-context-viewer/">
+  <meta property="og:image" content="https://praveenc.github.io/kirocli-context-viewer/images/social.jpg">
+  <meta property="og:image:alt" content="The headline See what fills your context window, over a friendly ghost with a magnifying glass">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://praveenc.github.io/kirocli-context-viewer/">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Before the first paint: the theme that the visitor chose last time, and the controls that need JavaScript.
+    document.documentElement.classList.add("js");
+    try {
+      const theme = localStorage.getItem("kcv-site-theme");
+      if (theme) document.documentElement.dataset.theme = theme;
+    } catch { /* storage is blocked: follow the system */ }
+  </script>
+  <script src="main.js" defer></script>
+</head>
+<body id="top">
+  <svg hidden><path id="github" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+  <a class="skip" href="#main">Skip to the content</a>
+
+  <header>
+    <div class="wrap">
+      <a class="brand" href="#top"><b>KCV</b> Kiro Context Viewer</a>
+      <nav aria-label="Main">
+        <a href="#replay">Replay</a>
+        <a href="#waterfall">Waterfall</a>
+        <a href="#inspector">Inspector</a>
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <button class="icon needs-js" id="theme" type="button" aria-label="Switch to dark mode">
+          <svg class="only-light" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+          <svg class="only-dark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></svg>
+        </button>
+        <a class="icon" href="https://github.com/praveenc/kirocli-context-viewer" aria-label="KCV on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#github"/></svg></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero">
+      <h1>See what fills your context window</h1>
+      <p class="lead">KCV shows what your Kiro CLI agent loads and what it costs.</p>
+      <p class="actions"><a class="btn" href="#install">Install KCV</a> <a class="btn quiet" href="https://github.com/praveenc/kirocli-context-viewer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#github"/></svg> View on GitHub</a></p>
+      <img class="ghosts" src="images/ghosts.webp" width="961" height="518" alt="A white ghost looks through a purple magnifying glass at a panel of colored blocks. A small green ghost and a small orange ghost peek out from behind the panel.">
+
+      <!-- The numbers are those of the invented session in tests/helpers/sample-session.ts, at request 20. main.js moves them. -->
+      <div class="panel replay" id="replay" role="group" aria-label="Replay of a sample session">
+        <div class="controls needs-js">
+          <button class="btn" id="play" type="button"><svg viewBox="0 0 14 16" aria-hidden="true"><path class="when-paused" d="M1 1l12 7-12 7z"/><path class="when-playing" d="M1 1h4v14H1zM9 1h4v14H9z"/></svg><span>Replay</span></button>
+          <input id="scrub" type="range" min="0" max="23" value="20" aria-label="Go to a request in the sample session" aria-valuetext="Request 20 of 23, 27.3 percent of the window used">
+          <span class="num" id="position">Request 20 of 23</span>
+        </div>
+        <dl class="stats">
+          <div><dt>Context used</dt><dd class="key" id="used">27.3%</dd></div>
+          <div><dt>Tokens</dt><dd id="tokens">54,662</dd></div>
+          <div><dt>Biggest jump</dt><dd id="jump">+30.0k</dd></div>
+          <div><dt>Failed or denied</dt><dd class="bad" id="failed">4</dd></div>
+        </dl>
+        <div class="cell">
+          <h2>Context over the session</h2>
+          <div class="chart">
+            <div class="axis" aria-hidden="true"><span>30%</span><span>15%</span><span>0%</span></div>
+            <div class="plot">
+              <svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Stacked chart of the context by part. It grows slowly from 9 to 12 percent, then tool output pushes it to 27 percent at request 20.">
+                <path class="grid" d="M0 .5H1000M0 150H1000M0 299.5H1000"/>
+                <g class="ahead"><g id="areas">
+                  <path class="system" d="M0 280.8V280.8H41.7V280.8H83.3V280.8H125.0V280.8H166.7V280.8H208.3V280.8H250.0V280.8H291.7V280.8H333.3V280.8H375.0V280.8H416.7V280.8H458.3V280.8H500.0V280.8H541.7V280.8H583.3V280.8H625.0V280.8H666.7V280.8H708.3V280.8H750.0V280.8H791.7V280.8H833.3V280.8H875.0V280.8H916.7V280.8H958.3V280.8H1000.0V300H958.3V300H916.7V300H875.0V300H833.3V300H791.7V300H750.0V300H708.3V300H666.7V300H625.0V300H583.3V300H541.7V300H500.0V300H458.3V300H416.7V300H375.0V300H333.3V300H291.7V300H250.0V300H208.3V300H166.7V300H125.0V300H83.3V300H41.7V300H0.0Z"/>
+                  <path class="schemas" d="M0 219.2V219.2H41.7V219.2H83.3V219.2H125.0V219.2H166.7V219.2H208.3V219.2H250.0V217.2H291.7V217.2H333.3V217.2H375.0V217.2H416.7V217.2H458.3V217.2H500.0V217.2H541.7V217.2H583.3V217.2H625.0V217.2H666.7V217.2H708.3V217.2H750.0V217.2H791.7V217.2H833.3V217.2H875.0V217.2H916.7V217.2H958.3V217.2H1000.0V280.8H958.3V280.8H916.7V280.8H875.0V280.8H833.3V280.8H791.7V280.8H750.0V280.8H708.3V280.8H666.7V280.8H625.0V280.8H583.3V280.8H541.7V280.8H500.0V280.8H458.3V280.8H416.7V280.8H375.0V280.8H333.3V280.8H291.7V280.8H250.0V280.8H208.3V280.8H166.7V280.8H125.0V280.8H83.3V280.8H41.7V280.8H0.0Z"/>
+                  <path class="skills" d="M0 214.6V214.6H41.7V214.6H83.3V214.6H125.0V214.6H166.7V214.6H208.3V214.6H250.0V212.6H291.7V212.6H333.3V212.6H375.0V206.9H416.7V206.9H458.3V206.9H500.0V206.9H541.7V206.9H583.3V206.9H625.0V206.9H666.7V206.9H708.3V206.9H750.0V206.9H791.7V206.9H833.3V206.9H875.0V206.9H916.7V206.9H958.3V206.9H1000.0V217.2H958.3V217.2H916.7V217.2H875.0V217.2H833.3V217.2H791.7V217.2H750.0V217.2H708.3V217.2H666.7V217.2H625.0V217.2H583.3V217.2H541.7V217.2H500.0V217.2H458.3V217.2H416.7V217.2H375.0V217.2H333.3V217.2H291.7V217.2H250.0V219.2H208.3V219.2H166.7V219.2H125.0V219.2H83.3V219.2H41.7V219.2H0.0Z"/>
+                  <path class="agents" d="M0 212.3V212.3H41.7V212.3H83.3V212.3H125.0V212.3H166.7V212.3H208.3V212.3H250.0V210.3H291.7V210.3H333.3V210.3H375.0V204.6H416.7V204.6H458.3V204.6H500.0V204.6H541.7V204.6H583.3V204.6H625.0V204.6H666.7V204.6H708.3V204.6H750.0V204.6H791.7V204.6H833.3V204.6H875.0V204.6H916.7V204.6H958.3V204.6H1000.0V206.9H958.3V206.9H916.7V206.9H875.0V206.9H833.3V206.9H791.7V206.9H750.0V206.9H708.3V206.9H666.7V206.9H625.0V206.9H583.3V206.9H541.7V206.9H500.0V206.9H458.3V206.9H416.7V206.9H375.0V212.6H333.3V212.6H291.7V212.6H250.0V214.6H208.3V214.6H166.7V214.6H125.0V214.6H83.3V214.6H41.7V214.6H0.0Z"/>
+                  <path class="other" d="M0 209.9V209.9H41.7V209.8H83.3V209.7H125.0V209.7H166.7V209.1H208.3V209.1H250.0V206.9H291.7V206.8H333.3V206.7H375.0V201H416.7V200.9H458.3V200.9H500.0V200.8H541.7V200.8H583.3V200.7H625.0V200.6H666.7V200.6H708.3V200.6H750.0V200.3H791.7V200.3H833.3V200.2H875.0V200.1H916.7V199.9H958.3V199.9H1000.0V204.6H958.3V204.6H916.7V204.6H875.0V204.6H833.3V204.6H791.7V204.6H750.0V204.6H708.3V204.6H666.7V204.6H625.0V204.6H583.3V204.6H541.7V204.6H500.0V204.6H458.3V204.6H416.7V204.6H375.0V210.3H333.3V210.3H291.7V210.3H250.0V212.3H208.3V212.3H166.7V212.3H125.0V212.3H83.3V212.3H41.7V212.3H0.0Z"/>
+                  <path class="output" d="M0 209.9V209.9H41.7V209.8H83.3V202.1H125.0V202.1H166.7V201.2H208.3V201.1H250.0V199.0H291.7V198.6H333.3V198.6H375.0V192.8H416.7V192.7H458.3V192.7H500.0V185.0H541.7V184.9H583.3V184.9H625.0V184.7H666.7V184.6H708.3V184.6H750.0V176.8H791.7V176.7H833.3V26.7H875.0V26.6H916.7V26.3H958.3V26.3H1000.0V199.9H958.3V199.9H916.7V200.1H875.0V200.2H833.3V200.3H791.7V200.3H750.0V200.6H708.3V200.6H666.7V200.6H625.0V200.7H583.3V200.8H541.7V200.8H500.0V200.9H458.3V200.9H416.7V201H375.0V206.7H333.3V206.8H291.7V206.9H250.0V209.1H208.3V209.1H166.7V209.7H125.0V209.7H83.3V209.8H41.7V209.9H0.0Z"/>
+                </g></g>
+              </svg>
+              <svg class="done" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><use href="#areas"/></svg>
+              <i class="playhead"></i>
+            </div>
+            <div class="events" aria-hidden="true">
+                <span style="left: 18.8%"><svg class="mark failed" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke-width="2"/></svg></span>
+                <span style="left: 27.1%"><svg class="mark loaded" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" stroke-width="1.6"/></svg></span>
+                <span style="left: 39.6%"><svg class="mark loaded" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l5 5-5 5-5-5z" stroke-width="1.6"/></svg></span>
+                <span style="left: 64.6%"><svg class="mark denied" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" stroke-width="1.7"/><path d="M3 9l6-6" stroke-width="1.7"/></svg></span>
+            </div>
+            <div class="legend">
+                <span><svg class="mark failed" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke-width="2"/></svg> Failed</span>
+                <span><svg class="mark loaded" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" stroke-width="1.6"/></svg> Tool loaded</span>
+                <span><svg class="mark loaded" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l5 5-5 5-5-5z" stroke-width="1.6"/></svg> Skill loaded</span>
+                <span><svg class="mark denied" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" stroke-width="1.7"/><path d="M3 9l6-6" stroke-width="1.7"/></svg> Denied</span>
+            </div>
+          </div>
+        </div>
+        <div class="cell side">
+          <h2>Where the window goes</h2>
+          <ul class="parts">
+            <li><span>Tool output</span> <b data-part="3">34.7k</b><i class="track"><i class="output" style="width: 100.0%"></i></i></li>
+            <li><span>Tool schemas</span> <b data-part="1">12.7k</b><i class="track"><i class="schemas" style="width: 36.6%"></i></i></li>
+            <li><span>System prompt</span> <b data-part="0">3.8k</b><i class="track"><i class="system" style="width: 11.1%"></i></i></li>
+            <li><span>Skills</span> <b data-part="2">2.1k</b><i class="track"><i class="skills" style="width: 5.9%"></i></i></li>
+            <li><span>Sub-agents</span> <b data-part="4">462</b><i class="track"><i class="agents" style="width: 1.3%"></i></i></li>
+            <li><span>Everything else</span> <b data-part="5">886</b><i class="track"><i class="other" style="width: 2.6%"></i></i></li>
+          </ul>
+        </div>
+        <div class="cell">
+          <h2>What the agent did</h2>
+          <ul class="rows" id="feed">
+            <li><i class="dot output"></i><span>Runs npm test with verbose output</span><b>+30,006</b></li>
+            <li><i class="dot other"></i><span>Says it added tests</span><b>+6</b></li>
+            <li><i class="dot output"></i><span>Reads src/App.tsx again</span><b>+1,572</b></li>
+            <li><i class="dot other"></i><span>You: Add tests</span><b>+4</b></li>
+          </ul>
+        </div>
+        <div class="cell side">
+          <h2>What to fix</h2>
+          <ul class="rows" id="fixes">
+            <li data-from="20"><span>Test output has no limit</span><b class="bad">30.0k</b></li>
+            <li data-from="9"><span>One skill section is too long</span><b>1.1k</b></li>
+            <li data-from="4"><span>3 calls failed</span><b>173</b></li>
+            <li data-from="15"><span>1 call was denied</span><b>32</b></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" aria-labelledby="dashboard">
+      <h2 id="dashboard">Your session on one page</h2>
+      <p class="lead">Start with the numbers. Click one to see what is behind it.</p>
+      <div class="shot">
+        <img class="only-light" src="images/dashboard-light.webp" width="1800" height="1209" loading="lazy" alt="The KCV dashboard for a sample session: 27.4 percent of the context used, a biggest jump of 30 thousand tokens, four failed or denied calls, 1.16 credits, and four things to fix.">
+        <img class="only-dark" src="images/dashboard-dark.webp" width="1800" height="1209" loading="lazy" alt="The KCV dashboard for a sample session: 27.4 percent of the context used, a biggest jump of 30 thousand tokens, four failed or denied calls, 1.16 credits, and four things to fix.">
+      </div>
+    </section>
+
+    <section class="wrap" id="waterfall">
+      <div class="with-switch">
+        <div>
+          <h2>Find the turn that used the most</h2>
+          <p class="lead">Open a turn to see every call in it.</p>
+        </div>
+        <div class="switch needs-js" id="view" role="group" aria-label="View of the turns">
+          <button type="button" aria-pressed="true" data-view="turns">Waterfall</button>
+          <button type="button" aria-pressed="false" data-view="table">Table</button>
+        </div>
+      </div>
+      <div class="panel turns" id="turns">
+        <details name="turns">
+          <summary><span><b>Start</b> Loaded before turn 1</span><i class="bar" aria-hidden="true"><i style="width: 0.00%"></i><i class="system" style="width: 6.99%"></i><i class="schemas" style="width: 22.38%"></i><i class="skills" style="width: 1.68%"></i><i class="steering" style="width: 0.37%"></i><i class="agents" style="width: 0.84%"></i><i class="rest" style="width: 0.50%"></i></i><b class="num">+18.0k</b></summary>
+          <div class="requests">
+            <h3>Startup <span>+18.0k</span></h3>
+            <ul>
+              <li><i class="dot schemas"></i><span>Built-in tool schemas</span><b class="num">6.9k</b></li>
+              <li><i class="dot schemas"></i><span>MCP tool schemas</span><b class="num">5.4k</b></li>
+              <li><i class="dot system"></i><span>System instructions</span><b class="num">3.8k</b></li>
+              <li><i class="dot skills"></i><span>Skill index</span><b class="num">923</b></li>
+              <li><i class="dot agents"></i><span>Agent index</span><b class="num">462</b></li>
+            </ul>
+          </div>
+        </details>
+        <details name="turns">
+          <summary><span><b>Turn 1</b> Add a dark mode toggle to the settings page.</span><i class="bar" aria-hidden="true"><i style="width: 32.76%"></i><i class="output" style="width: 2.85%"></i></i><b class="num">+1.6k</b></summary>
+          <div class="requests">
+            <h3>Request 1 <span>+28</span></h3>
+            <ul>
+              <li><i class="dot other"></i><span>Add a dark mode toggle to the settings page. <small>Prompt</small></span><b class="num">~17</b></li>
+              <li><i class="dot other"></i><span>I should read App.tsx first. <small>Reasoning</small></span><b class="num">~11</b></li>
+            </ul>
+            <h3>Request 2 <span>+1.5k</span></h3>
+            <ul>
+              <li><i class="dot calls"></i><span>fs_read src/App.tsx <small>Call</small></span><b class="num">~8</b></li>
+              <li class="result"><i class="dot output"></i><span>src/App.tsx <small>Result</small></span><b class="num">~1.5k</b></li>
+            </ul>
+            <h3>Request 3 <span>+12</span></h3>
+            <ul>
+              <li><i class="dot other"></i><span>I found no theme handling yet. <small>Response</small></span><b class="num">~12</b></li>
+            </ul>
+          </div>
+        </details>
+        <details name="turns">
+          <summary><span><b>Turn 2</b> Check how other apps do it.</span><i class="bar" aria-hidden="true"><i style="width: 35.61%"></i><i class="calls" style="width: 0.35%"></i></i><b class="num">+192</b></summary>
+          <div class="requests">
+            <h3>Request 4 <span>+184</span></h3>
+            <ul>
+              <li><i class="dot other"></i><span>Check how other apps do it. <small>Prompt</small></span><b class="num">~10</b></li>
+              <li><i class="dot calls"></i><span>remote_web_search prefers-color-scheme toggle <small>Failed call</small></span><b class="num">~34</b></li>
+              <li><i class="dot calls"></i><span>remote_web_search css color-scheme <small>Failed call</small></span><b class="num">~30</b></li>
+              <li><i class="dot calls"></i><span>remote_web_search dark mode best practice <small>Failed call</small></span><b class="num">~33</b></li>
+            </ul>
+            <h3>Request 5 <span>+8</span></h3>
+            <ul>
+              <li><i class="dot other"></i><span>Web search is failing. <small>Response</small></span><b class="num">~8</b></li>
+            </ul>
+          </div>
+        </details>
+        <details name="turns">
+          <summary><span><b>Turn 3</b> Try the docs server.</span><i class="bar" aria-hidden="true"><i style="width: 35.96%"></i><i class="schemas" style="width: 0.92%"></i></i><b class="num">+508</b></summary>
+          <div class="requests">
+            <h3>Request 6 <span>+430</span></h3>
+            <ul>
+              <li><i class="dot other"></i><span>Try the docs server. <small>Prompt</small></span><b class="num">~8</b></li>
+              <li><i class="dot calls"></i><span>tool_load docs-server::search_docs <small>Call</small></span><b class="num">~16</b></li>
+              <li class="result"><i class="dot schemas"></i><span>search_docs <small>Loaded tool schema</small></span><b class="num">~407</b></li>
+            </ul>
+            <h3>Request 7 <span>+66</span></h3>
+            <ul>
+              <li><i class="dot calls"></i><span>search_docs color scheme <small>Call</small></span><b class="num">~29</b></li>
+              <li class="result"><i class="dot output"></i><span>color scheme <small>Result</small></span><b class="num">~36</b></li>
+            </ul>
+            <h3>Request 8 <span>+12</span></h3>
+            <ul>
+              <li><i class="dot other"></i><span>Keep text contrast at 4.5 to 1. <small>Response</small></span><b class="num">~12</b></li>
+            </ul>
+          </div>
+        </details>
+        <details name="turns">
+          <summary><span><b>Turn 4</b> Make it look nicer.</span><i class="bar" aria-hidden="true"><i style="width: 36.88%"></i><i class="skills" style="width: 2.13%"></i></i><b class="num">+1.2k</b></summary>
+          <div class="requests">
+            <h3>Request 9 <span>+1.1k</span></h3>
+            <ul>
+              <li><i class="dot other"></i><span>Make it look nicer. <small>Prompt</small></span><b class="num">~7</b></li>
+              <li><i class="dot calls"></i><span>disclose_context frontend-design <small>Call</small></span><b class="num">~10</b></li>
+              <li class="result"><i class="dot skills"></i><span>frontend-design <small>Skill body</small></span><b class="num">1.1k</b></li>
+            </ul>
+            <h3>Request 10 <span>+24</span></h3>
+            <ul>
+              <li><i class="dot calls"></i><span>fs_write src/styles.css <small>Call</small></span><b class="num">~17</b></li>
+              <li class="result"><i class="dot output"></i><span>src/styles.css <small>Result</small></span><b class="num">~8</b></li>
+            </ul>
+            <h3>Request 11 <span>+2</span></h3>
+            <ul>
+              <li><i class="dot other"></i><span>Done. <small>Response</small></span><b class="num">~2</b></li>
+            </ul>
+          </div>
+        </details>
+        <details name="turns">
+          <summary><span><b>Turn 5</b> Wire it up.</span><i class="bar" aria-hidden="true"><i style="width: 39.02%"></i><i class="output" style="width: 2.84%"></i></i><b class="num">+1.6k</b></summary>
+          <div class="requests">
+            <h3>Request 12 <span>+1.5k</span></h3>
+            <ul>
+              <li><i class="dot other"></i><span>Wire it up. <small>Prompt</small></span><b class="num">~4</b></li>
+              <li><i class="dot calls"></i><span>fs_read src/App.tsx <small>Call</small></span><b class="num">~8</b></li>
+              <li class="result"><i class="dot output"></i><span>src/App.tsx <small>Result</small></span><b class="num">~1.5k</b></li>
+            </ul>
+            <h3>Request 13 <span>+22</span></h3>
+            <ul>
+              <li><i class="dot calls"></i><span>fs_write src/App.tsx <small>Call</small></span><b class="num">~16</b></li>
+              <li class="result"><i class="dot output"></i><span>src/App.tsx <small>Result</small></span><b class="num">~7</b></li>
+            </ul>
+            <h3>Request 14 <span>+6</span></h3>
+            <ul>
+              <li><i class="dot other"></i><span>The toggle works. <small>Response</small></span><b class="num">~7</b></li>
+            </ul>
+          </div>
+        </details>
+        <details name="turns">
+          <summary><span><b>Turn 6</b> Clear the build cache.</span><i class="bar" aria-hidden="true"><i style="width: 41.86%"></i><i class="output" style="width: 0.09%"></i></i><b class="num">+50</b></summary>
+          <div class="requests">
+            <h3>Request 15 <span>+42</span></h3>
+            <ul>
+              <li><i class="dot other"></i><span>Clear the build cache. <small>Prompt</small></span><b class="num">~8</b></li>
+              <li><i class="dot calls"></i><span>execute_bash rm -rf build <small>Denied call</small></span><b class="num">~10</b></li>
+              <li class="result"><i class="dot output"></i><span>Blocked by a permission rule <small>Result</small></span><b class="num">~22</b></li>
+            </ul>
+            <h3>Request 16 <span>+8</span></h3>
+            <ul>
+              <li><i class="dot other"></i><span>I could not clear it. <small>Response</small></span><b class="num">~8</b></li>
+            </ul>
+          </div>
+        </details>
+        <details name="turns">
+          <summary><span><b>Turn 7</b> Add tests.</span><i class="bar" aria-hidden="true"><i style="width: 41.95%"></i><i class="output" style="width: 2.88%"></i></i><b class="num">+1.6k</b></summary>
+          <div class="requests">
+            <h3>Request 17 <span>+4</span></h3>
+            <ul>
+              <li><i class="dot other"></i><span>Add tests. <small>Prompt</small></span><b class="num">~4</b></li>
+            </ul>
+            <h3>Request 18 <span>+1.6k</span></h3>
+            <ul>
+              <li><i class="dot steering"></i><span>testing.md <small>Steering</small></span><b class="num">~43</b></li>
+              <li><i class="dot calls"></i><span>fs_read src/App.tsx <small>Call</small></span><b class="num">~8</b></li>
+              <li class="result"><i class="dot output"></i><span>src/App.tsx <small>Result</small></span><b class="num">~1.5k</b></li>
+            </ul>
+            <h3>Request 19 <span>+6</span></h3>
+            <ul>
+              <li><i class="dot other"></i><span>I added tests. <small>Response</small></span><b class="num">~5</b></li>
+            </ul>
+          </div>
+        </details>
+        <details name="turns" open>
+          <summary><span><b>Turn 8</b> Run the full test suite.</span><i class="bar" aria-hidden="true"><i style="width: 44.83%"></i><i class="output" style="width: 54.59%"></i></i><b class="num">+30.0k</b></summary>
+          <div class="requests">
+            <h3>Request 20 <span>+30.0k</span></h3>
+            <ul>
+              <li><i class="dot other"></i><span>Run the full test suite. <small>Prompt</small></span><b class="num">~9</b></li>
+              <li><i class="dot calls"></i><span>execute_bash npm test -- --verbose <small>Call</small></span><b class="num">~13</b></li>
+              <li class="result"><i class="dot output"></i><span>npm test -- --verbose <small>Result</small> <a href="#inspector">Inspect this block</a></span><b class="num">~30.0k</b></li>
+            </ul>
+            <h3>Request 21 <span>+18</span></h3>
+            <ul>
+              <li><i class="dot other"></i><span>One snapshot is out of date. <small>Reasoning</small></span><b class="num">~11</b></li>
+              <li><i class="dot other"></i><span>63 of 64 tests pass. <small>Response</small></span><b class="num">~8</b></li>
+            </ul>
+          </div>
+        </details>
+        <details name="turns">
+          <summary><span><b>Turn 9</b> Take a screenshot.</span><i class="bar" aria-hidden="true"><i style="width: 99.42%"></i><i class="calls" style="width: 0.11%"></i></i><b class="num">+62</b></summary>
+          <div class="requests">
+            <h3>Request 22 <span>+56</span></h3>
+            <ul>
+              <li><i class="dot other"></i><span>Take a screenshot. <small>Prompt</small></span><b class="num">~7</b></li>
+              <li><i class="dot calls"></i><span>open_page http://localhost:5173 <small>Cancelled call</small></span><b class="num">~31</b></li>
+              <li class="result"><i class="dot output"></i><span>Cancelled <small>Result</small></span><b class="num">~18</b></li>
+            </ul>
+            <h3>Request 23 <span>+6</span></h3>
+            <ul>
+              <li><i class="dot other"></i><span>You cancelled it. <small>Response</small></span><b class="num">~7</b></li>
+            </ul>
+          </div>
+        </details>
+      </div>
+      <div class="shot" id="table" hidden>
+        <img class="only-light" src="images/table-light.webp" width="1700" height="1132" loading="lazy" alt="Turns as rows and parts of the agent as columns. The strongest cell is turn 8 under Tool output, with 30 thousand tokens.">
+        <img class="only-dark" src="images/table-dark.webp" width="1700" height="1132" loading="lazy" alt="Turns as rows and parts of the agent as columns. The strongest cell is turn 8 under Tool output, with 30 thousand tokens.">
+      </div>
+    </section>
+
+    <section class="wrap" id="inspector">
+      <div class="inspector">
+        <div>
+          <h2>See why a block is so big</h2>
+          <p class="lead">Click it to see the call behind it and how to make it smaller.</p>
+        </div>
+        <div class="crop">
+          <img class="only-light" src="images/inspector-light.webp" width="960" height="1532" loading="lazy" alt="The inspector for a test run: about 30 thousand tokens, 55 percent of the used window, with the reason it is big and a fix. One secret value is masked.">
+          <img class="only-dark" src="images/inspector-dark.webp" width="960" height="1532" loading="lazy" alt="The inspector for a test run: about 30 thousand tokens, 55 percent of the used window, with the reason it is big and a fix. One secret value is masked.">
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" id="features">
+      <h2>What you can do with KCV</h2>
+      <ul class="features">
+        <li>
+          <div class="tile" aria-hidden="true">
+            <p>npm test output <b>30.0k</b><i style="width: 100%"></i></p>
+            <p>frontend-design skill <b>1.1k</b><i style="width: 9%"></i></p>
+            <p>Failed searches <b>173</b><i style="width: 3%"></i></p>
+          </div>
+          <h3>Find wasted tokens</h3>
+          <p>Spot long outputs and failed calls.</p>
+        </li>
+        <li>
+          <div class="tile" aria-hidden="true">
+            <div class="card"><i class="dot"></i><span>Add tests</span><b>0.100</b></div>
+            <div class="card"><i class="dot"></i><span>Run the full test suite</span><b>0.100</b></div>
+          </div>
+          <h3>Track your credits</h3>
+          <p>See what each turn costs you.</p>
+        </li>
+        <li>
+          <div class="tile" aria-hidden="true">
+            <div class="card"><i class="dot live"></i><span>Working</span><b>27.3%</b></div>
+            <i class="meter"><i style="width: 27.3%"></i></i>
+          </div>
+          <h3>Watch it live</h3>
+          <p>The page updates while your agent works.</p>
+        </li>
+        <li>
+          <div class="tile" aria-hidden="true">
+            <div class="card field"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg><span>dark mode</span></div>
+            <div class="card"><span>Dark mode toggle for settings</span><small>Nov 20</small></div>
+          </div>
+          <h3>Find an old session</h3>
+          <p>Search by name, agent, folder or date.</p>
+        </li>
+        <li>
+          <div class="tile" aria-hidden="true">
+            <div class="card"><i class="dot"></i><span>Your session</span></div>
+            <div class="child"><svg viewBox="0 0 18 26"><path d="M2 0v10q0 6 6 6h9"/></svg><div class="card"><i class="dot agents"></i><span>Sub-agent</span></div></div>
+          </div>
+          <h3>Open sub-agents</h3>
+          <p>Each one has its own window to explore.</p>
+        </li>
+        <li>
+          <div class="tile" aria-hidden="true">
+            <div class="card"><code>API_KEY=••••••••</code><span class="chip">Reveal</span></div>
+          </div>
+          <h3>Keep secrets hidden</h3>
+          <p>Passwords, tokens and keys are masked.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="band" id="install">
+      <div class="wrap">
+        <div>
+          <h2>Install KCV</h2>
+          <p class="lead">You need Node.js 22.12 or later, and Kiro CLI on macOS or Linux.</p>
+          <p class="actions"><button class="btn needs-js" id="copy" type="button">Copy commands</button> <a class="btn quiet" href="https://github.com/praveenc/kirocli-context-viewer/blob/main/docs/guide.md">Read the guide</a></p>
+        </div>
+        <pre tabindex="0" aria-label="Install commands"><code id="commands">git clone https://github.com/praveenc/kirocli-context-viewer.git
+cd kirocli-context-viewer
+npm install
+npm start</code>
+<samp>kcv listening on 127.0.0.1:4680</samp></pre>
+        <ul class="languages" aria-label="README in your language">
+          <li aria-hidden="true">README in your language</li>
+          <li><a href="https://github.com/praveenc/kirocli-context-viewer/blob/main/README.md" lang="en" hreflang="en">English</a></li>
+          <li><a href="https://github.com/praveenc/kirocli-context-viewer/blob/main/README.es.md" lang="es" hreflang="es">Español</a></li>
+          <li><a href="https://github.com/praveenc/kirocli-context-viewer/blob/main/README.fr.md" lang="fr" hreflang="fr">Français</a></li>
+          <li><a href="https://github.com/praveenc/kirocli-context-viewer/blob/main/README.de.md" lang="de" hreflang="de">Deutsch</a></li>
+          <li><a href="https://github.com/praveenc/kirocli-context-viewer/blob/main/README.ja.md" lang="ja" hreflang="ja">日本語</a></li>
+          <li><a href="https://github.com/praveenc/kirocli-context-viewer/blob/main/README.ko.md" lang="ko" hreflang="ko">한국어</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap questions" aria-labelledby="questions">
+      <h2 id="questions">Questions</h2>
+      <div>
+        <details>
+          <summary>Does my data leave my computer?<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5l5 5 5-5"/></svg></summary>
+          <p>No. KCV reads your Kiro session files and never changes or uploads them.</p>
+        </details>
+        <details>
+          <summary>What gets masked?<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5l5 5 5-5"/></svg></summary>
+          <p>Passwords, tokens, API keys, AWS keys and private keys. Click Reveal to see one.</p>
+        </details>
+        <details>
+          <summary>Can I use it on a remote machine?<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5l5 5 5-5"/></svg></summary>
+          <p>Yes. Run KCV there, then forward the port: <code>ssh -L 4680:127.0.0.1:4680 you@devbox</code></p>
+        </details>
+        <details>
+          <summary>Which Kiro CLI version do I need?<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5l5 5 5-5"/></svg></summary>
+          <p>KCV was tested with Kiro CLI 3.14.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>KCV is free and open source under the MIT license.</span>
+      <a href="https://github.com/praveenc/kirocli-context-viewer/releases">Releases</a>
+      <a href="https://github.com/praveenc/kirocli-context-viewer/blob/main/CONTRIBUTING.md">Contribute</a>
+    </div>
+  </footer>
+</body>
+</html>
