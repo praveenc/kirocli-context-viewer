@@ -107,7 +107,7 @@ Les sessions qui n'ont encore aucune requête au modèle sont masquées. Sélect
    La commande peut se terminer sans rien afficher. C'est normal.
 
 2. Ouvrez une nouvelle fenêtre de terminal.
-3. Exécutez `kcv --version`. La commande affiche la version, par exemple `0.3.0`.
+3. Exécutez `kcv --version`. La commande affiche la version, par exemple `0.4.0`.
 
 Si l'étape 3 affiche `command not found`, le dossier où npm place les commandes n'est pas dans votre `PATH` :
 
