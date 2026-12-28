@@ -206,7 +206,7 @@ The ledger is the viewer's estimate. Anchors are kiro-cli's own numbers. The vie
 | FR-14 | Show each sub-agent run as its own ledger, linked from the parent block |
 | FR-15 | Show evicted blocks on request, visually distinct from in-window blocks |
 | FR-16 | Provide `kcv doctor`: a read-only check of the local store that reports schema drift without printing content |
-| FR-17 | Findings, in a card "What to fix": large outputs without a limit, schemas and tools never called, large skill sections, failed and denied calls, and skills never loaded, each with a fix (D-133) |
+| FR-17 | Findings, in a card "What to fix": large outputs without a limit, schemas and tools never called, large skill sections, failed and denied calls, skills never loaded, and a large always-on block with no breakdown, each with a fix (D-133, D-145) |
 
 ## 10. Non-functional requirements
 

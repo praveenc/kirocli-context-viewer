@@ -213,7 +213,7 @@ function momentOf(base: Base, replay: number | undefined, numbers: NumberStyle):
     parts,
     rows: rowsOf(base, r, latest, seen),
     cells,
-    findings: findingsOf(now, did, step.used),
+    findings: findingsOf(now, did, step.used, data.window.hasBreakdown),
     children,
     unused: unused.sort((a, b) => b.tokens - a.tokens),
     bad: seen.filter((b) => isCallBlock(b) && (b.status === "failed" || b.status === "denied")),

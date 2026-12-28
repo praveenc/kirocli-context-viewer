@@ -19,13 +19,17 @@ export interface Finding {
 const MIN_TOKENS = 1000;
 const LARGE_OUTPUT = 0.05;
 const LARGE_SECTION = 0.25;
+const LARGE_UNSPLIT = 0.15;
 
 const RANK = { high: 0, medium: 1, low: 2 };
 
 const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
 
-/** `now` holds the blocks in the window, and `did` what the session called and loaded so far. */
-export function findingsOf(now: Block[], did: Activity, used: number): Finding[] {
+/**
+ * `now` holds the blocks in the window, and `did` what the session called and loaded so far. Without a
+ * breakdown, all always-on content is one unattributed block.
+ */
+export function findingsOf(now: Block[], did: Activity, used: number, hasBreakdown: boolean): Finding[] {
   if (used <= 0) return [];
   const pct = (tokens: number): string => `${Math.max(1, Math.round((tokens / used) * 100))}%`;
   const out: Finding[] = [];
@@ -35,6 +39,13 @@ export function findingsOf(now: Block[], did: Activity, used: number): Finding[]
     out.push({ id, severity: share >= 0.15 ? "high" : share >= 0.05 ? "medium" : "low", title, tokens, blocks: ids, why, fix });
   };
   const sum = (list: Block[]): number => list.reduce((s, b) => s + b.tokens, 0);
+
+  const unsplit = hasBreakdown ? undefined : now.find((b) => b.type === "unattributed");
+  if (unsplit && unsplit.tokens >= used * LARGE_UNSPLIT) {
+    add("always-on-unsplit", unsplit.tokens, [unsplit], `${pct(unsplit.tokens)} of the used window is always-on content that Kiro CLI did not split`,
+      "This session has no context breakdown. Tool schemas, MCP server schemas and the skill index are inside this block, so the viewer cannot check them for waste.",
+      "Kiro CLI writes the breakdown when a turn ends. If it is still missing then, check the agent configuration: the number of MCP servers, and how many skills a wildcard adds.");
+  }
 
   const outputs = now.filter((b) => b.call && !isCallBlock(b) && b.status === "ok" && !b.call.limited && !b.call.loads && b.meta.skill === undefined && b.tokens >= Math.max(MIN_TOKENS, used * LARGE_OUTPUT));
   if (outputs.length) {
