@@ -147,11 +147,13 @@ function argSummary(args: unknown): string {
 const TOOL_ID = /^[\w.-]{1,80}::[\w./-]{1,120}$/;
 const LOAD_TOOLS = new Set(["tool_load", "load_resource"]);
 
-/** The tool ids that a tool-loading call names in its arguments, at the top level or in a list. */
+const SKILL_ID = "skill::";
+
+/** The tool ids that a tool-loading call names in its arguments, at the top level or in a list. A skill id names no tool. */
 function loadedToolIds(toolName: string, args: unknown): string[] {
   if (!LOAD_TOOLS.has(toolName) || !isObj(args)) return [];
   const out = new Set<string>();
-  for (const v of Object.values(args).flat()) if (typeof v === "string" && TOOL_ID.test(v)) out.add(v);
+  for (const v of Object.values(args).flat()) if (typeof v === "string" && TOOL_ID.test(v) && !v.startsWith(SKILL_ID)) out.add(v);
   return [...out];
 }
 
@@ -163,6 +165,17 @@ function isLimited(args: unknown): boolean {
   if (Array.isArray(args)) return args.some(isLimited);
   if (!isObj(args)) return false;
   return Object.entries(args).some(([k, v]) => (LIMIT_KEY.test(k) && v !== null) || (k === "command" && typeof v === "string" && LIMIT_COMMAND.test(v)) || isLimited(v));
+}
+
+/**
+ * The skill that a call loads. The store marks a skill load on the call, on its result, or on both
+ * (D-30, D-147). A `load_resource` call with a skill id is a skill load also without a marker.
+ */
+function skillOfCall(toolName: string, args: unknown, marker: unknown): { name: string } | undefined {
+  const a = isObj(args) ? args : {};
+  if (isObj(marker) && (marker.type === "skill" || (marker.type === undefined && toolName === "disclose_context"))) return { name: str(marker.displayName) ?? str(a.name) ?? "" };
+  const id = str(a.id);
+  return toolName === "load_resource" && id?.startsWith(SKILL_ID) ? { name: id.slice(SKILL_ID.length) } : undefined;
 }
 
 function firstLine(s: string): string {
@@ -277,12 +290,13 @@ function decodePayload(type: string, p: Obj, missing: string[]): EventBody {
       const args = p.args;
       const argsText = ser(args);
       const loads = loadedToolIds(toolName, args);
+      const skill = skillOfCall(toolName, args, k.disclosedContext);
       const body: EventBody = {
         kind: "tool_call",
         callId: str(p.toolCallId) ?? "",
         toolName,
         argsChars: argsText.length,
-        summary: redactTitle(firstLine(argSummary(args) || loads.join(", ")), 200),
+        summary: redactTitle(firstLine(argSummary(args) || loads.join(", ") || (skill?.name ?? "")), 200),
       };
       const status = str(p.status);
       if (status) body.status = status;
@@ -291,12 +305,7 @@ function decodePayload(type: string, p: Obj, missing: string[]): EventBody {
       const server = str(k.serverName);
       if (server) body.serverName = server;
       if (isObj(args) && typeof args.tool_id === "string") body.mcpToolId = args.tool_id;
-      const dc = isObj(k.disclosedContext) ? k.disclosedContext : undefined;
-      // The store also marks skill loads made through other tools (decision D-30).
-      if (dc && (dc.type === "skill" || (dc.type === undefined && toolName === "disclose_context"))) {
-        const name = str(dc.displayName) ?? (isObj(args) ? str(args.name) : undefined) ?? "";
-        body.skill = { name };
-      }
+      if (skill) body.skill = skill;
       const pd = policyDenial(k.policyDenial);
       if (pd) body.policyDenial = pd;
       if (loads.length) body.loads = loads;
@@ -317,6 +326,8 @@ function decodePayload(type: string, p: Obj, missing: string[]): EventBody {
       };
       const soft = p.success !== false ? softFailure(text) : undefined;
       if (soft) body.softFailure = soft;
+      const dc = k.disclosedContext;
+      if (isObj(dc) && dc.type === "skill") body.skill = { name: str(dc.displayName) ?? "" };
       const codes = [...text.matchAll(EXIT_CODE)];
       const last = codes.at(-1);
       if (last) body.exitCode = Number(last[1]);

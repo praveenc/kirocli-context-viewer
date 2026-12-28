@@ -30,7 +30,7 @@ Block id: `m:<offset>` for `messages.jsonl`, `s/<subExecutionId>:<offset>` for a
 | `assistant`, `Reasoning` | `assistant.reasoning` | history | same | |
 | `assistant`, `Summary` | `compaction.summary` | history | same | |
 | `tool_call` | `tool.call` | toolIO | `len(ser(args))` | No block when `toolName` is `fetch_cloud_config` |
-| `tool_result` of a `disclose_context` call with `disclosedContext.type: skill` and a success status | `skill.body` | skills | content length (section 2) | `meta.skill` = `displayName` |
+| `tool_result` of a skill load (section 7) with a success status | `skill.body` | skills | content length (section 2) | `meta.skill` = `displayName` |
 | `tool_result` of a `tool_load` call | `tools.loaded_specs` | toolIO | same | |
 | any other `tool_result` | `tool.result` | toolIO | same | No block for a `fetch_cloud_config` result |
 | `sub_agent_start` | `subagent.exchange` | toolIO | `len(prompt)` | `meta.subExecutionId` = `subSessionId`, `meta.agent` = `subAgentName` |
@@ -116,6 +116,7 @@ Tool name in `meta.tool`, server in `meta.server`:
 - `toolName: tool_call` with `args.tool_id` like `srv::name`: tool `srv::name`, server `srv`. The id `tool::name` is a built-in tool that loads on demand: tool `name`, no server (D-106).
 - `toolName` starting `mcp_` with `_meta.kiro.serverName`: tool `<server>::<x>` where `x` is the part after `/` of a `title` like `@server/x`, else `toolName`.
 - Otherwise tool is `toolName`, server is `_meta.kiro.serverName` when present.
+- Skill load: a call is a skill load when `_meta.kiro.disclosedContext.type` is `skill` on the call or on its result, or when it is a `load_resource` call with `args.id` like `skill::name` (D-30, D-147). A `skill::` id is never a loaded tool.
 - A result for an unknown `toolCallId` has tool `(unknown tool)`.
 
 ## 8. Tokens and percentages

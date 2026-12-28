@@ -79,7 +79,7 @@ export function addReconciliation(home: string, o: { fs?: FsPort; limit?: number
           r4.push(Math.abs(f - lastKiro));
         }
         reduce(st, ev);
-        if (ev.kind === "tool_result" && skillCalls.has(ev.callId)) {
+        if (ev.kind === "tool_result" && (ev.skill || skillCalls.has(ev.callId))) {
           const b = view(st).blocks.find((x) => x.id === `m:${ev.pos.offset}`);
           const k = `(skill result ${b?.type ?? "none"} ${b?.status ?? "-"} ${typeof b?.meta.reason === "string" ? b.meta.reason : ""})`.replace(" )", ")");
           toolNames[k] = (toolNames[k] ?? 0) + 1;
