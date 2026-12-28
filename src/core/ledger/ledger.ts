@@ -822,6 +822,8 @@ export function reduce(st: LedgerState, ev: Event): LedgerState {
       const call = lines.calls.get(ev.callId);
       const tool = call?.tool ?? "(unknown tool)";
       const out = resultStatus(call?.status ?? "pending", ev);
+      // The marker of a skill load can be on the result only (D-147).
+      if (call && !call.skill && ev.skill?.name) call.skill = ev.skill.name;
       const skillLoad = Boolean(call?.skill) && out.status === "ok";
       const view: MatchView = { event: "tool_result", tool, toolName: call?.toolName ?? "", skillLoad, success: out.status === "ok" };
       if (call?.server) view.server = call.server;

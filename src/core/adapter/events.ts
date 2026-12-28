@@ -79,6 +79,8 @@ export type EventBody =
       /** Lower-cased first 600 characters, for the failure phrase table. Not stored in blocks. */
       head: string;
       softFailure?: string;
+      /** The skill that the call loaded, when the store marks the result. */
+      skill?: { name: string };
       exitCode?: number;
       spillName?: string;
       durationMs?: number;

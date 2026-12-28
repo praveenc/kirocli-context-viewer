@@ -1,8 +1,9 @@
 // The window at any request, what is inside a block, and the findings (D-131 to D-134).
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { Clock, Trace, sessionJson, type Json } from "../../fixtures/defs/lib.js";
 import { decodeLine } from "../../src/core/adapter/kiro3.js";
 import { findingsOf, type Finding } from "../../src/core/ledger/findings.js";
 import { view, type LedgerView } from "../../src/core/ledger/ledger.js";
@@ -164,6 +165,50 @@ describe("inside a block", () => {
     expect(of(spec)).toMatchObject([{ name: "search_docs", server: "docs-server", calls: 1, unused: false }]);
     expect(of(spec, activityOf([]))).toMatchObject([{ calls: 0, unused: true }]);
     expect(of((b) => b.type === "skill.body")!.every((c) => !c.unused)).toBe(true);
+  });
+});
+
+describe("loads through load_resource (D-147)", () => {
+  const text = `# review\n\n${"Check one invented thing. ".repeat(400)}`;
+  let n = 0;
+  /** A session with one load_resource call, with the skill marker on the call, on the result, or nowhere. */
+  function load(id: string, marker: { call?: boolean; result?: boolean } = {}): { blocks: Block[]; found: Finding[] } {
+    const sid = `sess_5a000000-0000-4000-8000-0000000001${String(++n).padStart(2, "0")}`;
+    const dc: Record<string, Json> = { type: "skill", displayName: "review", uri: "file:///skills/review/SKILL.md" };
+    const clock = new Clock("2026-11-20T09:00:00.000Z");
+    const t = new Trace(clock, { agent: "vibe", model: "claude-sonnet-5.5" });
+    t.user("Review it", { tag: "p1" }).turnStart("e5a00000-0000-4000-8000-000000000001", "p1");
+    t.call("t1", "load_resource", { id }, marker.call ? { disclosedContext: dc } : {}).result("t1", text);
+    if (marker.result) (t.lines.at(-1) as unknown as { payload: { _meta: { kiro: Record<string, Json> } } }).payload._meta.kiro.disclosedContext = dc;
+    t.usage(10);
+    const dir = join(home, "sessions", "0a5a00000000005b", sid);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "session.json"), JSON.stringify(sessionJson({ id: sid, title: "loads", agent: "vibe", model: "claude-sonnet-5.5", effort: "medium", workspace: "/work/app", createdAt: "2026-11-20T09:00:00.000Z", lastModifiedAt: clock.now(), windowTokens: 200_000 })));
+    writeFileSync(join(dir, "messages.jsonl"), t.lines.map((l) => JSON.stringify(l)).join("\n") + "\n");
+    const x = view(loadSessionDir(dir, { manifest: BUILTIN }));
+    addParts(x.blocks, findSession(home, sid, { fs: nodeFs })!, nodeFs, new Map());
+    const last = stepsFor(x).at(-1)!;
+    return { blocks: x.blocks, found: findingsOf(blocksAt(x.blocks, last, true), activityOf(seenAt(x.blocks, last)), last.used, true) };
+  }
+
+  it("AC-06 a skill load is a skill wherever the store puts the marker, and never an unused tool", () => {
+    for (const marker of [{ call: true }, { result: true }, { call: true, result: true }, {}]) {
+      const { blocks, found } = load("skill::review", marker);
+      const why = JSON.stringify(marker);
+      const result = blocks.find((b) => b.type === "skill.body");
+      expect(result, why).toMatchObject({ title: "Skill: review", category: "skills", meta: { skill: "review" } });
+      expect(blocks.find((b) => b.type === "tool.call")!.call!.target, why).toBe("review");
+      expect(blocks.some((b) => b.call?.loads), why).toBe(false);
+      expect(found.filter((f) => f.id.startsWith("tools-unused")), why).toEqual([]);
+    }
+  });
+
+  it("AC-06 a tool that load_resource loads and no call uses is still reported", () => {
+    for (const id of ["tool::remote_web_search", "docs-server::search_docs"]) {
+      const { blocks, found } = load(id);
+      expect(blocks.some((b) => b.type === "skill.body")).toBe(false);
+      expect(found.filter((f) => f.id.startsWith("tools-unused")), id).toHaveLength(1);
+    }
   });
 });
 
