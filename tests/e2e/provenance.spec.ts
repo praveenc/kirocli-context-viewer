@@ -39,8 +39,10 @@ test("AC-07 ui every block count has a provenance, an estimate starts with ~, an
     expect(c.tip.toLowerCase().startsWith(`${c.p}:`)).toBe(true);
   }
   expect(new Set(counts.map((c) => c.p)).size).toBeGreaterThan(1);
-  // The mark in each row has the word for screen readers.
-  for (const row of await page.getByTestId("table-row").all()) await expect(row.locator(".pv")).toHaveAttribute("aria-label", /^(reported|derived|estimated)$/);
+  // The mark in each row has the word for screen readers. Read at one moment: the table adds and drops rows as it scrolls.
+  const marks = await page.getByTestId("table-row").evaluateAll((rows) => rows.map((r) => r.querySelector(".pv")?.getAttribute("aria-label") ?? ""));
+  expect(marks.length).toBeGreaterThan(0);
+  for (const m of marks) expect(m).toMatch(/^(reported|derived|estimated)$/);
   const legend = page.getByTestId("provenance-legend");
   await expect(legend).toHaveCount(1);
   for (const word of ["Reported", "Derived", "Estimated"]) await expect(legend).toContainText(word);
