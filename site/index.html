@@ -69,40 +69,77 @@
           <div><dt>Biggest jump</dt><dd id="jump">+30.0k</dd></div>
           <div><dt>Failed or denied</dt><dd class="bad" id="failed">4</dd></div>
         </dl>
-        <div class="cell">
+        <div class="cell wide">
           <h2>Context over the session</h2>
-          <div class="chart">
-            <div class="axis" aria-hidden="true"><span>30%</span><span>15%</span><span>0%</span></div>
-            <div class="plot">
-              <svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Stacked chart of the context by part. It grows slowly from 9 to 12 percent, then tool output pushes it to 27 percent at request 20.">
-                <path class="grid" d="M0 .5H1000M0 150H1000M0 299.5H1000"/>
-                <g class="ahead"><g id="areas">
-                  <path class="system" d="M0 280.8V280.8H41.7V280.8H83.3V280.8H125.0V280.8H166.7V280.8H208.3V280.8H250.0V280.8H291.7V280.8H333.3V280.8H375.0V280.8H416.7V280.8H458.3V280.8H500.0V280.8H541.7V280.8H583.3V280.8H625.0V280.8H666.7V280.8H708.3V280.8H750.0V280.8H791.7V280.8H833.3V280.8H875.0V280.8H916.7V280.8H958.3V280.8H1000.0V300H958.3V300H916.7V300H875.0V300H833.3V300H791.7V300H750.0V300H708.3V300H666.7V300H625.0V300H583.3V300H541.7V300H500.0V300H458.3V300H416.7V300H375.0V300H333.3V300H291.7V300H250.0V300H208.3V300H166.7V300H125.0V300H83.3V300H41.7V300H0.0Z"/>
-                  <path class="schemas" d="M0 219.2V219.2H41.7V219.2H83.3V219.2H125.0V219.2H166.7V219.2H208.3V219.2H250.0V217.2H291.7V217.2H333.3V217.2H375.0V217.2H416.7V217.2H458.3V217.2H500.0V217.2H541.7V217.2H583.3V217.2H625.0V217.2H666.7V217.2H708.3V217.2H750.0V217.2H791.7V217.2H833.3V217.2H875.0V217.2H916.7V217.2H958.3V217.2H1000.0V280.8H958.3V280.8H916.7V280.8H875.0V280.8H833.3V280.8H791.7V280.8H750.0V280.8H708.3V280.8H666.7V280.8H625.0V280.8H583.3V280.8H541.7V280.8H500.0V280.8H458.3V280.8H416.7V280.8H375.0V280.8H333.3V280.8H291.7V280.8H250.0V280.8H208.3V280.8H166.7V280.8H125.0V280.8H83.3V280.8H41.7V280.8H0.0Z"/>
-                  <path class="skills" d="M0 214.6V214.6H41.7V214.6H83.3V214.6H125.0V214.6H166.7V214.6H208.3V214.6H250.0V212.6H291.7V212.6H333.3V212.6H375.0V206.9H416.7V206.9H458.3V206.9H500.0V206.9H541.7V206.9H583.3V206.9H625.0V206.9H666.7V206.9H708.3V206.9H750.0V206.9H791.7V206.9H833.3V206.9H875.0V206.9H916.7V206.9H958.3V206.9H1000.0V217.2H958.3V217.2H916.7V217.2H875.0V217.2H833.3V217.2H791.7V217.2H750.0V217.2H708.3V217.2H666.7V217.2H625.0V217.2H583.3V217.2H541.7V217.2H500.0V217.2H458.3V217.2H416.7V217.2H375.0V217.2H333.3V217.2H291.7V217.2H250.0V219.2H208.3V219.2H166.7V219.2H125.0V219.2H83.3V219.2H41.7V219.2H0.0Z"/>
-                  <path class="agents" d="M0 212.3V212.3H41.7V212.3H83.3V212.3H125.0V212.3H166.7V212.3H208.3V212.3H250.0V210.3H291.7V210.3H333.3V210.3H375.0V204.6H416.7V204.6H458.3V204.6H500.0V204.6H541.7V204.6H583.3V204.6H625.0V204.6H666.7V204.6H708.3V204.6H750.0V204.6H791.7V204.6H833.3V204.6H875.0V204.6H916.7V204.6H958.3V204.6H1000.0V206.9H958.3V206.9H916.7V206.9H875.0V206.9H833.3V206.9H791.7V206.9H750.0V206.9H708.3V206.9H666.7V206.9H625.0V206.9H583.3V206.9H541.7V206.9H500.0V206.9H458.3V206.9H416.7V206.9H375.0V212.6H333.3V212.6H291.7V212.6H250.0V214.6H208.3V214.6H166.7V214.6H125.0V214.6H83.3V214.6H41.7V214.6H0.0Z"/>
-                  <path class="other" d="M0 209.9V209.9H41.7V209.8H83.3V209.7H125.0V209.7H166.7V209.1H208.3V209.1H250.0V206.9H291.7V206.8H333.3V206.7H375.0V201H416.7V200.9H458.3V200.9H500.0V200.8H541.7V200.8H583.3V200.7H625.0V200.6H666.7V200.6H708.3V200.6H750.0V200.3H791.7V200.3H833.3V200.2H875.0V200.1H916.7V199.9H958.3V199.9H1000.0V204.6H958.3V204.6H916.7V204.6H875.0V204.6H833.3V204.6H791.7V204.6H750.0V204.6H708.3V204.6H666.7V204.6H625.0V204.6H583.3V204.6H541.7V204.6H500.0V204.6H458.3V204.6H416.7V204.6H375.0V210.3H333.3V210.3H291.7V210.3H250.0V212.3H208.3V212.3H166.7V212.3H125.0V212.3H83.3V212.3H41.7V212.3H0.0Z"/>
-                  <path class="output" d="M0 209.9V209.9H41.7V209.8H83.3V202.1H125.0V202.1H166.7V201.2H208.3V201.1H250.0V199.0H291.7V198.6H333.3V198.6H375.0V192.8H416.7V192.7H458.3V192.7H500.0V185.0H541.7V184.9H583.3V184.9H625.0V184.7H666.7V184.6H708.3V184.6H750.0V176.8H791.7V176.7H833.3V26.7H875.0V26.6H916.7V26.3H958.3V26.3H1000.0V199.9H958.3V199.9H916.7V200.1H875.0V200.2H833.3V200.3H791.7V200.3H750.0V200.6H708.3V200.6H666.7V200.6H625.0V200.7H583.3V200.8H541.7V200.8H500.0V200.9H458.3V200.9H416.7V201H375.0V206.7H333.3V206.8H291.7V206.9H250.0V209.1H208.3V209.1H166.7V209.7H125.0V209.7H83.3V209.8H41.7V209.9H0.0Z"/>
-                </g></g>
-              </svg>
-              <svg class="done" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><use href="#areas"/></svg>
-              <i class="playhead"></i>
-            </div>
-            <div class="events" aria-hidden="true">
-                <span style="left: 18.8%"><svg class="mark failed" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke-width="2"/></svg></span>
-                <span style="left: 27.1%"><svg class="mark loaded" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" stroke-width="1.6"/></svg></span>
-                <span style="left: 39.6%"><svg class="mark loaded" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l5 5-5 5-5-5z" stroke-width="1.6"/></svg></span>
-                <span style="left: 64.6%"><svg class="mark denied" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" stroke-width="1.7"/><path d="M3 9l6-6" stroke-width="1.7"/></svg></span>
-            </div>
+          <div class="chart" role="img" aria-label="The context used after each request, as a line, and the tokens that each request added, as bars. The line grows slowly from 9 to 12 percent. Request 20 adds 30 thousand tokens of test output, and the line jumps to 27 percent.">
             <div class="legend">
-                <span><svg class="mark failed" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke-width="2"/></svg> Failed</span>
-                <span><svg class="mark loaded" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" stroke-width="1.6"/></svg> Tool loaded</span>
-                <span><svg class="mark loaded" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l5 5-5 5-5-5z" stroke-width="1.6"/></svg> Skill loaded</span>
-                <span><svg class="mark denied" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" stroke-width="1.7"/><path d="M3 9l6-6" stroke-width="1.7"/></svg> Denied</span>
+              <span><i class="key-line"></i> Used, % of the window</span>
+              <span><i class="dot output"></i> Tokens added, colored by part</span>
+              <span>Bands are turns</span>
+            </div>
+            <div class="graph">
+              <div class="turn-names">
+                <span style="flex-grow: 1"><b>S<i>tart</i></b></span>
+                <span style="flex-grow: 3"><b>T1</b> <i>Add a dark mode toggle to the settings page.</i></span>
+                <span style="flex-grow: 2"><b>T2</b> <i>Check how other apps do it.</i></span>
+                <span style="flex-grow: 3"><b>T3</b> <i>Try the docs server.</i></span>
+                <span style="flex-grow: 3"><b>T4</b> <i>Make it look nicer.</i></span>
+                <span style="flex-grow: 3"><b>T5</b> <i>Wire it up.</i></span>
+                <span style="flex-grow: 2"><b>T6</b> <i>Clear the build cache.</i></span>
+                <span style="flex-grow: 3"><b>T7</b> <i>Add tests.</i></span>
+                <span style="flex-grow: 2"><b>T8</b> <i>Run the full test suite.</i></span>
+                <span style="flex-grow: 2"><b>T9</b> <i>Take a screenshot.</i></span>
+              </div>
+              <div class="used">
+                <div class="axis"><span>30%</span><span>20%</span><span>10%</span><span>0%</span></div>
+                <svg viewBox="0 0 1000 300" preserveAspectRatio="none">
+                  <path class="grid" d="M0 0H1000M0 100H1000M0 200H1000M0 300H1000"/>
+                  <g class="later"><path id="line" vector-effect="non-scaling-stroke" d="M0 209.9H41.7V209.8H83.3V202.1H125H166.7V201.2H208.3V201.1H250V199H291.7V198.6H333.3H375V192.8H416.7V192.7H458.3H500V185H541.7V184.9H583.3H625V184.7H666.7V184.6H708.3H750V176.8H791.7V176.7H833.3V26.7H875V26.6H916.7V26.3H958.3H1000"/></g>
+                  <g class="ahead"><path class="dots" id="dots" vector-effect="non-scaling-stroke" d="M20.8 209.9h0M62.5 209.8h0M104.2 202.1h0M145.8 202.1h0M187.5 201.2h0M229.2 201.1h0M270.8 199h0M312.5 198.6h0M354.2 198.6h0M395.8 192.8h0M437.5 192.7h0M479.2 192.7h0M520.8 185h0M562.5 184.9h0M604.2 184.9h0M645.8 184.7h0M687.5 184.6h0M729.2 184.6h0M770.8 176.8h0M812.5 176.7h0M854.2 26.7h0M895.8 26.6h0M937.5 26.3h0M979.2 26.3h0"/></g>
+                </svg>
+                <svg class="done" viewBox="0 0 1000 300" preserveAspectRatio="none">
+                  <path class="area" d="M0 209.9H41.7V209.8H83.3V202.1H125H166.7V201.2H208.3V201.1H250V199H291.7V198.6H333.3H375V192.8H416.7V192.7H458.3H500V185H541.7V184.9H583.3H625V184.7H666.7V184.6H708.3H750V176.8H791.7V176.7H833.3V26.7H875V26.6H916.7V26.3H958.3H1000V300H0z"/>
+                  <use class="line" href="#line"/>
+                  <use href="#dots"/>
+                </svg>
+                <span class="startup">Startup 18.0k</span>
+                <span class="jump after" data-from="2" data-to="20" hidden style="left: 8.33%; bottom: 32.6%"><b>+1.5k</b> <i>fs_read src/App.tsx</i></span>
+                <span class="jump" data-from="12" style="right: 50.00%; bottom: 38.3%"><b>+1.5k</b> <i>fs_read src/App.tsx</i></span>
+                <span class="jump" data-from="18" style="right: 25.00%; bottom: 41.1%"><b>+1.6k</b> <i>fs_read src/App.tsx</i></span>
+                <span class="jump high" data-from="20" style="right: 16.67%; bottom: 41.1%"><b>+30.0k</b> <i>execute_bash npm test</i></span>
+                <b class="latest" id="latest">27.3%</b>
+              </div>
+              <div class="added">
+                <div class="axis"><span>40k</span><span>20k</span><span>0</span></div>
+                <span class="unit">Tokens added per request</span>
+                <svg viewBox="0 0 1000 100" preserveAspectRatio="none">
+                  <path class="grid" d="M0 0H1000M0 50H1000M0 100H1000"/>
+                  <g class="ahead"><g id="bars">
+                    <path class="schemas" d="M258.8 98.6h24.2v1.4h-24.2z"/>
+                    <path class="skills" d="M383.8 97.2h24.2v2.8h-24.2z"/>
+                    <path class="output" d="M92.1 96.2h24.2v3.8h-24.2zM175.4 98.6h24.2v1.4h-24.2zM300.4 98.6h24.2v1.4h-24.2zM425.4 98.6h24.2v1.4h-24.2zM508.8 96.2h24.2v3.8h-24.2zM550.4 98.6h24.2v1.4h-24.2zM633.8 98.6h24.2v1.4h-24.2zM758.8 96.2h24.2v3.8h-24.2zM800.4 98.6h24.2v1.4h-24.2zM842.1 25h24.2v75h-24.2zM925.4 98.6h24.2v1.4h-24.2z"/>
+                    <path class="other" d="M50.4 98.6h24.2v1.4h-24.2zM92.1 94.8h24.2v1.4h-24.2zM133.8 98.6h24.2v1.4h-24.2zM175.4 98.4h24.2v1.4h-24.2zM217.1 98.6h24.2v1.4h-24.2zM258.8 97.6h24.2v1.4h-24.2zM300.4 98.5h24.2v1.4h-24.2zM342.1 98.6h24.2v1.4h-24.2zM383.8 95.8h24.2v1.4h-24.2zM425.4 98.6h24.2v1.4h-24.2zM467.1 98.6h24.2v1.4h-24.2zM508.8 94.8h24.2v1.4h-24.2zM550.4 98.6h24.2v1.4h-24.2zM592.1 98.6h24.2v1.4h-24.2zM633.8 98.5h24.2v1.4h-24.2zM675.4 98.6h24.2v1.4h-24.2zM717.1 98.6h24.2v1.4h-24.2zM758.8 94.8h24.2v1.4h-24.2zM800.4 98.6h24.2v1.4h-24.2zM842.1 23.6h24.2v1.4h-24.2zM883.8 98.6h24.2v1.4h-24.2zM925.4 98.6h24.2v1.4h-24.2zM967.1 98.6h24.2v1.4h-24.2z"/>
+                  </g></g>
+                </svg>
+                <svg class="done" viewBox="0 0 1000 100" preserveAspectRatio="none"><use href="#bars"/></svg>
+              </div>
+              <div class="request-numbers" id="requests"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span class="now">20</span><span>21</span><span>22</span><span>23</span></div>
+            </div>
+            <div class="events">
+              <span style="left: 18.8%"><svg class="mark failed" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke-width="2"/></svg><svg class="mark failed" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke-width="2"/></svg><svg class="mark failed" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke-width="2"/></svg> <i>Failed</i></span>
+              <span style="left: 27.1%"><svg class="mark loaded" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" stroke-width="1.6"/></svg> <i>Tool loaded</i></span>
+              <span style="left: 39.6%"><svg class="mark loaded" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l5 5-5 5-5-5z" stroke-width="1.6"/></svg> <i>Skill loaded</i></span>
+              <span style="left: 64.6%"><svg class="mark denied" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" stroke-width="1.7"/><path d="M3 9l6-6" stroke-width="1.7"/></svg> <i>Denied</i></span>
+            </div>
+            <div class="legend marks">
+              <span><svg class="mark failed" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke-width="2"/></svg> Failed</span>
+              <span><svg class="mark loaded" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" stroke-width="1.6"/></svg> Tool loaded</span>
+              <span><svg class="mark loaded" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l5 5-5 5-5-5z" stroke-width="1.6"/></svg> Skill loaded</span>
+              <span><svg class="mark denied" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" stroke-width="1.7"/><path d="M3 9l6-6" stroke-width="1.7"/></svg> Denied</span>
             </div>
           </div>
         </div>
-        <div class="cell side">
+        <div class="cell">
           <h2>Where the window goes</h2>
           <ul class="parts">
             <li><span>Tool output</span> <b data-part="3">34.7k</b><i class="track"><i class="output" style="width: 100.0%"></i></i></li>
@@ -122,7 +159,7 @@
             <li><i class="dot other"></i><span>You: Add tests</span><b>+4</b></li>
           </ul>
         </div>
-        <div class="cell side">
+        <div class="cell">
           <h2>What to fix</h2>
           <ul class="rows" id="fixes">
             <li data-from="20"><span>Test output has no limit</span><b class="bad">30.0k</b></li>
@@ -138,8 +175,8 @@
       <h2 id="dashboard">Your session on one page</h2>
       <p class="lead">Start with the numbers. Click one to see what is behind it.</p>
       <div class="shot">
-        <img class="only-light" src="images/dashboard-light.webp" width="1800" height="1209" loading="lazy" alt="The KCV dashboard for a sample session: 27.4 percent of the context used, a biggest jump of 30 thousand tokens, four failed or denied calls, 1.16 credits, and four things to fix.">
-        <img class="only-dark" src="images/dashboard-dark.webp" width="1800" height="1209" loading="lazy" alt="The KCV dashboard for a sample session: 27.4 percent of the context used, a biggest jump of 30 thousand tokens, four failed or denied calls, 1.16 credits, and four things to fix.">
+        <img class="only-light" src="images/dashboard-light.webp" width="1800" height="1324" loading="lazy" alt="The KCV dashboard for a sample session: 27.4 percent of the context used, a biggest jump of 30 thousand tokens, four failed or denied calls, 1.16 credits, and four things to fix.">
+        <img class="only-dark" src="images/dashboard-dark.webp" width="1800" height="1324" loading="lazy" alt="The KCV dashboard for a sample session: 27.4 percent of the context used, a biggest jump of 30 thousand tokens, four failed or denied calls, 1.16 credits, and four things to fix.">
       </div>
     </section>
 
