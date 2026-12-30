@@ -43,6 +43,10 @@ const scrub = byId("scrub");
 const feed = [...byId("feed").children];
 const fixes = [...byId("fixes").children];
 const parts = [...replay.querySelectorAll("[data-part]")];
+const graph = replay.querySelector(".graph");
+const jumps = [...graph.querySelectorAll(".jump")];
+const requests = [...byId("requests").children];
+const latest = byId("latest");
 const widest = Math.max(...REQUESTS[LAST][2]);
 
 function show(r) {
@@ -59,7 +63,12 @@ function show(r) {
   byId("jump").textContent = jump ? `+${short(jump)}` : "0";
   byId("failed").textContent = String(failed);
   byId("failed").classList.toggle("bad", failed > 0);
-  replay.querySelector(".plot").style.setProperty("--at", `${((r + 1) / REQUESTS.length) * 100}%`);
+  graph.style.setProperty("--at", `${((r + 1) / REQUESTS.length) * 100}%`);
+  // The axis of the chart ends at 30%.
+  latest.style.setProperty("--share", `${(used / WINDOW / 0.3) * 100}%`);
+  latest.textContent = `${percent}%`;
+  for (const j of jumps) j.hidden = r < Number(j.dataset.from) || r >= Number(j.dataset.to ?? REQUESTS.length);
+  requests.forEach((n, i) => n.classList.toggle("now", i === r));
   for (const b of parts) {
     const n = tokens[Number(b.dataset.part)];
     b.textContent = short(n);

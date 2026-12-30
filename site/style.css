@@ -22,6 +22,8 @@
   --tile: light-dark(#f0ecfb, #20354a);
   --tile-line: light-dark(transparent, #36536b);
   --track: light-dark(#f1edfb, #2d4a66);
+  --turn: light-dark(#efeafb, #2d4051);
+  --stripe: light-dark(#f9f7fe, #1c3146);
   --switch: light-dark(#ece6fb, #20354a);
   --switch-on: light-dark(#ffffff, #2d4a66);
   --chip: light-dark(#eee9fb, #2d4a66);
@@ -120,8 +122,8 @@ nav button.icon svg { width: 23px; height: 23px; fill: none; stroke: currentColo
 .hero .lead { margin-top: 24px; font-size: clamp(19px, 1.8vw, 23px); }
 .ghosts { width: min(560px, 88%); margin: 34px auto -6.4%; }
 .panel { background: var(--panel); border-radius: 20px; box-shadow: 0 0 0 1px var(--line), 0 34px 70px -30px var(--shade); overflow: hidden; }
-.replay { position: relative; display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); text-align: left; }
-.controls, .stats { grid-column: 1 / -1; border-bottom: 1px solid var(--line); }
+.replay { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: left; }
+.controls, .stats, .wide { grid-column: 1 / -1; border-bottom: 1px solid var(--line); }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 18px var(--pad); font-size: 15px; font-weight: 500; color: var(--ink2); }
 .controls .btn { min-width: 128px; min-height: 48px; }
 .controls .btn svg { width: 13px; height: 15px; fill: currentColor; }
@@ -136,25 +138,64 @@ nav button.icon svg { width: 23px; height: 23px; fill: none; stroke: currentColo
 .key { color: var(--accent); }
 .bad { color: var(--bad); }
 .cell { min-width: 0; padding: 24px var(--pad); }
-.cell.side { border-left: 1px solid var(--line); }
-.cell:nth-last-child(-n + 2) { border-top: 1px solid var(--line); }
+.cell:nth-last-child(-n + 2) { border-left: 1px solid var(--line); }
 .cell h2 { margin-bottom: 14px; font-size: 15px; font-weight: 500; line-height: 1.3; letter-spacing: 0; color: var(--ink2); }
-.chart { position: relative; margin: 26px 0 0 40px; --h: clamp(190px, 21vw, 270px); }
-.axis { position: absolute; left: -40px; top: -7px; height: calc(var(--h) + 14px); display: flex; flex-direction: column; justify-content: space-between; font-size: 14px; font-weight: 500; line-height: 1; color: var(--ink2); }
-.plot { position: relative; height: var(--h); --at: 87.5%; }
-.plot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The chart of the dashboard (ContextChart.tsx). The names of the turns are also the bands behind it. */
+.chart { container-type: inline-size; }
+.graph { position: relative; margin: 14px 0 0 48px; padding-top: 48px; --at: 87.5%; }
+.turn-names { position: absolute; inset: 0; display: flex; font-size: 14px; line-height: 28px; }
+.turn-names span { flex: 1 1 0; min-width: 0; padding-left: 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.turn-names span:nth-child(even) { background: linear-gradient(var(--turn) 28px, var(--stripe) 28px); }
+.used { position: relative; height: clamp(190px, 21vw, 250px); }
+.added { position: relative; height: 96px; margin-top: 40px; }
+.graph svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.axis { position: absolute; right: calc(100% + 9px); inset-block: -7px; display: flex; flex-direction: column; justify-content: space-between; text-align: right; }
+.axis, .unit, .request-numbers, .events { font-size: 14px; font-weight: 500; line-height: 1; color: var(--ink2); }
+.unit { position: absolute; right: 0; bottom: calc(100% + 9px); }
 .grid { fill: none; stroke: var(--line); vector-effect: non-scaling-stroke; }
-.ahead { opacity: 0.16; }
-.done { clip-path: inset(0 calc(100% - var(--at)) 0 0); transition: clip-path 0.5s cubic-bezier(0.3, 0.7, 0.2, 1); }
-.playhead { position: absolute; top: -8px; bottom: 0; left: var(--at); width: 2px; margin-left: -1px; background: var(--position); transition: left 0.5s cubic-bezier(0.3, 0.7, 0.2, 1); }
-.events { position: relative; height: 14px; margin-top: 12px; }
-.events span { position: absolute; transform: translateX(-50%); }
+.line { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.later { fill: none; stroke: var(--line-strong); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.area { fill: var(--accent); opacity: 0.1; }
+.dots { stroke: var(--accent); stroke-width: 8; stroke-linecap: round; }
+.ahead { opacity: 0.3; }
+.done { clip-path: inset(-9px calc(100% - var(--at)) 0 0); transition: clip-path 0.5s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.startup, .jump, .latest { position: absolute; font-size: 14px; line-height: 15px; white-space: nowrap; text-shadow: 0 0 3px var(--panel), 0 0 3px var(--panel), 0 0 3px var(--panel); }
+.startup { left: 7px; top: calc(70% + 9px); font-weight: 600; }
+/* A jump label has a line down to its step, and leaves the space over the step to the latest value. */
+.jump { padding: 0 6px 25px; border: 0 solid var(--line-strong); border-right-width: 1px; }
+.jump.after { border-width: 0 0 0 1px; }
+.jump.high { padding-bottom: 44px; border-color: transparent; }
+.latest { right: min(100% - var(--at), 100% - 38px); bottom: calc(var(--share) + 8px); --share: 91.1%; transition: right 0.5s cubic-bezier(0.3, 0.7, 0.2, 1), bottom 0.5s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.request-numbers { position: relative; display: flex; padding: 9px 0 8px; font-variant-numeric: tabular-nums; }
+.request-numbers span { flex: 1 1 0; min-width: 0; text-align: center; }
+.request-numbers .now { font-weight: 700; color: var(--position); }
+.events { position: relative; height: 14px; margin: 9px 0 0 48px; }
+.events span { position: absolute; display: flex; gap: 6px; margin-left: -6px; white-space: nowrap; }
+.events span:first-child { margin-left: -20px; }
+.events .failed + .failed { margin-left: -5px; }
 .mark { display: block; flex: none; width: 13px; height: 13px; fill: none; }
 .failed { stroke: var(--bad); }
 .denied { stroke: var(--denied); }
 .loaded { stroke: var(--ink2); }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 12px; font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--ink2); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--ink2); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend.marks { display: none; margin-top: 14px; }
+.key-line { width: 18px; height: 2.5px; background: var(--accent); }
+@container (max-width: 1040px) {
+  .events i { display: none; }
+  .legend.marks { display: flex; }
+}
+@container (max-width: 860px) {
+  .turn-names span { padding-left: 4px; }
+  .turn-names i, .jump:not(.high) i { display: none; }
+}
+@container (max-width: 640px) {
+  .turn-names span { padding: 0; overflow: visible; text-align: center; }
+  .dots, .jump.high i, .events .failed + .failed { display: none; }
+  .jump { padding-inline: 4px; }
+  .events span:first-child { margin-left: -6px; }
+  .request-numbers span:not(:nth-child(5n + 1)) { visibility: hidden; }
+}
 .parts { display: grid; gap: 13px; font-size: 15px; line-height: 1.3; }
 .parts li { display: flex; flex-wrap: wrap; justify-content: space-between; }
 .track { flex: 0 0 100%; height: 8px; margin-top: 5px; border-radius: 4px; background: var(--track); overflow: hidden; }
@@ -269,7 +310,7 @@ footer a { padding: 10px 0; font-weight: 500; color: var(--ink); }
 @media (max-width: 900px) {
   nav a:not(.icon) { display: none; }
   .replay { grid-template-columns: minmax(0, 1fr); }
-  .cell.side, .cell:nth-last-child(-n + 2) { border-left: 0; border-top: 1px solid var(--line); }
+  .cell:nth-last-child(-n + 2) { border-left: 0; border-top: 1px solid var(--line); }
 }
 @media (max-width: 640px) {
   .controls .num { min-width: 0; }
@@ -278,5 +319,5 @@ footer a { padding: 10px 0; font-weight: 500; color: var(--ink); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .done, .playhead, .track i { transition: none; }
+  .done, .latest, .track i { transition: none; }
 }

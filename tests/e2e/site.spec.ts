@@ -56,6 +56,13 @@ test("AC-26 the landing page replay plays by itself once, pauses, and follows th
   await slider(page).press("Home");
   await expect(page.locator("#used")).toHaveText("9.0%");
   await expect(page.locator("#fixes li:visible")).toHaveCount(0);
+  // The chart follows too: its last value, the labels of the jumps so far and the current request.
+  await expect(page.locator("#latest")).toHaveText("9.0%");
+  await expect(page.locator(".jump:visible")).toHaveCount(0);
+  await slider(page).fill("20");
+  await expect(page.locator("#latest")).toHaveText("27.3%");
+  await expect(page.locator(".jump:visible b")).toHaveText(["+1.5k", "+1.6k", "+30.0k"]);
+  await expect(page.locator("#requests .now")).toHaveText("20");
 });
 
 test("AC-26 the landing page follows the system theme, and keeps the visitor's choice after a reload", async ({ page }) => {
@@ -76,7 +83,7 @@ test.describe("without JavaScript", () => {
     await open(page);
     await expect(page.locator("#used")).toHaveText("27.3%");
     await expect(page.locator(".needs-js:visible")).toHaveCount(0);
-    await page.getByText("Check how other apps do it.").first().click();
+    await page.locator("#turns").getByText("Check how other apps do it.").first().click();
     await expect(page.getByText("Request 4", { exact: false }).first()).toBeVisible();
   });
 });
